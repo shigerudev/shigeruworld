@@ -1,0 +1,179 @@
+import { useEffect, useRef, useState } from "react";
+import { createGame } from "./game/createGame";
+import { bus } from "./game/bus";
+import { store } from "./state/store";
+import { memoryCopy, t } from "./i18n/strings";
+import { TitleScreen } from "./ui/TitleScreen";
+import { Hud } from "./ui/Hud";
+import { DialogueBox } from "./ui/DialogueBox";
+import { ShigeruGear } from "./ui/ShigeruGear";
+import { HugoPC } from "./ui/HugoPC";
+import { TouchControls } from "./ui/TouchControls";
+import type { ZoneId } from "./state/store";
+import type Phaser from "phaser";
+
+interface Toast {
+  title: string;
+  body: string;
+}
+
+export default function App() {
+  const [, setTick] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [gear, setGear] = useState(false);
+  const [pc, setPc] = useState(false);
+  const [finale, setFinale] = useState(false);
+  const [zone, setZone] = useState<ZoneId>(store.data.zone);
+  const [rave, setRave] = useState(false);
+  const [toast, setToast] = useState<Toast | null>(null);
+  const host = useRef<HTMLDivElement>(null);
+  const game = useRef<Phaser.Game | null>(null);
+  const titleAudio = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => store.subscribe(() => setTick((value) => value + 1)), []);
+
+  useEffect(() => {
+    document.documentElement.lang = store.data.lang;
+  });
+
+  useEffect(() => {
+    const audio = new Audio("./assets/audio/bgm_title.ogg");
+    audio.loop = true;
+    audio.volume = 0.4;
+    titleAudio.current = audio;
+    return () => {
+      audio.pause();
+    };
+  }, []);
+
+  useEffect(() => {
+    const audio = titleAudio.current;
+    if (!audio) return;
+    if (!playing && !store.data.muted) {
+      void audio.play().catch(() => undefined);
+    } else {
+      audio.pause();
+    }
+  }, [playing, store.data.muted, store.data.lang]);
+
+  useEffect(() => {
+    const offs = [
+      bus.on("zone", (payload) => {
+        const data = payload as { zone: ZoneId; rave: boolean };
+        setZone(data.zone);
+        setRave(data.rave);
+      }),
+      bus.on("gear", () => {
+        setGear(true);
+        store.setUiLock(true);
+      }),
+      bus.on("pc", () => {
+        setPc(true);
+        store.setUiLock(true);
+      }),
+      bus.on("finale", () => setFinale(true)),
+      bus.on("toast", (payload) => {
+        const data = payload as Toast;
+        const body =
+          data.title === t(store.data.lang, "toastMemory")
+            ? memoryCopy[store.data.lang][data.body as keyof typeof memoryCopy.es]?.title ?? data.body
+            : data.body;
+        setToast({ title: data.title, body });
+        window.setTimeout(() => setToast(null), 2600);
+      }),
+      bus.on("memory", () => setTick((value) => value + 1)),
+    ];
+    return () => offs.forEach((off) => off());
+  }, []);
+
+  useEffect(() => {
+    if (!playing || !host.current) return;
+    game.current = createGame(host.current);
+    return () => {
+      game.current?.destroy(true);
+      game.current = null;
+    };
+  }, [playing]);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (!playing) return;
+      if (event.key === "g" || event.key === "G" || event.key === "Tab") {
+        event.preventDefault();
+        if (gear) closeGear();
+        else {
+          setGear(true);
+          store.setUiLock(true);
+          if (!store.data.muted) {
+            const ping = new Audio("./assets/audio/sfx_shigerugear_ping.ogg");
+            ping.volume = 0.55;
+            void ping.play().catch(() => undefined);
+          }
+        }
+      }
+      if (event.key === "Escape") {
+        closeGear();
+        closePc();
+        setFinale(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [playing, gear]);
+
+  const closeGear = () => {
+    setGear(false);
+    if (!pc) store.setUiLock(false);
+  };
+  const closePc = () => {
+    setPc(false);
+    if (!gear) store.setUiLock(false);
+  };
+
+  const play = (fresh: boolean) => {
+    if (fresh) store.startNew();
+    else store.continueGame();
+    setPlaying(true);
+  };
+
+  return (
+    <div className="app">
+      {!playing ? (
+        <TitleScreen onPlay={play} />
+      ) : (
+        <>
+          <div className="game-host" ref={host} />
+          <Hud
+            zone={zone}
+            rave={rave}
+            onGear={() => {
+              setGear(true);
+              store.setUiLock(true);
+            }}
+          />
+          <DialogueBox />
+          {gear && <ShigeruGear onClose={closeGear} />}
+          {pc && <HugoPC onClose={closePc} />}
+          {finale && (
+            <div className="overlay">
+              <div className="finale-card">
+                <h2>{t(store.data.lang, "finaleTitle")}</h2>
+                <p>{t(store.data.lang, "finaleBody")}</p>
+                <button className="btn primary" onClick={() => setFinale(false)}>
+                  {t(store.data.lang, "finaleStay")}
+                </button>
+              </div>
+            </div>
+          )}
+          {toast && (
+            <div className="toast">
+              <strong>{toast.title}</strong>
+              <span>{toast.body}</span>
+            </div>
+          )}
+          <TouchControls />
+        </>
+      )}
+    </div>
+  );
+}

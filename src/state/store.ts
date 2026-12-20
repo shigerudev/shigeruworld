@@ -1,0 +1,233 @@
+export type Lang = "es" | "en";
+export type ZoneId = "apartment" | "mami" | "street" | "dream";
+
+export const MEMORY_IDS = [
+  "identity",
+  "psychologist",
+  "developer",
+  "philosophy",
+  "sentinell",
+  "aura",
+  "churn",
+  "cuchulink",
+  "trustlink",
+  "kaikei",
+  "sos",
+  "ataraxia",
+] as const;
+
+export const PET_IDS = [
+  "tutuke",
+  "mew",
+  "isis",
+  "sajani",
+  "chispita",
+  "nube",
+  "koda",
+  "axolux",
+  "noctis",
+  "byte",
+] as const;
+
+export const ITEM_IDS = [
+  "bone",
+  "laser",
+  "yarn",
+  "coffee",
+  "dish",
+  "journal",
+  "controller",
+  "vinyl",
+  "arrow",
+  "usb",
+  "trophy",
+  "crystal",
+] as const;
+
+export type MemoryId = (typeof MEMORY_IDS)[number];
+export type PetId = (typeof PET_IDS)[number];
+export type ItemId = (typeof ITEM_IDS)[number];
+
+export interface SaveData {
+  lang: Lang;
+  muted: boolean;
+  zone: ZoneId;
+  x: number;
+  y: number;
+  hasGear: boolean;
+  memories: MemoryId[];
+  pets: PetId[];
+  items: ItemId[];
+  flags: Record<string, boolean>;
+  started: boolean;
+  finaleSeen: boolean;
+}
+
+const SAVE_KEY = "shigeru-world-save-v1";
+
+type Listener = () => void;
+
+function detectLang(): Lang {
+  const params = new URLSearchParams(window.location.search);
+  const query = params.get("lang");
+  if (query === "en" || query === "es") return query;
+  const stored = localStorage.getItem("shigeru-world-lang");
+  if (stored === "en" || stored === "es") return stored;
+  const nav = navigator.language.toLowerCase();
+  if (nav.startsWith("en")) return "en";
+  return "es";
+}
+
+function freshSave(lang: Lang, muted: boolean): SaveData {
+  return {
+    lang,
+    muted,
+    zone: "apartment",
+    x: 352,
+    y: 390,
+    hasGear: false,
+    memories: [],
+    pets: [],
+    items: [],
+    flags: {},
+    started: false,
+    finaleSeen: false,
+  };
+}
+
+function loadSave(): SaveData {
+  const lang = detectLang();
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return freshSave(lang, false);
+    const parsed = JSON.parse(raw) as SaveData;
+    return {
+      ...freshSave(lang, false),
+      ...parsed,
+      lang,
+      memories: parsed.memories ?? [],
+      pets: parsed.pets ?? [],
+      items: parsed.items ?? [],
+      flags: parsed.flags ?? {},
+    };
+  } catch {
+    return freshSave(lang, false);
+  }
+}
+
+class GameStore {
+  data: SaveData = loadSave();
+  uiLock = false;
+  private listeners = new Set<Listener>();
+
+  subscribe(listener: Listener): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+
+  private notify(): void {
+    this.persist();
+    this.listeners.forEach((listener) => listener());
+  }
+
+  persist(): void {
+    localStorage.setItem(SAVE_KEY, JSON.stringify(this.data));
+    localStorage.setItem("shigeru-world-lang", this.data.lang);
+  }
+
+  hasSave(): boolean {
+    return this.data.started;
+  }
+
+  setLang(lang: Lang): void {
+    this.data.lang = lang;
+    this.notify();
+  }
+
+  toggleLang(): void {
+    this.setLang(this.data.lang === "es" ? "en" : "es");
+  }
+
+  setMuted(muted: boolean): void {
+    this.data.muted = muted;
+    this.notify();
+  }
+
+  toggleMute(): void {
+    this.setMuted(!this.data.muted);
+  }
+
+  startNew(): void {
+    const { lang, muted } = this.data;
+    this.data = freshSave(lang, muted);
+    this.data.started = true;
+    this.notify();
+  }
+
+  continueGame(): void {
+    this.data.started = true;
+    this.notify();
+  }
+
+  setPosition(zone: ZoneId, x: number, y: number): void {
+    this.data.zone = zone;
+    this.data.x = x;
+    this.data.y = y;
+    this.persist();
+  }
+
+  giveGear(): void {
+    this.data.hasGear = true;
+    this.notify();
+  }
+
+  addItem(item: ItemId): boolean {
+    if (this.data.items.includes(item)) return false;
+    this.data.items.push(item);
+    this.notify();
+    return true;
+  }
+
+  hasItem(item: ItemId): boolean {
+    return this.data.items.includes(item);
+  }
+
+  rescuePet(pet: PetId): boolean {
+    if (this.data.pets.includes(pet)) return false;
+    this.data.pets.push(pet);
+    this.notify();
+    return true;
+  }
+
+  unlockMemory(memory: MemoryId): boolean {
+    if (this.data.memories.includes(memory)) return false;
+    this.data.memories.push(memory);
+    this.notify();
+    return true;
+  }
+
+  setFlag(flag: string): void {
+    this.data.flags[flag] = true;
+    this.notify();
+  }
+
+  hasFlag(flag: string): boolean {
+    return Boolean(this.data.flags[flag]);
+  }
+
+  markFinale(): void {
+    this.data.finaleSeen = true;
+    this.notify();
+  }
+
+  finaleReady(): boolean {
+    return this.data.pets.length >= PET_IDS.length && this.data.memories.length >= 8;
+  }
+
+  setUiLock(locked: boolean): void {
+    this.uiLock = locked;
+    this.listeners.forEach((listener) => listener());
+  }
+}
+
+export const store = new GameStore();

@@ -1,0 +1,282 @@
+import type { Lang } from "../state/store";
+
+export interface DialogueLine {
+  speaker: string;
+  portrait: string;
+  text: string;
+}
+
+type Lines = Record<Lang, DialogueLine[]>;
+
+export const dialogues: Record<string, Lines> = {
+  hugoIntro: {
+    es: [
+      { speaker: "hugo", portrait: "hugo", text: "¡Hola! Soy Hugo, aunque en este mundo me dicen Shigeru. Bienvenido a casa." },
+      { speaker: "hugo", portrait: "hugo_think", text: "Tutuke, Mew, Isis y Sajani salieron a explorar… y el barrio se llenó de patitas perdidas. ¿Me ayudas a traerlos de vuelta?" },
+      { speaker: "hugo", portrait: "hugo", text: "Toma el ShigeruGear. Mis agentes de IA te darán pistas vivas: qué objeto atrae a cada mascota y dónde mirar." },
+      { speaker: "hugo", portrait: "hugo_calm", text: "Cuando quieras conocerme mejor, pregunta. Y si ves la alfombra del tercer ojo, ahí empieza mi Mundo Onírico." },
+    ],
+    en: [
+      { speaker: "hugo", portrait: "hugo", text: "Hi! I'm Hugo, though in this world they call me Shigeru. Welcome home." },
+      { speaker: "hugo", portrait: "hugo_think", text: "Tutuke, Mew, Isis, and Sajani went exploring… and the neighborhood filled with lost paws. Will you help me bring them back?" },
+      { speaker: "hugo", portrait: "hugo", text: "Take the ShigeruGear. My AI agents will give you live hints: which item attracts each pet, and where to look." },
+      { speaker: "hugo", portrait: "hugo_calm", text: "Whenever you want to know me better, just ask. And if you see the third-eye rug, my Dreamworld begins there." },
+    ],
+  },
+  hugoMenuLife: {
+    es: [
+      { speaker: "hugo", portrait: "hugo", text: "Soy Hugo Arias, de Guatemala. Psicólogo con más de 10 años de experiencia, formado en la USAC entre 2010 y 2020." },
+      { speaker: "hugo", portrait: "hugo_think", text: "Después me reinventé: 2 años como Java & AI Developer, con el entrenamiento intensivo de Alura LATAM / Oracle. Hoy soy AI Developer en RedTec.AI." },
+    ],
+    en: [
+      { speaker: "hugo", portrait: "hugo", text: "I'm Hugo Arias, from Guatemala. A psychologist with more than 10 years of experience, trained at USAC from 2010 to 2020." },
+      { speaker: "hugo", portrait: "hugo_think", text: "Then I reinvented myself: 2 years as a Java & AI Developer, through Alura LATAM / Oracle intensive training. Today I'm an AI Developer at RedTec.AI." },
+    ],
+  },
+  hugoMenuPhilosophy: {
+    es: [
+      { speaker: "hugo", portrait: "hugo_calm", text: "Construyo software con alma humana y rigor técnico. Me veo como arquitecto y orquestador de IA." },
+      { speaker: "hugo", portrait: "hugo", text: "Me importan la UX guiada por psicología, el Spec-Driven Development y el Human-in-the-Loop: la persona decide, la máquina acompaña." },
+    ],
+    en: [
+      { speaker: "hugo", portrait: "hugo_calm", text: "I build software with human soul and technical rigor. I work as an AI architect and orchestrator." },
+      { speaker: "hugo", portrait: "hugo", text: "I care about psychology-driven UX, Spec-Driven Development, and Human-in-the-Loop: the person decides, the machine accompanies." },
+    ],
+  },
+  hugoMenuEye: {
+    es: [
+      { speaker: "hugo", portrait: "hugo_calm", text: "El poder del tercer ojo es mi juego interior: mirar con empatía, sin prisa, hasta que la mente se vuelve un paisaje." },
+      { speaker: "hugo", portrait: "hugo", text: "Pisa la alfombra cuando estés listo. Allá viven Axolux, Noctis y Byte… y, si el corazón del diario está casi completo, una rave nos espera." },
+    ],
+    en: [
+      { speaker: "hugo", portrait: "hugo_calm", text: "The third-eye power is my inner game: looking with empathy, without hurry, until the mind becomes a landscape." },
+      { speaker: "hugo", portrait: "hugo", text: "Step on the rug when you are ready. Axolux, Noctis, and Byte live there… and if the journal's heart is nearly complete, a rave is waiting." },
+    ],
+  },
+  hugoNeedPets: {
+    es: [{ speaker: "hugo", portrait: "hugo_think", text: "Aún faltan patitas y algunos recuerdos. El ShigeruGear te dice qué sigue. Yo estaré aquí, con café." }],
+    en: [{ speaker: "hugo", portrait: "hugo_think", text: "Some paws and memories are still missing. The ShigeruGear will tell you what's next. I'll be here, with coffee." }],
+  },
+  amelia: {
+    es: [
+      { speaker: "amelia", portrait: "amelia", text: "Hola, soy Amelia, esposa de Hugo y abogada de la ONU. Esta casa siempre tiene café, código y cuatro corazones peludos." },
+      { speaker: "amelia", portrait: "amelia_warm", text: "Tutuke es el más travieso, Mew observa todo, Isis pide calma y Sajani se derrite con la comida de Mami." },
+      { speaker: "amelia", portrait: "amelia_soft", text: "Hugo escucha como psicólogo y construye como ingeniero. Si lo ves frente a la PC, está orquestando otra idea con cuidado." },
+    ],
+    en: [
+      { speaker: "amelia", portrait: "amelia", text: "Hi, I'm Amelia, Hugo's wife and a UN lawyer. This home always has coffee, code, and four furry hearts." },
+      { speaker: "amelia", portrait: "amelia_warm", text: "Tutuke is the mischief, Mew watches everything, Isis asks for calm, and Sajani melts for Mami's cooking." },
+      { speaker: "amelia", portrait: "amelia_soft", text: "Hugo listens like a psychologist and builds like an engineer. If you see him at the PC, he is orchestrating another careful idea." },
+    ],
+  },
+  mami: {
+    es: [
+      { speaker: "mami", portrait: "mami", text: "¡Pase, pase! Soy Mirtala, pero todos me dicen Mami. Saulo y yo vivimos aquí, cerquita del parque." },
+      { speaker: "mami", portrait: "mami_laugh", text: "Hugo de niño preguntaba el porqué de todo. Luego escuchaba, como si cada historia mereciera un lugar seguro." },
+      { speaker: "mami", portrait: "mami_dish", text: "Llévese este plato casero. Sajani y Chispita cruzan la calle solo por olerlo. Y dígale a Hugo que coma bien." },
+    ],
+    en: [
+      { speaker: "mami", portrait: "mami", text: "Come in, come in! I'm Mirtala, but everyone calls me Mami. Saulo and I live here, close to the park." },
+      { speaker: "mami", portrait: "mami_laugh", text: "Little Hugo asked why about everything. Then he listened, as if every story deserved a safe place." },
+      { speaker: "mami", portrait: "mami_dish", text: "Take this homemade plate. Sajani and Chispita cross the street just to smell it. And tell Hugo to eat well." },
+    ],
+  },
+  mamiAgain: {
+    es: [{ speaker: "mami", portrait: "mami_spoon", text: "La cocina sigue caliente. Si ve a Saulo en el parque, dígale que no se aleje mucho." }],
+    en: [{ speaker: "mami", portrait: "mami_spoon", text: "The kitchen is still warm. If you see Saulo in the park, tell him not to wander far." }],
+  },
+  saulo: {
+    es: [
+      { speaker: "saulo", portrait: "saulo", text: "¡Hola! Soy Saulo, el hermano pequeño de Hugo. Tengo 8 años y este parque es mi reino." },
+      { speaker: "saulo", portrait: "saulo_wow", text: "Hugo me enseña a armar cosas y a no rendirme. Ayer vi a Chispita correr detrás de una mariposa." },
+      { speaker: "saulo", portrait: "saulo_laugh", text: "Si encuentras a Nube, háblale bajito. Los gatos del parque son tímidos, pero curiosos." },
+    ],
+    en: [
+      { speaker: "saulo", portrait: "saulo", text: "Hi! I'm Saulo, Hugo's little brother. I'm 8, and this park is my kingdom." },
+      { speaker: "saulo", portrait: "saulo_wow", text: "Hugo teaches me to build things and not give up. Yesterday I saw Chispita chase a butterfly." },
+      { speaker: "saulo", portrait: "saulo_laugh", text: "If you find Nube, speak softly. Park cats are shy, but curious." },
+    ],
+  },
+  dax: {
+    es: [
+      { speaker: "dax", portrait: "dax", text: "¿Qué onda? Soy Dax, hermano de Hugo y DJ. El barrio suena mejor cuando alguien vuelve a casa." },
+      { speaker: "dax", portrait: "dax_hype", text: "Toma este vinilo. Koda, el ave del parque, se acerca cuando ve el disco girar." },
+      { speaker: "dax", portrait: "dax_dj", text: "Si juntas a todas las mascotas y los recuerdos clave, armo la cabina en el Mundo Onírico. Va a brillar." },
+    ],
+    en: [
+      { speaker: "dax", portrait: "dax", text: "Hey! I'm Dax, Hugo's brother and a DJ. The neighborhood sounds better when someone comes home." },
+      { speaker: "dax", portrait: "dax_hype", text: "Take this vinyl. Koda, the park bird, comes closer when she sees the record spin." },
+      { speaker: "dax", portrait: "dax_dj", text: "If you gather every pet and the key memories, I'll set the booth in the Dreamworld. It's going to glow." },
+    ],
+  },
+  daxAgain: {
+    es: [{ speaker: "dax", portrait: "dax_listen", text: "El vinilo ya es tuyo. Koda suele posarse cerca de los árboles altos del parque." }],
+    en: [{ speaker: "dax", portrait: "dax_listen", text: "The vinyl is already yours. Koda likes to perch near the tall park trees." }],
+  },
+  dash: {
+    es: [
+      { speaker: "dash", portrait: "dash", text: "¡Ey! Soy Dash, mejor amigo de Hugo y músico. Paola y yo venimos a jugar Pump It Up cuando el día pesa." },
+      { speaker: "dash", portrait: "dash_sing", text: "Hugo escucha de verdad, incluso cuando hablamos de canciones a medias. Te dejo esta flecha: es nuestra pista de amistad." },
+    ],
+    en: [
+      { speaker: "dash", portrait: "dash", text: "Hey! I'm Dash, Hugo's best friend and a musician. Paola and I play Pump It Up when the day feels heavy." },
+      { speaker: "dash", portrait: "dash_sing", text: "Hugo really listens, even when we talk in half-finished songs. Take this arrow: it's our friendship clue." },
+    ],
+  },
+  pao: {
+    es: [
+      { speaker: "pao", portrait: "pao", text: "Soy Paola, esposa de Dash. Aquí me dicen Pao. El pad de baile es nuestro pequeño escenario." },
+      { speaker: "pao", portrait: "pao_cheer", text: "Hugo celebra los logros ajenos como si fueran propios. Por eso la gente vuelve a su mesa." },
+    ],
+    en: [
+      { speaker: "pao", portrait: "pao", text: "I'm Paola, Dash's wife. Here they call me Pao. The dance pad is our little stage." },
+      { speaker: "pao", portrait: "pao_cheer", text: "Hugo celebrates other people's wins as if they were his own. That's why people come back to his table." },
+    ],
+  },
+  orsy: {
+    es: [
+      { speaker: "orsy", portrait: "orsy", text: "Soy Orsy, mejor amigo de Hugo. Reparo computadoras y también ideas que se traban." },
+      { speaker: "orsy", portrait: "orsy_fix", text: "Este núcleo USB quedó listo. Byte, la gata de código del Mundo Onírico, lo sigue como si fuera un compilador feliz." },
+    ],
+    en: [
+      { speaker: "orsy", portrait: "orsy", text: "I'm Orsy, Hugo's best friend. I repair computers, and ideas that get stuck too." },
+      { speaker: "orsy", portrait: "orsy_fix", text: "This USB core is ready. Byte, the code-cat of the Dreamworld, follows it like a happy compiler." },
+    ],
+  },
+  neih: {
+    es: [
+      { speaker: "neih", portrait: "neih", text: "Soy Neih, diseñadora gráfica y pareja de Orsy. Me gusta cuando la interfaz se siente humana." },
+      { speaker: "neih", portrait: "neih_idea", text: "Hugo habla de UX con empatía clínica: primero entiende a la persona, después dibuja la pantalla." },
+    ],
+    en: [
+      { speaker: "neih", portrait: "neih", text: "I'm Neih, a graphic designer and Orsy's partner. I love it when an interface feels human." },
+      { speaker: "neih", portrait: "neih_idea", text: "Hugo talks about UX with clinical empathy: first understand the person, then draw the screen." },
+    ],
+  },
+  bookshelf: {
+    es: [
+      { speaker: "system", portrait: "hugo_think", text: "La estantería mezcla psicología, arquetipos y notas clínicas. Un marcapáginas dice: escuchar es una forma de rigor." },
+    ],
+    en: [
+      { speaker: "system", portrait: "hugo_think", text: "The shelf mixes psychology, archetypes, and clinical notes. A bookmark says: listening is a form of rigor." },
+    ],
+  },
+  journalPickup: {
+    es: [{ speaker: "system", portrait: "hugo_calm", text: "Encuentras el diario psicológico de Hugo. Las páginas huelen a café y a preguntas bien hechas." }],
+    en: [{ speaker: "system", portrait: "hugo_calm", text: "You find Hugo's psychology journal. The pages smell like coffee and well-asked questions." }],
+  },
+  console: {
+    es: [
+      { speaker: "system", portrait: "player", text: "La consola retro guarda una partida de SOS: Save Our Souls, el juego introspectivo de la Global Game Jam 2025. Al lado, un sticker de Dejavu Game Studio." },
+    ],
+    en: [
+      { speaker: "system", portrait: "player", text: "The retro console holds a save of SOS: Save Our Souls, the introspective Global Game Jam 2025 game. Beside it, a Dejavu Game Studio sticker." },
+    ],
+  },
+  photos: {
+    es: [{ speaker: "system", portrait: "mami", text: "Las fotos familiares muestran a Hugo niño, a Saulo riendo y una mesa llena. Mami escribió detrás: “que nunca falte casa”." }],
+    en: [{ speaker: "system", portrait: "mami", text: "The family photos show young Hugo, laughing Saulo, and a full table. Mami wrote on the back: “may home never be missing.”" }],
+  },
+  rugLocked: {
+    es: [{ speaker: "system", portrait: "hugo_calm", text: "La alfombra del tercer ojo brilla, pero Hugo aún no te ha contado cómo mirar. Habla con él primero." }],
+    en: [{ speaker: "system", portrait: "hugo_calm", text: "The third-eye rug glows, but Hugo has not yet told you how to look. Talk to him first." }],
+  },
+  shrine: {
+    es: [{ speaker: "system", portrait: "ataraxia", text: "Un santuario de empatía. Al respirar despacio, aparece un cristal cian: el señuelo de Axolux." }],
+    en: [{ speaker: "system", portrait: "ataraxia", text: "An empathy shrine. Breathing slowly, a cyan crystal appears: Axolux's lure." }],
+  },
+  dreamIntro: {
+    es: [{ speaker: "system", portrait: "hugo_calm", text: "El Mundo Onírico se abre. Psicología, estrellas y código respiran en el mismo cielo." }],
+    en: [{ speaker: "system", portrait: "hugo_calm", text: "The Dreamworld opens. Psychology, stars, and code breathe in the same sky." }],
+  },
+  finaleHugo: {
+    es: [
+      { speaker: "hugo", portrait: "hugo_laugh", text: "Lo lograste. Todas las mascotas están aquí, y mi historia ya no está escondida." },
+      { speaker: "hugo", portrait: "hugo", text: "Soy Hugo Arias, Shigeru: psicólogo, desarrollador y alguien que cree que la IA debe cuidar a las personas." },
+      { speaker: "hugo", portrait: "hugo_calm", text: "Gracias por caminar este mundo. Si quieres seguir la conversación, visita shigeru.dev. La puerta sigue abierta." },
+    ],
+    en: [
+      { speaker: "hugo", portrait: "hugo_laugh", text: "You did it. Every pet is here, and my story is no longer hidden." },
+      { speaker: "hugo", portrait: "hugo", text: "I'm Hugo Arias, Shigeru: psychologist, developer, and someone who believes AI should care for people." },
+      { speaker: "hugo", portrait: "hugo_calm", text: "Thank you for walking this world. If you want to keep talking, visit shigeru.dev. The door stays open." },
+    ],
+  },
+};
+
+export const choiceLabels: Record<Lang, Record<string, string>> = {
+  es: {
+    life: "¿Quién eres?",
+    philosophy: "Tu filosofía",
+    eye: "El tercer ojo",
+    bye: "Hasta luego",
+  },
+  en: {
+    life: "Who are you?",
+    philosophy: "Your philosophy",
+    eye: "The third eye",
+    bye: "See you",
+  },
+};
+
+export function agentHint(lang: Lang, agent: string, missing: string[], items: string[]): string {
+  const none = lang === "es" ? "No falta ninguna mascota. Si el diario tiene al menos 8 memorias, vuelve al Mundo Onírico." : "No pets are missing. If the journal has at least 8 memories, return to the Dreamworld.";
+  if (missing.length === 0) return none;
+  const pet = missing[0];
+  const hints: Record<string, { es: string; en: string }> = {
+    tutuke: {
+      es: "Tutuke está en la calle, cerca del apartamento. Lleva el hueso del estante junto a las camitas.",
+      en: "Tutuke is on the street, near the apartment. Bring the bone from the shelf by the pet beds.",
+    },
+    sajani: {
+      es: "Sajani ronda la puerta de Mami. Pide el plato casero en la cocina.",
+      en: "Sajani wanders by Mami's door. Ask for the homemade dish in the kitchen.",
+    },
+    mew: {
+      es: "Mew se esconde en el parque, entre arbustos. El ovillo está en el apartamento.",
+      en: "Mew hides in the park bushes. The yarn is in the apartment.",
+    },
+    isis: {
+      es: "Isis camina despacio por la acera. El puntero láser está junto a la PC de Hugo.",
+      en: "Isis walks slowly along the sidewalk. The laser pointer is beside Hugo's PC.",
+    },
+    chispita: {
+      es: "Chispita juega cerca del parque infantil. También viene con el plato de Mami.",
+      en: "Chispita plays near the playground. Mami's dish works for her too.",
+    },
+    nube: {
+      es: "Nube está cerca del taller de Orsy. Usa el mismo ovillo que Mew.",
+      en: "Nube is near Orsy's workshop. Use the same yarn Mew likes.",
+    },
+    koda: {
+      es: "Koda se posa junto a los árboles altos. Pídele el vinilo a Dax.",
+      en: "Koda perches by the tall trees. Ask Dax for the vinyl.",
+    },
+    axolux: {
+      es: "Axolux nada en el Mundo Onírico. El cristal aparece en el santuario de empatía.",
+      en: "Axolux swims in the Dreamworld. The crystal appears at the empathy shrine.",
+    },
+    noctis: {
+      es: "Noctis vigila el cielo onírico. Lleva el diario de la estantería de Hugo.",
+      en: "Noctis watches the dream sky. Bring the journal from Hugo's bookshelf.",
+    },
+    byte: {
+      es: "Byte parpadea entre cristales. Orsy te dará el núcleo USB.",
+      en: "Byte blinks among the crystals. Orsy will give you the USB core.",
+    },
+  };
+  const line = hints[pet]?.[lang] ?? pet;
+  const held = items.length
+    ? lang === "es"
+      ? ` Ahora llevas: ${items.join(", ")}.`
+      : ` You currently hold: ${items.join(", ")}.`
+    : lang === "es"
+      ? " Tu bolsa aún está vacía."
+      : " Your bag is still empty.";
+  const voice: Record<string, { es: string; en: string }> = {
+    sentinell: { es: "Sentinell reporta: ", en: "Sentinell reports: " },
+    ataraxia: { es: "Ataraxia susurra: ", en: "Ataraxia whispers: " },
+    aura: { es: "Aura lee el patrón: ", en: "Aura reads the pattern: " },
+    kaikei: { es: "Kaikei ordena la lista: ", en: "Kaikei sorts the list: " },
+  };
+  return `${voice[agent]?.[lang] ?? ""}${line}${held}`;
+}
