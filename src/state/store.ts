@@ -61,6 +61,7 @@ export interface SaveData {
   flags: Record<string, boolean>;
   started: boolean;
   finaleSeen: boolean;
+  layout: number;
 }
 
 const SAVE_KEY = "shigeru-world-save-v1";
@@ -83,8 +84,8 @@ function freshSave(lang: Lang, muted: boolean): SaveData {
     lang,
     muted,
     zone: "apartment",
-    x: 352,
-    y: 390,
+    x: 768,
+    y: 819,
     hasGear: false,
     memories: [],
     pets: [],
@@ -92,6 +93,7 @@ function freshSave(lang: Lang, muted: boolean): SaveData {
     flags: {},
     started: false,
     finaleSeen: false,
+    layout: 2,
   };
 }
 
@@ -101,7 +103,7 @@ function loadSave(): SaveData {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return freshSave(lang, false);
     const parsed = JSON.parse(raw) as SaveData;
-    return {
+    const migrated = {
       ...freshSave(lang, false),
       ...parsed,
       lang,
@@ -109,7 +111,13 @@ function loadSave(): SaveData {
       pets: parsed.pets ?? [],
       items: parsed.items ?? [],
       flags: parsed.flags ?? {},
+      layout: 2,
     };
+    if (parsed.layout !== 2 && migrated.zone === "apartment") {
+      migrated.x = 768;
+      migrated.y = 819;
+    }
+    return migrated;
   } catch {
     return freshSave(lang, false);
   }

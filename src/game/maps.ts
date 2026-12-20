@@ -73,6 +73,24 @@ export interface ZoneMap {
   spots: SpotDef[];
   doors: DoorDef[];
   solids: Rect[];
+  background?: string;
+  pixelWidth?: number;
+  pixelHeight?: number;
+  zoom?: number;
+  speed?: number;
+  homePets?: PetDef[];
+  rug?: Rect;
+}
+
+export const APARTMENT_W = 1536;
+export const APARTMENT_H = 1024;
+export const APARTMENT_SPAWN = { x: 768, y: 819 };
+
+export function zoneSize(zone: ZoneMap): { w: number; h: number } {
+  return {
+    w: zone.pixelWidth ?? zone.cols * TILE,
+    h: zone.pixelHeight ?? zone.rows * TILE,
+  };
 }
 
 function borderSolids(cols: number, rows: number, gaps: Rect[] = []): Rect[] {
@@ -94,55 +112,68 @@ function overlaps(a: Rect, b: Rect): boolean {
 export const ZONES: Record<ZoneId, ZoneMap> = {
   apartment: {
     id: "apartment",
-    cols: 22,
-    rows: 16,
+    cols: 48,
+    rows: 32,
     bgm: "bgm_apartment",
     floor: "apt_floor",
     floorB: "apt_floor_b",
     wall: "apt_wall",
     outdoor: false,
-    spawn: { x: 352, y: 400 },
-    props: [
-      { key: "apt_window", x: 150, y: 78, scale: 0.42 },
-      { key: "apt_window_b", x: 520, y: 78, scale: 0.42 },
-      { key: "apt_bookshelf", x: 92, y: 168, scale: 0.38, solid: { x: 62, y: 128, w: 60, h: 36 } },
-      { key: "apt_desk", x: 430, y: 176, scale: 0.4, solid: { x: 372, y: 132, w: 116, h: 40 } },
-      { key: "apt_tv", x: 560, y: 188, scale: 0.34, solid: { x: 528, y: 150, w: 64, h: 34 } },
-      { key: "apt_sofa", x: 150, y: 250, scale: 0.4, solid: { x: 96, y: 214, w: 108, h: 32 } },
-      { key: "apt_lamp", x: 620, y: 250, scale: 0.36, solid: { x: 606, y: 228, w: 24, h: 18 } },
-      { key: "apt_table", x: 300, y: 268, scale: 0.36, solid: { x: 262, y: 236, w: 76, h: 28 } },
-      { key: "apt_eye_rug", x: 352, y: 340, scale: 0.42 },
-      { key: "apt_rug", x: 150, y: 330, scale: 0.34 },
-      { key: "apt_bed_a", x: 70, y: 400, scale: 0.34 },
-      { key: "apt_bed_b", x: 130, y: 404, scale: 0.32 },
-      { key: "apt_bowl_food", x: 190, y: 408, scale: 0.34 },
-      { key: "apt_plant", x: 640, y: 400, scale: 0.36, solid: { x: 624, y: 378, w: 28, h: 20 } },
-      { key: "apt_plant_b", x: 48, y: 250, scale: 0.34 },
-      { key: "apt_door", x: 352, y: 500, scale: 0.38 },
-      { key: "apt_console", x: 560, y: 210, scale: 0.28 },
-    ],
+    background: "map_apartment",
+    pixelWidth: APARTMENT_W,
+    pixelHeight: APARTMENT_H,
+    zoom: 1.2,
+    speed: 156,
+    spawn: { ...APARTMENT_SPAWN },
+    props: [],
     npcs: [
-      { id: "hugo", char: "hugo", x: 470, y: 230, scale: 0.34 },
-      { id: "amelia", char: "amelia", x: 210, y: 300, scale: 0.28 },
+      { id: "hugo", char: "hugo", x: 614, y: 430 },
+      { id: "amelia", char: "amelia", x: 1121, y: 710 },
     ],
     pets: [],
+    homePets: [
+      { id: "tutuke", x: 188, y: 768 },
+      { id: "mew", x: 292, y: 776 },
+      { id: "isis", x: 392, y: 784 },
+      { id: "sajani", x: 248, y: 848 },
+    ],
     items: [
-      { id: "bone", x: 78, y: 430 },
-      { id: "yarn", x: 250, y: 300 },
-      { id: "laser", x: 500, y: 210 },
-      { id: "controller", x: 590, y: 230 },
-      { id: "coffee", x: 455, y: 210 },
-      { id: "trophy", x: 400, y: 210 },
-      { id: "journal", x: 110, y: 200 },
+      { id: "journal", x: 248, y: 455 },
+      { id: "trophy", x: 700, y: 408 },
+      { id: "coffee", x: 360, y: 478 },
+      { id: "laser", x: 530, y: 478 },
+      { id: "controller", x: 1052, y: 430 },
+      { id: "bone", x: 318, y: 868 },
+      { id: "yarn", x: 400, y: 860 },
     ],
     spots: [
-      { id: "pc", x: 430, y: 200 },
-      { id: "bookshelf", x: 92, y: 190 },
-      { id: "console", x: 560, y: 210 },
-      { id: "rug", x: 352, y: 340 },
+      { id: "pc", x: 445, y: 478 },
+      { id: "trophy", x: 653, y: 408 },
+      { id: "bookshelf", x: 248, y: 430 },
+      { id: "console", x: 1228, y: 432 },
+      { id: "rug", x: 899, y: 563 },
     ],
-    doors: [{ id: "toStreet", x: 320, y: 470, w: 64, h: 36, to: "street", spawnX: 220, spawnY: 150 }],
-    solids: borderSolids(22, 16),
+    doors: [{ id: "toStreet", x: 708, y: 938, w: 120, h: 78, to: "street", spawnX: 220, spawnY: 150 }],
+    rug: { x: 707, y: 410, w: 384, h: 307 },
+    solids: [
+      { x: 0, y: 0, w: 1536, h: 228 },
+      { x: 700, y: 228, w: 430, h: 108 },
+      { x: 0, y: 0, w: 46, h: 1024 },
+      { x: 1486, y: 0, w: 50, h: 1024 },
+      { x: 0, y: 974, w: 704, h: 50 },
+      { x: 832, y: 974, w: 704, h: 50 },
+      { x: 48, y: 188, w: 176, h: 362 },
+      { x: 214, y: 468, w: 62, h: 58 },
+      { x: 298, y: 200, w: 312, h: 176 },
+      { x: 400, y: 358, w: 104, h: 108 },
+      { x: 598, y: 142, w: 124, h: 252 },
+      { x: 1088, y: 300, w: 288, h: 122 },
+      { x: 1376, y: 312, w: 112, h: 118 },
+      { x: 1264, y: 444, w: 222, h: 292 },
+      { x: 1100, y: 496, w: 184, h: 188 },
+      { x: 50, y: 500, w: 124, h: 162 },
+      { x: 1394, y: 736, w: 108, h: 140 },
+    ],
   },
   mami: {
     id: "mami",
@@ -230,7 +261,7 @@ export const ZONES: Record<ZoneId, ZoneMap> = {
     items: [],
     spots: [],
     doors: [
-      { id: "toApartment", x: 190, y: 118, w: 60, h: 28, to: "apartment", spawnX: 352, spawnY: 450 },
+      { id: "toApartment", x: 190, y: 118, w: 60, h: 28, to: "apartment", spawnX: APARTMENT_SPAWN.x, spawnY: APARTMENT_SPAWN.y },
       { id: "toMami", x: 950, y: 118, w: 60, h: 28, to: "mami", spawnX: 320, spawnY: 420 },
     ],
     solids: borderSolids(40, 26),
@@ -264,7 +295,7 @@ export const ZONES: Record<ZoneId, ZoneMap> = {
     pets: [
       { id: "axolux", x: 180, y: 480, scale: 0.28 },
       { id: "noctis", x: 760, y: 470, scale: 0.26 },
-      { id: "byte", x: 480, y: 250, scale: 0.26 },
+      { id: "byte", x: 390, y: 248, scale: 0.26 },
     ],
     items: [{ id: "crystal", x: 620, y: 340 }],
     spots: [

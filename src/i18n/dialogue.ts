@@ -153,6 +153,14 @@ export const dialogues: Record<string, Lines> = {
       { speaker: "neih", portrait: "neih_idea", text: "Hugo talks about UX with clinical empathy: first understand the person, then draw the screen." },
     ],
   },
+  trophy: {
+    es: [
+      { speaker: "system", portrait: "hugo_calm", text: "La estantería de trofeos guarda el brillo de un hackathon. Hugo la mira cuando una idea por fin compila." },
+    ],
+    en: [
+      { speaker: "system", portrait: "hugo_calm", text: "The trophy shelf holds a hackathon glint. Hugo looks at it when an idea finally compiles." },
+    ],
+  },
   bookshelf: {
     es: [
       { speaker: "system", portrait: "hugo_think", text: "La estantería mezcla psicología, arquetipos y notas clínicas. Un marcapáginas dice: escuchar es una forma de rigor." },

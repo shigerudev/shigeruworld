@@ -270,7 +270,7 @@ export const itemCopy: Record<Lang, Record<ItemId, { name: string; body: string 
     vinyl: { name: "Vinilo de Dax", body: "Un disco brillante. Koda gira la cabeza al verlo." },
     arrow: { name: "Flecha Pump It Up", body: "Dash y Pao dejaron esta pista junto al pad." },
     usb: { name: "Núcleo USB", body: "Orsy lo reparó. Byte lo reconoce como código vivo." },
-    trophy: { name: "Trofeo", body: "Un brillo de hackathon sobre el escritorio de Hugo." },
+    trophy: { name: "Trofeo", body: "Un brillo de hackathon en la estantería de trofeos de Hugo." },
     crystal: { name: "Cristal del tercer ojo", body: "Late con luz cian. Axolux nada hacia él." },
   },
   en: {
@@ -284,7 +284,7 @@ export const itemCopy: Record<Lang, Record<ItemId, { name: string; body: string 
     vinyl: { name: "Dax's vinyl", body: "A shining record. Koda turns her head toward it." },
     arrow: { name: "Pump It Up arrow", body: "Dash and Pao left this clue by the pad." },
     usb: { name: "USB core", body: "Orsy repaired it. Byte reads it as living code." },
-    trophy: { name: "Trophy", body: "A hackathon glint from Hugo's desk." },
+    trophy: { name: "Trophy", body: "A hackathon glint from Hugo's trophy shelf." },
     crystal: { name: "Third-eye crystal", body: "It pulses cyan. Axolux swims toward it." },
   },
 };

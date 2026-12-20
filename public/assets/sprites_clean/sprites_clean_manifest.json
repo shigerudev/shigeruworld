@@ -1,0 +1,2884 @@
+{
+  "cell_width": 64,
+  "cell_height": 64,
+  "baseline_y": 60,
+  "note": "Each strip is horizontal; frame i occupies x in [i*64, (i+1)*64). Sprites are bottom-aligned so their lowest pixel is on row 60 (0-indexed) and horizontally centred. 'frames' maps direction -> list of frame indices in the strip.",
+  "characters": {
+    "hugo": {
+      "file": "/workspace/shigeru-game/assets/sprites_clean/hugo_sheet.png",
+      "frame_width": 64,
+      "frame_height": 64,
+      "frame_count": 12,
+      "frames": {
+        "down": [
+          0,
+          1,
+          2
+        ],
+        "up": [
+          3,
+          4,
+          5
+        ],
+        "left": [
+          6,
+          7,
+          8
+        ],
+        "right": [
+          9,
+          10,
+          11
+        ]
+      },
+      "frame_details": [
+        {
+          "index": 0,
+          "dir": "down",
+          "pose": "idle",
+          "source_component": 3,
+          "placed_box": [
+            12,
+            5,
+            51,
+            61
+          ]
+        },
+        {
+          "index": 1,
+          "dir": "down",
+          "pose": "walk1",
+          "source_component": 1,
+          "placed_box": [
+            13,
+            5,
+            51,
+            61
+          ]
+        },
+        {
+          "index": 2,
+          "dir": "down",
+          "pose": "walk2",
+          "source_component": 2,
+          "placed_box": [
+            12,
+            5,
+            51,
+            61
+          ]
+        },
+        {
+          "index": 3,
+          "dir": "up",
+          "pose": "idle",
+          "source_component": 4,
+          "placed_box": [
+            13,
+            5,
+            51,
+            61
+          ]
+        },
+        {
+          "index": 4,
+          "dir": "up",
+          "pose": "walk1",
+          "source_component": 5,
+          "placed_box": [
+            13,
+            4,
+            50,
+            61
+          ]
+        },
+        {
+          "index": 5,
+          "dir": "up",
+          "pose": "walk2",
+          "source_component": 6,
+          "placed_box": [
+            13,
+            3,
+            51,
+            61
+          ]
+        },
+        {
+          "index": 6,
+          "dir": "left",
+          "pose": "idle",
+          "source_component": 9,
+          "placed_box": [
+            15,
+            6,
+            49,
+            61
+          ]
+        },
+        {
+          "index": 7,
+          "dir": "left",
+          "pose": "walk1",
+          "source_component": 7,
+          "placed_box": [
+            15,
+            6,
+            49,
+            61
+          ]
+        },
+        {
+          "index": 8,
+          "dir": "left",
+          "pose": "walk2",
+          "source_component": 8,
+          "placed_box": [
+            15,
+            6,
+            49,
+            61
+          ]
+        },
+        {
+          "index": 9,
+          "dir": "right",
+          "pose": "idle",
+          "source_component": 10,
+          "placed_box": [
+            15,
+            9,
+            49,
+            61
+          ]
+        },
+        {
+          "index": 10,
+          "dir": "right",
+          "pose": "walk1",
+          "source_component": 11,
+          "placed_box": [
+            14,
+            9,
+            49,
+            61
+          ]
+        },
+        {
+          "index": 11,
+          "dir": "right",
+          "pose": "walk2",
+          "source_component": 12,
+          "placed_box": [
+            14,
+            9,
+            49,
+            61
+          ]
+        }
+      ],
+      "source_sheet": "sprites_hugo_tutuke.png",
+      "scale": 0.3841,
+      "layout_in_source": "rows4x3"
+    },
+    "tutuke": {
+      "file": "/workspace/shigeru-game/assets/sprites_clean/tutuke_sheet.png",
+      "frame_width": 64,
+      "frame_height": 64,
+      "frame_count": 12,
+      "frames": {
+        "down": [
+          0,
+          1,
+          2
+        ],
+        "up": [
+          3,
+          4,
+          5
+        ],
+        "left": [
+          6,
+          7,
+          8
+        ],
+        "right": [
+          9,
+          10,
+          11
+        ]
+      },
+      "frame_details": [
+        {
+          "index": 0,
+          "dir": "down",
+          "pose": "idle",
+          "source_component": 13,
+          "placed_box": [
+            10,
+            19,
+            53,
+            61
+          ]
+        },
+        {
+          "index": 1,
+          "dir": "down",
+          "pose": "walk1",
+          "source_component": 14,
+          "placed_box": [
+            9,
+            19,
+            54,
+            61
+          ]
+        },
+        {
+          "index": 2,
+          "dir": "down",
+          "pose": "walk2",
+          "source_component": 15,
+          "placed_box": [
+            9,
+            18,
+            55,
+            61
+          ]
+        },
+        {
+          "index": 3,
+          "dir": "up",
+          "pose": "idle",
+          "source_component": 17,
+          "placed_box": [
+            10,
+            14,
+            53,
+            61
+          ]
+        },
+        {
+          "index": 4,
+          "dir": "up",
+          "pose": "walk1",
+          "source_component": 18,
+          "placed_box": [
+            10,
+            14,
+            53,
+            61
+          ]
+        },
+        {
+          "index": 5,
+          "dir": "up",
+          "pose": "walk2",
+          "source_component": 16,
+          "placed_box": [
+            9,
+            13,
+            54,
+            61
+          ]
+        },
+        {
+          "index": 6,
+          "dir": "left",
+          "pose": "idle",
+          "source_component": 20,
+          "placed_box": [
+            3,
+            19,
+            61,
+            61
+          ]
+        },
+        {
+          "index": 7,
+          "dir": "left",
+          "pose": "walk1",
+          "source_component": 21,
+          "placed_box": [
+            4,
+            22,
+            60,
+            61
+          ]
+        },
+        {
+          "index": 8,
+          "dir": "left",
+          "pose": "walk2",
+          "source_component": 19,
+          "placed_box": [
+            4,
+            20,
+            60,
+            61
+          ]
+        },
+        {
+          "index": 9,
+          "dir": "right",
+          "pose": "idle",
+          "source_component": 23,
+          "placed_box": [
+            3,
+            22,
+            61,
+            61
+          ]
+        },
+        {
+          "index": 10,
+          "dir": "right",
+          "pose": "walk1",
+          "source_component": 24,
+          "placed_box": [
+            3,
+            22,
+            60,
+            61
+          ]
+        },
+        {
+          "index": 11,
+          "dir": "right",
+          "pose": "walk2",
+          "source_component": 22,
+          "placed_box": [
+            4,
+            22,
+            60,
+            61
+          ]
+        }
+      ],
+      "source_sheet": "sprites_hugo_tutuke.png",
+      "scale": 0.464,
+      "layout_in_source": "rows4x3"
+    },
+    "player": {
+      "file": "/workspace/shigeru-game/assets/sprites_clean/player_sheet.png",
+      "frame_width": 64,
+      "frame_height": 64,
+      "frame_count": 12,
+      "frames": {
+        "down": [
+          0,
+          1,
+          2
+        ],
+        "up": [
+          3,
+          4,
+          5
+        ],
+        "left": [
+          6,
+          7,
+          8
+        ],
+        "right": [
+          9,
+          10,
+          11
+        ]
+      },
+      "frame_details": [
+        {
+          "index": 0,
+          "dir": "down",
+          "pose": "idle",
+          "source_component": 1,
+          "placed_box": [
+            12,
+            5,
+            51,
+            61
+          ]
+        },
+        {
+          "index": 1,
+          "dir": "down",
+          "pose": "walk1",
+          "source_component": 2,
+          "placed_box": [
+            12,
+            3,
+            51,
+            61
+          ]
+        },
+        {
+          "index": 2,
+          "dir": "down",
+          "pose": "walk2",
+          "source_component": 3,
+          "placed_box": [
+            12,
+            3,
+            52,
+            61
+          ]
+        },
+        {
+          "index": 3,
+          "dir": "up",
+          "pose": "idle",
+          "source_component": 4,
+          "placed_box": [
+            12,
+            4,
+            51,
+            61
+          ]
+        },
+        {
+          "index": 4,
+          "dir": "up",
+          "pose": "walk1",
+          "source_component": 5,
+          "placed_box": [
+            12,
+            3,
+            51,
+            61
+          ]
+        },
+        {
+          "index": 5,
+          "dir": "up",
+          "pose": "walk2",
+          "source_component": 6,
+          "placed_box": [
+            12,
+            3,
+            51,
+            61
+          ]
+        },
+        {
+          "index": 6,
+          "dir": "left",
+          "pose": "idle",
+          "source_component": 7,
+          "placed_box": [
+            13,
+            7,
+            50,
+            61
+          ]
+        },
+        {
+          "index": 7,
+          "dir": "left",
+          "pose": "walk1",
+          "source_component": 8,
+          "placed_box": [
+            13,
+            7,
+            50,
+            61
+          ]
+        },
+        {
+          "index": 8,
+          "dir": "left",
+          "pose": "walk2",
+          "source_component": 9,
+          "placed_box": [
+            13,
+            7,
+            50,
+            61
+          ]
+        },
+        {
+          "index": 9,
+          "dir": "right",
+          "pose": "idle",
+          "source_component": 10,
+          "placed_box": [
+            13,
+            6,
+            50,
+            61
+          ]
+        },
+        {
+          "index": 10,
+          "dir": "right",
+          "pose": "walk1",
+          "source_component": 11,
+          "placed_box": [
+            13,
+            7,
+            51,
+            61
+          ]
+        },
+        {
+          "index": 11,
+          "dir": "right",
+          "pose": "walk2",
+          "source_component": 12,
+          "placed_box": [
+            12,
+            7,
+            51,
+            61
+          ]
+        }
+      ],
+      "source_sheet": "cast/sprites_player.png",
+      "scale": 0.2437,
+      "layout_in_source": "rows4x3"
+    },
+    "amelia": {
+      "file": "/workspace/shigeru-game/assets/sprites_clean/amelia_sheet.png",
+      "frame_width": 64,
+      "frame_height": 64,
+      "frame_count": 8,
+      "frames": {
+        "down": [
+          0,
+          4
+        ],
+        "up": [
+          1,
+          5
+        ],
+        "left": [
+          2,
+          6
+        ],
+        "right": [
+          3,
+          7
+        ]
+      },
+      "frame_details": [
+        {
+          "index": 0,
+          "dir": "down",
+          "pose": "idle",
+          "source_component": 1,
+          "placed_box": [
+            10,
+            5,
+            53,
+            61
+          ]
+        },
+        {
+          "index": 1,
+          "dir": "up",
+          "pose": "idle",
+          "source_component": 2,
+          "placed_box": [
+            10,
+            4,
+            53,
+            61
+          ]
+        },
+        {
+          "index": 2,
+          "dir": "left",
+          "pose": "idle",
+          "source_component": 3,
+          "placed_box": [
+            11,
+            4,
+            52,
+            61
+          ]
+        },
+        {
+          "index": 3,
+          "dir": "right",
+          "pose": "idle",
+          "source_component": 4,
+          "placed_box": [
+            12,
+            4,
+            52,
+            61
+          ]
+        },
+        {
+          "index": 4,
+          "dir": "down",
+          "pose": "walk1",
+          "source_component": 5,
+          "placed_box": [
+            10,
+            4,
+            53,
+            61
+          ]
+        },
+        {
+          "index": 5,
+          "dir": "up",
+          "pose": "walk1",
+          "source_component": 6,
+          "placed_box": [
+            10,
+            3,
+            53,
+            61
+          ]
+        },
+        {
+          "index": 6,
+          "dir": "left",
+          "pose": "walk1",
+          "source_component": 7,
+          "placed_box": [
+            11,
+            4,
+            52,
+            61
+          ]
+        },
+        {
+          "index": 7,
+          "dir": "right",
+          "pose": "walk1",
+          "source_component": 8,
+          "placed_box": [
+            12,
+            4,
+            52,
+            61
+          ]
+        }
+      ],
+      "source_sheet": "cast/sprites_amelia_pets.png",
+      "scale": 0.2802,
+      "layout_in_source": "amelia"
+    },
+    "mew": {
+      "file": "/workspace/shigeru-game/assets/sprites_clean/mew_sheet.png",
+      "frame_width": 64,
+      "frame_height": 64,
+      "frame_count": 4,
+      "frames": {
+        "down": [
+          0
+        ],
+        "up": [
+          1
+        ],
+        "left": [
+          2
+        ],
+        "right": [
+          3
+        ]
+      },
+      "frame_details": [
+        {
+          "index": 0,
+          "dir": "down",
+          "pose": "idle",
+          "source_component": 9,
+          "placed_box": [
+            11,
+            3,
+            53,
+            61
+          ]
+        },
+        {
+          "index": 1,
+          "dir": "up",
+          "pose": "idle",
+          "source_component": 10,
+          "placed_box": [
+            10,
+            3,
+            53,
+            61
+          ]
+        },
+        {
+          "index": 2,
+          "dir": "left",
+          "pose": "idle",
+          "source_component": 11,
+          "placed_box": [
+            3,
+            4,
+            60,
+            61
+          ]
+        },
+        {
+          "index": 3,
+          "dir": "right",
+          "pose": "idle",
+          "source_component": 12,
+          "placed_box": [
+            4,
+            4,
+            59,
+            61
+          ]
+        }
+      ],
+      "source_sheet": "cast/sprites_amelia_pets.png",
+      "scale": 0.3718,
+      "layout_in_source": "row_dirs"
+    },
+    "isis": {
+      "file": "/workspace/shigeru-game/assets/sprites_clean/isis_sheet.png",
+      "frame_width": 64,
+      "frame_height": 64,
+      "frame_count": 4,
+      "frames": {
+        "down": [
+          0
+        ],
+        "up": [
+          1
+        ],
+        "left": [
+          2
+        ],
+        "right": [
+          3
+        ]
+      },
+      "frame_details": [
+        {
+          "index": 0,
+          "dir": "down",
+          "pose": "idle",
+          "source_component": 16,
+          "placed_box": [
+            11,
+            6,
+            52,
+            61
+          ]
+        },
+        {
+          "index": 1,
+          "dir": "up",
+          "pose": "idle",
+          "source_component": 14,
+          "placed_box": [
+            12,
+            4,
+            52,
+            61
+          ]
+        },
+        {
+          "index": 2,
+          "dir": "left",
+          "pose": "idle",
+          "source_component": 15,
+          "placed_box": [
+            3,
+            6,
+            61,
+            61
+          ]
+        },
+        {
+          "index": 3,
+          "dir": "right",
+          "pose": "idle",
+          "source_component": 17,
+          "placed_box": [
+            3,
+            6,
+            61,
+            61
+          ]
+        }
+      ],
+      "source_sheet": "cast/sprites_amelia_pets.png",
+      "scale": 0.3602,
+      "layout_in_source": "row_dirs"
+    },
+    "sajani": {
+      "file": "/workspace/shigeru-game/assets/sprites_clean/sajani_sheet.png",
+      "frame_width": 64,
+      "frame_height": 64,
+      "frame_count": 4,
+      "frames": {
+        "down": [
+          0
+        ],
+        "up": [
+          1
+        ],
+        "left": [
+          2
+        ],
+        "right": [
+          3
+        ]
+      },
+      "frame_details": [
+        {
+          "index": 0,
+          "dir": "down",
+          "pose": "idle",
+          "source_component": 18,
+          "placed_box": [
+            11,
+            21,
+            52,
+            61
+          ]
+        },
+        {
+          "index": 1,
+          "dir": "up",
+          "pose": "idle",
+          "source_component": 19,
+          "placed_box": [
+            12,
+            19,
+            51,
+            61
+          ]
+        },
+        {
+          "index": 2,
+          "dir": "left",
+          "pose": "idle",
+          "source_component": 20,
+          "placed_box": [
+            3,
+            24,
+            61,
+            61
+          ]
+        },
+        {
+          "index": 3,
+          "dir": "right",
+          "pose": "idle",
+          "source_component": 21,
+          "placed_box": [
+            4,
+            24,
+            60,
+            61
+          ]
+        }
+      ],
+      "source_sheet": "cast/sprites_amelia_pets.png",
+      "scale": 0.3021,
+      "layout_in_source": "row_dirs"
+    },
+    "mami": {
+      "file": "/workspace/shigeru-game/assets/sprites_clean/mami_sheet.png",
+      "frame_width": 64,
+      "frame_height": 64,
+      "frame_count": 12,
+      "frames": {
+        "down": [
+          0,
+          1,
+          2
+        ],
+        "up": [
+          3,
+          4,
+          5
+        ],
+        "left": [
+          6,
+          7,
+          8
+        ],
+        "right": [
+          9,
+          10,
+          11
+        ]
+      },
+      "frame_details": [
+        {
+          "index": 0,
+          "dir": "down",
+          "pose": "idle",
+          "source_component": 1,
+          "placed_box": [
+            12,
+            4,
+            51,
+            61
+          ]
+        },
+        {
+          "index": 1,
+          "dir": "down",
+          "pose": "walk1",
+          "source_component": 2,
+          "placed_box": [
+            13,
+            3,
+            50,
+            61
+          ]
+        },
+        {
+          "index": 2,
+          "dir": "down",
+          "pose": "walk2",
+          "source_component": 3,
+          "placed_box": [
+            13,
+            3,
+            51,
+            61
+          ]
+        },
+        {
+          "index": 3,
+          "dir": "up",
+          "pose": "idle",
+          "source_component": 6,
+          "placed_box": [
+            13,
+            6,
+            51,
+            61
+          ]
+        },
+        {
+          "index": 4,
+          "dir": "up",
+          "pose": "walk1",
+          "source_component": 4,
+          "placed_box": [
+            13,
+            5,
+            51,
+            61
+          ]
+        },
+        {
+          "index": 5,
+          "dir": "up",
+          "pose": "walk2",
+          "source_component": 5,
+          "placed_box": [
+            13,
+            6,
+            51,
+            61
+          ]
+        },
+        {
+          "index": 6,
+          "dir": "left",
+          "pose": "idle",
+          "source_component": 7,
+          "placed_box": [
+            11,
+            10,
+            52,
+            61
+          ]
+        },
+        {
+          "index": 7,
+          "dir": "left",
+          "pose": "walk1",
+          "source_component": 8,
+          "placed_box": [
+            12,
+            12,
+            51,
+            61
+          ]
+        },
+        {
+          "index": 8,
+          "dir": "left",
+          "pose": "walk2",
+          "source_component": 9,
+          "placed_box": [
+            12,
+            13,
+            52,
+            61
+          ]
+        },
+        {
+          "index": 9,
+          "dir": "right",
+          "pose": "idle",
+          "source_component": 10,
+          "placed_box": [
+            11,
+            12,
+            52,
+            61
+          ]
+        },
+        {
+          "index": 10,
+          "dir": "right",
+          "pose": "walk1",
+          "source_component": 11,
+          "placed_box": [
+            12,
+            13,
+            52,
+            61
+          ]
+        },
+        {
+          "index": 11,
+          "dir": "right",
+          "pose": "walk2",
+          "source_component": 12,
+          "placed_box": [
+            11,
+            13,
+            52,
+            61
+          ]
+        }
+      ],
+      "source_sheet": "cast/sprites_family.png",
+      "scale": 0.537,
+      "layout_in_source": "rows4x3"
+    },
+    "saulo": {
+      "file": "/workspace/shigeru-game/assets/sprites_clean/saulo_sheet.png",
+      "frame_width": 64,
+      "frame_height": 64,
+      "frame_count": 12,
+      "frames": {
+        "down": [
+          0,
+          1,
+          2
+        ],
+        "up": [
+          3,
+          4,
+          5
+        ],
+        "left": [
+          6,
+          7,
+          8
+        ],
+        "right": [
+          9,
+          10,
+          11
+        ]
+      },
+      "frame_details": [
+        {
+          "index": 0,
+          "dir": "down",
+          "pose": "idle",
+          "source_component": 13,
+          "placed_box": [
+            10,
+            3,
+            53,
+            61
+          ]
+        },
+        {
+          "index": 1,
+          "dir": "down",
+          "pose": "walk1",
+          "source_component": 14,
+          "placed_box": [
+            9,
+            5,
+            55,
+            61
+          ]
+        },
+        {
+          "index": 2,
+          "dir": "down",
+          "pose": "walk2",
+          "source_component": 15,
+          "placed_box": [
+            10,
+            5,
+            54,
+            61
+          ]
+        },
+        {
+          "index": 3,
+          "dir": "up",
+          "pose": "idle",
+          "source_component": 16,
+          "placed_box": [
+            11,
+            5,
+            52,
+            61
+          ]
+        },
+        {
+          "index": 4,
+          "dir": "up",
+          "pose": "walk1",
+          "source_component": 17,
+          "placed_box": [
+            10,
+            3,
+            53,
+            61
+          ]
+        },
+        {
+          "index": 5,
+          "dir": "up",
+          "pose": "walk2",
+          "source_component": 18,
+          "placed_box": [
+            12,
+            4,
+            52,
+            61
+          ]
+        },
+        {
+          "index": 6,
+          "dir": "left",
+          "pose": "idle",
+          "source_component": 19,
+          "placed_box": [
+            11,
+            3,
+            53,
+            61
+          ]
+        },
+        {
+          "index": 7,
+          "dir": "left",
+          "pose": "walk1",
+          "source_component": 21,
+          "placed_box": [
+            10,
+            5,
+            54,
+            61
+          ]
+        },
+        {
+          "index": 8,
+          "dir": "left",
+          "pose": "walk2",
+          "source_component": 20,
+          "placed_box": [
+            11,
+            4,
+            53,
+            61
+          ]
+        },
+        {
+          "index": 9,
+          "dir": "right",
+          "pose": "idle",
+          "source_component": 22,
+          "placed_box": [
+            11,
+            7,
+            53,
+            61
+          ]
+        },
+        {
+          "index": 10,
+          "dir": "right",
+          "pose": "walk1",
+          "source_component": 23,
+          "placed_box": [
+            9,
+            4,
+            54,
+            61
+          ]
+        },
+        {
+          "index": 11,
+          "dir": "right",
+          "pose": "walk2",
+          "source_component": 24,
+          "placed_box": [
+            10,
+            5,
+            53,
+            61
+          ]
+        }
+      ],
+      "source_sheet": "cast/sprites_family.png",
+      "scale": 0.7733,
+      "layout_in_source": "rows4x3"
+    },
+    "dax": {
+      "file": "/workspace/shigeru-game/assets/sprites_clean/dax_sheet.png",
+      "frame_width": 64,
+      "frame_height": 64,
+      "frame_count": 12,
+      "frames": {
+        "down": [
+          0,
+          1,
+          2
+        ],
+        "up": [
+          3,
+          4,
+          5
+        ],
+        "left": [
+          6,
+          7,
+          8
+        ],
+        "right": [
+          9,
+          10,
+          11
+        ]
+      },
+      "frame_details": [
+        {
+          "index": 0,
+          "dir": "down",
+          "pose": "idle",
+          "source_component": 25,
+          "placed_box": [
+            10,
+            3,
+            54,
+            61
+          ]
+        },
+        {
+          "index": 1,
+          "dir": "down",
+          "pose": "walk1",
+          "source_component": 26,
+          "placed_box": [
+            10,
+            3,
+            53,
+            61
+          ]
+        },
+        {
+          "index": 2,
+          "dir": "down",
+          "pose": "walk2",
+          "source_component": 27,
+          "placed_box": [
+            10,
+            4,
+            53,
+            61
+          ]
+        },
+        {
+          "index": 3,
+          "dir": "up",
+          "pose": "idle",
+          "source_component": 28,
+          "placed_box": [
+            10,
+            4,
+            54,
+            61
+          ]
+        },
+        {
+          "index": 4,
+          "dir": "up",
+          "pose": "walk1",
+          "source_component": 29,
+          "placed_box": [
+            10,
+            3,
+            53,
+            61
+          ]
+        },
+        {
+          "index": 5,
+          "dir": "up",
+          "pose": "walk2",
+          "source_component": 30,
+          "placed_box": [
+            10,
+            4,
+            53,
+            61
+          ]
+        },
+        {
+          "index": 6,
+          "dir": "left",
+          "pose": "idle",
+          "source_component": 31,
+          "placed_box": [
+            12,
+            9,
+            52,
+            61
+          ]
+        },
+        {
+          "index": 7,
+          "dir": "left",
+          "pose": "walk1",
+          "source_component": 32,
+          "placed_box": [
+            12,
+            9,
+            52,
+            61
+          ]
+        },
+        {
+          "index": 8,
+          "dir": "left",
+          "pose": "walk2",
+          "source_component": 33,
+          "placed_box": [
+            13,
+            9,
+            51,
+            61
+          ]
+        },
+        {
+          "index": 9,
+          "dir": "right",
+          "pose": "idle",
+          "source_component": 34,
+          "placed_box": [
+            12,
+            11,
+            52,
+            61
+          ]
+        },
+        {
+          "index": 10,
+          "dir": "right",
+          "pose": "walk1",
+          "source_component": 35,
+          "placed_box": [
+            11,
+            11,
+            52,
+            61
+          ]
+        },
+        {
+          "index": 11,
+          "dir": "right",
+          "pose": "walk2",
+          "source_component": 36,
+          "placed_box": [
+            12,
+            11,
+            51,
+            61
+          ]
+        }
+      ],
+      "source_sheet": "cast/sprites_family.png",
+      "scale": 0.6374,
+      "layout_in_source": "rows4x3"
+    },
+    "dash": {
+      "file": "/workspace/shigeru-game/assets/sprites_clean/dash_sheet.png",
+      "frame_width": 64,
+      "frame_height": 64,
+      "frame_count": 12,
+      "frames": {
+        "down": [
+          0,
+          1,
+          2
+        ],
+        "up": [
+          3,
+          4,
+          5
+        ],
+        "left": [
+          6,
+          7,
+          8
+        ],
+        "right": [
+          9,
+          10,
+          11
+        ]
+      },
+      "frame_details": [
+        {
+          "index": 0,
+          "dir": "down",
+          "pose": "idle",
+          "source_component": 1,
+          "placed_box": [
+            14,
+            6,
+            49,
+            61
+          ]
+        },
+        {
+          "index": 1,
+          "dir": "down",
+          "pose": "walk1",
+          "source_component": 2,
+          "placed_box": [
+            13,
+            6,
+            50,
+            61
+          ]
+        },
+        {
+          "index": 2,
+          "dir": "down",
+          "pose": "walk2",
+          "source_component": 3,
+          "placed_box": [
+            14,
+            5,
+            50,
+            61
+          ]
+        },
+        {
+          "index": 3,
+          "dir": "up",
+          "pose": "idle",
+          "source_component": 7,
+          "placed_box": [
+            14,
+            4,
+            49,
+            61
+          ]
+        },
+        {
+          "index": 4,
+          "dir": "up",
+          "pose": "walk1",
+          "source_component": 8,
+          "placed_box": [
+            13,
+            4,
+            50,
+            61
+          ]
+        },
+        {
+          "index": 5,
+          "dir": "up",
+          "pose": "walk2",
+          "source_component": 9,
+          "placed_box": [
+            14,
+            3,
+            50,
+            61
+          ]
+        },
+        {
+          "index": 6,
+          "dir": "left",
+          "pose": "idle",
+          "source_component": 13,
+          "placed_box": [
+            13,
+            6,
+            51,
+            61
+          ]
+        },
+        {
+          "index": 7,
+          "dir": "left",
+          "pose": "walk1",
+          "source_component": 14,
+          "placed_box": [
+            13,
+            6,
+            50,
+            61
+          ]
+        },
+        {
+          "index": 8,
+          "dir": "left",
+          "pose": "walk2",
+          "source_component": 15,
+          "placed_box": [
+            13,
+            6,
+            51,
+            61
+          ]
+        },
+        {
+          "index": 9,
+          "dir": "right",
+          "pose": "idle",
+          "source_component": 19,
+          "placed_box": [
+            13,
+            8,
+            50,
+            61
+          ]
+        },
+        {
+          "index": 10,
+          "dir": "right",
+          "pose": "walk1",
+          "source_component": 20,
+          "placed_box": [
+            13,
+            8,
+            51,
+            61
+          ]
+        },
+        {
+          "index": 11,
+          "dir": "right",
+          "pose": "walk2",
+          "source_component": 21,
+          "placed_box": [
+            13,
+            8,
+            50,
+            61
+          ]
+        }
+      ],
+      "source_sheet": "cast/sprites_friends.png",
+      "scale": 0.4957,
+      "layout_in_source": "rows4x3"
+    },
+    "pao": {
+      "file": "/workspace/shigeru-game/assets/sprites_clean/pao_sheet.png",
+      "frame_width": 64,
+      "frame_height": 64,
+      "frame_count": 12,
+      "frames": {
+        "down": [
+          0,
+          1,
+          2
+        ],
+        "up": [
+          3,
+          4,
+          5
+        ],
+        "left": [
+          6,
+          7,
+          8
+        ],
+        "right": [
+          9,
+          10,
+          11
+        ]
+      },
+      "frame_details": [
+        {
+          "index": 0,
+          "dir": "down",
+          "pose": "idle",
+          "source_component": 4,
+          "placed_box": [
+            11,
+            5,
+            53,
+            61
+          ]
+        },
+        {
+          "index": 1,
+          "dir": "down",
+          "pose": "walk1",
+          "source_component": 5,
+          "placed_box": [
+            11,
+            4,
+            52,
+            61
+          ]
+        },
+        {
+          "index": 2,
+          "dir": "down",
+          "pose": "walk2",
+          "source_component": 6,
+          "placed_box": [
+            10,
+            4,
+            54,
+            61
+          ]
+        },
+        {
+          "index": 3,
+          "dir": "up",
+          "pose": "idle",
+          "source_component": 10,
+          "placed_box": [
+            11,
+            4,
+            53,
+            61
+          ]
+        },
+        {
+          "index": 4,
+          "dir": "up",
+          "pose": "walk1",
+          "source_component": 11,
+          "placed_box": [
+            12,
+            4,
+            52,
+            61
+          ]
+        },
+        {
+          "index": 5,
+          "dir": "up",
+          "pose": "walk2",
+          "source_component": 12,
+          "placed_box": [
+            10,
+            3,
+            53,
+            61
+          ]
+        },
+        {
+          "index": 6,
+          "dir": "left",
+          "pose": "idle",
+          "source_component": 16,
+          "placed_box": [
+            11,
+            7,
+            52,
+            61
+          ]
+        },
+        {
+          "index": 7,
+          "dir": "left",
+          "pose": "walk1",
+          "source_component": 17,
+          "placed_box": [
+            11,
+            7,
+            53,
+            61
+          ]
+        },
+        {
+          "index": 8,
+          "dir": "left",
+          "pose": "walk2",
+          "source_component": 18,
+          "placed_box": [
+            12,
+            7,
+            52,
+            61
+          ]
+        },
+        {
+          "index": 9,
+          "dir": "right",
+          "pose": "idle",
+          "source_component": 22,
+          "placed_box": [
+            11,
+            8,
+            52,
+            61
+          ]
+        },
+        {
+          "index": 10,
+          "dir": "right",
+          "pose": "walk1",
+          "source_component": 23,
+          "placed_box": [
+            11,
+            8,
+            52,
+            61
+          ]
+        },
+        {
+          "index": 11,
+          "dir": "right",
+          "pose": "walk2",
+          "source_component": 24,
+          "placed_box": [
+            11,
+            8,
+            52,
+            61
+          ]
+        }
+      ],
+      "source_sheet": "cast/sprites_friends.png",
+      "scale": 0.4957,
+      "layout_in_source": "rows4x3"
+    },
+    "orsy": {
+      "file": "/workspace/shigeru-game/assets/sprites_clean/orsy_sheet.png",
+      "frame_width": 64,
+      "frame_height": 64,
+      "frame_count": 12,
+      "frames": {
+        "down": [
+          0,
+          1,
+          2
+        ],
+        "up": [
+          3,
+          4,
+          5
+        ],
+        "left": [
+          6,
+          7,
+          8
+        ],
+        "right": [
+          9,
+          10,
+          11
+        ]
+      },
+      "frame_details": [
+        {
+          "index": 0,
+          "dir": "down",
+          "pose": "idle",
+          "source_component": 25,
+          "placed_box": [
+            14,
+            3,
+            49,
+            61
+          ]
+        },
+        {
+          "index": 1,
+          "dir": "down",
+          "pose": "walk1",
+          "source_component": 26,
+          "placed_box": [
+            14,
+            5,
+            50,
+            61
+          ]
+        },
+        {
+          "index": 2,
+          "dir": "down",
+          "pose": "walk2",
+          "source_component": 27,
+          "placed_box": [
+            14,
+            3,
+            50,
+            61
+          ]
+        },
+        {
+          "index": 3,
+          "dir": "up",
+          "pose": "idle",
+          "source_component": 31,
+          "placed_box": [
+            14,
+            3,
+            49,
+            61
+          ]
+        },
+        {
+          "index": 4,
+          "dir": "up",
+          "pose": "walk1",
+          "source_component": 32,
+          "placed_box": [
+            14,
+            4,
+            50,
+            61
+          ]
+        },
+        {
+          "index": 5,
+          "dir": "up",
+          "pose": "walk2",
+          "source_component": 33,
+          "placed_box": [
+            14,
+            3,
+            50,
+            61
+          ]
+        },
+        {
+          "index": 6,
+          "dir": "left",
+          "pose": "idle",
+          "source_component": 37,
+          "placed_box": [
+            14,
+            7,
+            49,
+            61
+          ]
+        },
+        {
+          "index": 7,
+          "dir": "left",
+          "pose": "walk1",
+          "source_component": 38,
+          "placed_box": [
+            14,
+            8,
+            49,
+            61
+          ]
+        },
+        {
+          "index": 8,
+          "dir": "left",
+          "pose": "walk2",
+          "source_component": 39,
+          "placed_box": [
+            14,
+            8,
+            49,
+            61
+          ]
+        },
+        {
+          "index": 9,
+          "dir": "right",
+          "pose": "idle",
+          "source_component": 44,
+          "placed_box": [
+            14,
+            7,
+            49,
+            61
+          ]
+        },
+        {
+          "index": 10,
+          "dir": "right",
+          "pose": "walk1",
+          "source_component": 43,
+          "placed_box": [
+            14,
+            8,
+            49,
+            61
+          ]
+        },
+        {
+          "index": 11,
+          "dir": "right",
+          "pose": "walk2",
+          "source_component": 45,
+          "placed_box": [
+            15,
+            7,
+            49,
+            61
+          ]
+        }
+      ],
+      "source_sheet": "cast/sprites_friends.png",
+      "scale": 0.4874,
+      "layout_in_source": "rows4x3"
+    },
+    "neih": {
+      "file": "/workspace/shigeru-game/assets/sprites_clean/neih_sheet.png",
+      "frame_width": 64,
+      "frame_height": 64,
+      "frame_count": 12,
+      "frames": {
+        "down": [
+          0,
+          1,
+          2
+        ],
+        "up": [
+          3,
+          4,
+          5
+        ],
+        "left": [
+          6,
+          7,
+          8
+        ],
+        "right": [
+          9,
+          10,
+          11
+        ]
+      },
+      "frame_details": [
+        {
+          "index": 0,
+          "dir": "down",
+          "pose": "idle",
+          "source_component": 28,
+          "placed_box": [
+            10,
+            3,
+            53,
+            61
+          ]
+        },
+        {
+          "index": 1,
+          "dir": "down",
+          "pose": "walk1",
+          "source_component": 29,
+          "placed_box": [
+            11,
+            3,
+            53,
+            61
+          ]
+        },
+        {
+          "index": 2,
+          "dir": "down",
+          "pose": "walk2",
+          "source_component": 30,
+          "placed_box": [
+            11,
+            3,
+            53,
+            61
+          ]
+        },
+        {
+          "index": 3,
+          "dir": "up",
+          "pose": "idle",
+          "source_component": 34,
+          "placed_box": [
+            11,
+            3,
+            53,
+            61
+          ]
+        },
+        {
+          "index": 4,
+          "dir": "up",
+          "pose": "walk1",
+          "source_component": 35,
+          "placed_box": [
+            11,
+            3,
+            53,
+            61
+          ]
+        },
+        {
+          "index": 5,
+          "dir": "up",
+          "pose": "walk2",
+          "source_component": 36,
+          "placed_box": [
+            11,
+            3,
+            53,
+            61
+          ]
+        },
+        {
+          "index": 6,
+          "dir": "left",
+          "pose": "idle",
+          "source_component": 41,
+          "placed_box": [
+            11,
+            8,
+            53,
+            61
+          ]
+        },
+        {
+          "index": 7,
+          "dir": "left",
+          "pose": "walk1",
+          "source_component": 40,
+          "placed_box": [
+            11,
+            8,
+            52,
+            61
+          ]
+        },
+        {
+          "index": 8,
+          "dir": "left",
+          "pose": "walk2",
+          "source_component": 42,
+          "placed_box": [
+            12,
+            8,
+            52,
+            61
+          ]
+        },
+        {
+          "index": 9,
+          "dir": "right",
+          "pose": "idle",
+          "source_component": 46,
+          "placed_box": [
+            11,
+            6,
+            52,
+            61
+          ]
+        },
+        {
+          "index": 10,
+          "dir": "right",
+          "pose": "walk1",
+          "source_component": 47,
+          "placed_box": [
+            11,
+            7,
+            52,
+            61
+          ]
+        },
+        {
+          "index": 11,
+          "dir": "right",
+          "pose": "walk2",
+          "source_component": 48,
+          "placed_box": [
+            12,
+            6,
+            52,
+            61
+          ]
+        }
+      ],
+      "source_sheet": "cast/sprites_friends.png",
+      "scale": 0.4957,
+      "layout_in_source": "rows4x3"
+    },
+    "chispita": {
+      "file": "/workspace/shigeru-game/assets/sprites_clean/chispita_sheet.png",
+      "frame_width": 64,
+      "frame_height": 64,
+      "frame_count": 8,
+      "frames": {
+        "down": [
+          0,
+          1
+        ],
+        "up": [
+          2,
+          3
+        ],
+        "left": [
+          4,
+          5
+        ],
+        "right": [
+          6,
+          7
+        ]
+      },
+      "frame_details": [
+        {
+          "index": 0,
+          "dir": "down",
+          "pose": "idle",
+          "source_component": 2,
+          "placed_box": [
+            5,
+            5,
+            58,
+            61
+          ]
+        },
+        {
+          "index": 1,
+          "dir": "down",
+          "pose": "walk1",
+          "source_component": 3,
+          "placed_box": [
+            7,
+            5,
+            57,
+            61
+          ]
+        },
+        {
+          "index": 2,
+          "dir": "up",
+          "pose": "idle",
+          "source_component": 4,
+          "placed_box": [
+            8,
+            5,
+            55,
+            61
+          ]
+        },
+        {
+          "index": 3,
+          "dir": "up",
+          "pose": "walk1",
+          "source_component": 1,
+          "placed_box": [
+            7,
+            3,
+            57,
+            61
+          ]
+        },
+        {
+          "index": 4,
+          "dir": "left",
+          "pose": "idle",
+          "source_component": 5,
+          "placed_box": [
+            6,
+            6,
+            58,
+            61
+          ]
+        },
+        {
+          "index": 5,
+          "dir": "left",
+          "pose": "walk1",
+          "source_component": 6,
+          "placed_box": [
+            3,
+            7,
+            61,
+            61
+          ]
+        },
+        {
+          "index": 6,
+          "dir": "right",
+          "pose": "idle",
+          "source_component": 5,
+          "placed_box": [
+            6,
+            6,
+            58,
+            61
+          ],
+          "mirrored_from_left": true
+        },
+        {
+          "index": 7,
+          "dir": "right",
+          "pose": "walk1",
+          "source_component": 6,
+          "placed_box": [
+            3,
+            7,
+            61,
+            61
+          ],
+          "mirrored_from_left": true
+        }
+      ],
+      "source_sheet": "world/pets_rescue_sprites.png",
+      "scale": 0.4028,
+      "layout_in_source": "rescue"
+    },
+    "nube": {
+      "file": "/workspace/shigeru-game/assets/sprites_clean/nube_sheet.png",
+      "frame_width": 64,
+      "frame_height": 64,
+      "frame_count": 8,
+      "frames": {
+        "down": [
+          0,
+          1
+        ],
+        "up": [
+          2,
+          3
+        ],
+        "left": [
+          4,
+          5
+        ],
+        "right": [
+          6,
+          7
+        ]
+      },
+      "frame_details": [
+        {
+          "index": 0,
+          "dir": "down",
+          "pose": "idle",
+          "source_component": 7,
+          "placed_box": [
+            11,
+            3,
+            53,
+            61
+          ]
+        },
+        {
+          "index": 1,
+          "dir": "down",
+          "pose": "walk1",
+          "source_component": 9,
+          "placed_box": [
+            11,
+            3,
+            53,
+            61
+          ]
+        },
+        {
+          "index": 2,
+          "dir": "up",
+          "pose": "idle",
+          "source_component": 11,
+          "placed_box": [
+            13,
+            4,
+            50,
+            61
+          ]
+        },
+        {
+          "index": 3,
+          "dir": "up",
+          "pose": "walk1",
+          "source_component": 8,
+          "placed_box": [
+            14,
+            3,
+            50,
+            61
+          ]
+        },
+        {
+          "index": 4,
+          "dir": "left",
+          "pose": "idle",
+          "source_component": 12,
+          "placed_box": [
+            8,
+            4,
+            55,
+            61
+          ]
+        },
+        {
+          "index": 5,
+          "dir": "left",
+          "pose": "walk1",
+          "source_component": 10,
+          "placed_box": [
+            5,
+            4,
+            59,
+            61
+          ]
+        },
+        {
+          "index": 6,
+          "dir": "right",
+          "pose": "idle",
+          "source_component": 12,
+          "placed_box": [
+            8,
+            4,
+            55,
+            61
+          ],
+          "mirrored_from_left": true
+        },
+        {
+          "index": 7,
+          "dir": "right",
+          "pose": "walk1",
+          "source_component": 10,
+          "placed_box": [
+            5,
+            4,
+            59,
+            61
+          ],
+          "mirrored_from_left": true
+        }
+      ],
+      "source_sheet": "world/pets_rescue_sprites.png",
+      "scale": 0.3694,
+      "layout_in_source": "rescue"
+    },
+    "koda": {
+      "file": "/workspace/shigeru-game/assets/sprites_clean/koda_sheet.png",
+      "frame_width": 64,
+      "frame_height": 64,
+      "frame_count": 8,
+      "frames": {
+        "down": [
+          0,
+          1
+        ],
+        "up": [
+          2,
+          3
+        ],
+        "left": [
+          4,
+          5
+        ],
+        "right": [
+          6,
+          7
+        ]
+      },
+      "frame_details": [
+        {
+          "index": 0,
+          "dir": "down",
+          "pose": "idle",
+          "source_component": 15,
+          "placed_box": [
+            15,
+            7,
+            49,
+            61
+          ]
+        },
+        {
+          "index": 1,
+          "dir": "down",
+          "pose": "walk1",
+          "source_component": 16,
+          "placed_box": [
+            15,
+            8,
+            49,
+            61
+          ]
+        },
+        {
+          "index": 2,
+          "dir": "up",
+          "pose": "idle",
+          "source_component": 13,
+          "placed_box": [
+            16,
+            4,
+            47,
+            61
+          ]
+        },
+        {
+          "index": 3,
+          "dir": "up",
+          "pose": "walk1",
+          "source_component": 14,
+          "placed_box": [
+            18,
+            3,
+            46,
+            61
+          ]
+        },
+        {
+          "index": 4,
+          "dir": "left",
+          "pose": "idle",
+          "source_component": 18,
+          "placed_box": [
+            5,
+            4,
+            58,
+            61
+          ]
+        },
+        {
+          "index": 5,
+          "dir": "left",
+          "pose": "walk1",
+          "source_component": 17,
+          "placed_box": [
+            3,
+            4,
+            61,
+            61
+          ]
+        },
+        {
+          "index": 6,
+          "dir": "right",
+          "pose": "idle",
+          "source_component": 18,
+          "placed_box": [
+            5,
+            4,
+            58,
+            61
+          ],
+          "mirrored_from_left": true
+        },
+        {
+          "index": 7,
+          "dir": "right",
+          "pose": "walk1",
+          "source_component": 17,
+          "placed_box": [
+            3,
+            4,
+            61,
+            61
+          ],
+          "mirrored_from_left": true
+        }
+      ],
+      "source_sheet": "world/pets_rescue_sprites.png",
+      "scale": 0.3625,
+      "layout_in_source": "rescue"
+    },
+    "axolux": {
+      "file": "/workspace/shigeru-game/assets/sprites_clean/axolux_sheet.png",
+      "frame_width": 64,
+      "frame_height": 64,
+      "frame_count": 8,
+      "frames": {
+        "down": [
+          0,
+          1
+        ],
+        "up": [
+          2,
+          3
+        ],
+        "left": [
+          4,
+          5
+        ],
+        "right": [
+          6,
+          7
+        ]
+      },
+      "frame_details": [
+        {
+          "index": 0,
+          "dir": "down",
+          "pose": "idle",
+          "source_component": 23,
+          "placed_box": [
+            7,
+            19,
+            57,
+            61
+          ]
+        },
+        {
+          "index": 1,
+          "dir": "down",
+          "pose": "walk1",
+          "source_component": 24,
+          "placed_box": [
+            8,
+            18,
+            56,
+            61
+          ]
+        },
+        {
+          "index": 2,
+          "dir": "up",
+          "pose": "idle",
+          "source_component": 20,
+          "placed_box": [
+            10,
+            11,
+            53,
+            61
+          ]
+        },
+        {
+          "index": 3,
+          "dir": "up",
+          "pose": "walk1",
+          "source_component": 19,
+          "placed_box": [
+            10,
+            11,
+            53,
+            61
+          ]
+        },
+        {
+          "index": 4,
+          "dir": "left",
+          "pose": "idle",
+          "source_component": 22,
+          "placed_box": [
+            5,
+            18,
+            59,
+            61
+          ]
+        },
+        {
+          "index": 5,
+          "dir": "left",
+          "pose": "walk1",
+          "source_component": 21,
+          "placed_box": [
+            3,
+            17,
+            61,
+            61
+          ]
+        },
+        {
+          "index": 6,
+          "dir": "right",
+          "pose": "idle",
+          "source_component": 22,
+          "placed_box": [
+            5,
+            18,
+            59,
+            61
+          ],
+          "mirrored_from_left": true
+        },
+        {
+          "index": 7,
+          "dir": "right",
+          "pose": "walk1",
+          "source_component": 21,
+          "placed_box": [
+            3,
+            17,
+            61,
+            61
+          ],
+          "mirrored_from_left": true
+        }
+      ],
+      "source_sheet": "world/pets_rescue_sprites.png",
+      "scale": 0.3412,
+      "layout_in_source": "rescue"
+    },
+    "noctis": {
+      "file": "/workspace/shigeru-game/assets/sprites_clean/noctis_sheet.png",
+      "frame_width": 64,
+      "frame_height": 64,
+      "frame_count": 8,
+      "frames": {
+        "down": [
+          0,
+          1
+        ],
+        "up": [
+          2,
+          3
+        ],
+        "left": [
+          4,
+          5
+        ],
+        "right": [
+          6,
+          7
+        ]
+      },
+      "frame_details": [
+        {
+          "index": 0,
+          "dir": "down",
+          "pose": "idle",
+          "source_component": 29,
+          "placed_box": [
+            10,
+            4,
+            54,
+            61
+          ]
+        },
+        {
+          "index": 1,
+          "dir": "down",
+          "pose": "walk1",
+          "source_component": 26,
+          "placed_box": [
+            9,
+            3,
+            54,
+            61
+          ]
+        },
+        {
+          "index": 2,
+          "dir": "up",
+          "pose": "idle",
+          "source_component": 30,
+          "placed_box": [
+            10,
+            3,
+            53,
+            61
+          ]
+        },
+        {
+          "index": 3,
+          "dir": "up",
+          "pose": "walk1",
+          "source_component": 25,
+          "placed_box": [
+            12,
+            3,
+            52,
+            61
+          ]
+        },
+        {
+          "index": 4,
+          "dir": "left",
+          "pose": "idle",
+          "source_component": 27,
+          "placed_box": [
+            7,
+            4,
+            56,
+            61
+          ]
+        },
+        {
+          "index": 5,
+          "dir": "left",
+          "pose": "walk1",
+          "source_component": 28,
+          "placed_box": [
+            4,
+            4,
+            59,
+            61
+          ]
+        },
+        {
+          "index": 6,
+          "dir": "right",
+          "pose": "idle",
+          "source_component": 27,
+          "placed_box": [
+            7,
+            4,
+            56,
+            61
+          ],
+          "mirrored_from_left": true
+        },
+        {
+          "index": 7,
+          "dir": "right",
+          "pose": "walk1",
+          "source_component": 28,
+          "placed_box": [
+            4,
+            4,
+            59,
+            61
+          ],
+          "mirrored_from_left": true
+        }
+      ],
+      "source_sheet": "world/pets_rescue_sprites.png",
+      "scale": 0.3671,
+      "layout_in_source": "rescue"
+    },
+    "byte": {
+      "file": "/workspace/shigeru-game/assets/sprites_clean/byte_sheet.png",
+      "frame_width": 64,
+      "frame_height": 64,
+      "frame_count": 8,
+      "frames": {
+        "down": [
+          0,
+          1
+        ],
+        "up": [
+          2,
+          3
+        ],
+        "left": [
+          4,
+          5
+        ],
+        "right": [
+          6,
+          7
+        ]
+      },
+      "frame_details": [
+        {
+          "index": 0,
+          "dir": "down",
+          "pose": "idle",
+          "source_component": 33,
+          "placed_box": [
+            12,
+            4,
+            51,
+            61
+          ]
+        },
+        {
+          "index": 1,
+          "dir": "down",
+          "pose": "walk1",
+          "source_component": 34,
+          "placed_box": [
+            12,
+            3,
+            52,
+            61
+          ]
+        },
+        {
+          "index": 2,
+          "dir": "up",
+          "pose": "idle",
+          "source_component": 32,
+          "placed_box": [
+            15,
+            3,
+            48,
+            61
+          ]
+        },
+        {
+          "index": 3,
+          "dir": "up",
+          "pose": "walk1",
+          "source_component": 31,
+          "placed_box": [
+            16,
+            3,
+            48,
+            61
+          ]
+        },
+        {
+          "index": 4,
+          "dir": "left",
+          "pose": "idle",
+          "source_component": 35,
+          "placed_box": [
+            8,
+            5,
+            56,
+            61
+          ]
+        },
+        {
+          "index": 5,
+          "dir": "left",
+          "pose": "walk1",
+          "source_component": 36,
+          "placed_box": [
+            4,
+            7,
+            60,
+            61
+          ]
+        },
+        {
+          "index": 6,
+          "dir": "right",
+          "pose": "idle",
+          "source_component": 35,
+          "placed_box": [
+            8,
+            5,
+            56,
+            61
+          ],
+          "mirrored_from_left": true
+        },
+        {
+          "index": 7,
+          "dir": "right",
+          "pose": "walk1",
+          "source_component": 36,
+          "placed_box": [
+            4,
+            7,
+            60,
+            61
+          ],
+          "mirrored_from_left": true
+        }
+      ],
+      "source_sheet": "world/pets_rescue_sprites.png",
+      "scale": 0.3515,
+      "layout_in_source": "rescue"
+    }
+  }
+}
