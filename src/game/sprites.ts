@@ -14,6 +14,20 @@ export interface CleanSpriteManifest {
   characters: Record<string, CleanSpriteSheet>;
 }
 
+/** Opaque content height of each clean sprite, used to keep pets near 0.6× adult height. */
+export const PET_CONTENT_H: Record<string, number> = {
+  tutuke: 42,
+  mew: 58,
+  isis: 55,
+  sajani: 40,
+  chispita: 56,
+  nube: 58,
+  koda: 53,
+  axolux: 42,
+  noctis: 57,
+  byte: 57,
+};
+
 export const PET_SCALE: Record<string, number> = {
   tutuke: 0.82,
   mew: 0.58,
@@ -27,7 +41,24 @@ export const PET_SCALE: Record<string, number> = {
   byte: 0.6,
 };
 
-export function actorScale(char: string): number {
-  if (char === "saulo") return 0.78;
-  return PET_SCALE[char] ?? 1;
+/** Apartment adults are drawn at 3× so they stand about 1.2× the desk chair. */
+export const APARTMENT_ADULT_SCALE = 3;
+export const ADULT_CONTENT_H = 56;
+
+export function actorScale(char: string, apartment = false): number {
+  if (!apartment) {
+    if (char === "saulo") return 0.78;
+    return PET_SCALE[char] ?? 1;
+  }
+  if (char === "saulo") return APARTMENT_ADULT_SCALE * 0.78;
+  const petHeight = PET_CONTENT_H[char];
+  if (petHeight) {
+    const target = ADULT_CONTENT_H * APARTMENT_ADULT_SCALE * 0.6;
+    return target / petHeight;
+  }
+  return APARTMENT_ADULT_SCALE;
+}
+
+export function adultHeight(apartment: boolean): number {
+  return ADULT_CONTENT_H * (apartment ? APARTMENT_ADULT_SCALE : 1);
 }

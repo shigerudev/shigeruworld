@@ -12,7 +12,7 @@ import {
   type Rect,
   type ZoneMap,
 } from "../maps";
-import { actorScale, type CleanSpriteManifest, type SpriteDir } from "../sprites";
+import { actorScale, adultHeight, type CleanSpriteManifest, type SpriteDir } from "../sprites";
 import { store, type ItemId, type MemoryId, type PetId, type ZoneId } from "../../state/store";
 
 type Dir = SpriteDir;
@@ -24,6 +24,12 @@ interface Actor {
   homeX: number;
   homeY: number;
   wander: number;
+  facing: Dir;
+  mode: "idle" | "walk";
+  timer: number;
+  paused: boolean;
+  halfW: number;
+  halfH: number;
 }
 
 interface Pickup {
@@ -62,6 +68,7 @@ export class WorldScene extends Phaser.Scene {
   private rave = false;
   private touch = { x: 0, y: 0, action: false };
   private suppressInteract = false;
+  private talkingTo: string | null = null;
   private unsubscribers: Array<() => void> = [];
 
   constructor() {
@@ -161,7 +168,8 @@ export class WorldScene extends Phaser.Scene {
     }
 
     this.player.setDepth(this.player.y);
-    this.actors.forEach((actor) => this.wander(actor, dt));
+    this.actors.forEach((actor) => this.updateActor(actor, dt));
+    this.sortDepths();
     this.updatePrompt();
     this.checkDoors();
     this.maybeStartFinale();
@@ -200,32 +208,30 @@ export class WorldScene extends Phaser.Scene {
     this.player = this.add
       .sprite(spawn.x, spawn.y, "player", this.idleFrame("player", "down"))
       .setOrigin(0.5, FEET_ORIGIN)
-      .setScale(actorScale("player"))
+      .setScale(this.scaleFor("player"))
       .setDepth(spawn.y);
     this.ensureAnims("player");
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
     this.cameras.main.setZoom(this.zone.zoom ?? 2);
 
     const npcs = this.rave ? RAVE_CAST : this.zone.npcs;
-    npcs.forEach((npc) => this.spawnActor(npc.id, npc.char, npc.x, npc.y, "npc", 0));
+    npcs.forEach((npc) => this.spawnActor(npc.id, npc.char, npc.x, npc.y, "npc", this.zone.id === "apartment" ? 54 : 36));
 
     if (!this.rave) {
       this.zone.pets.forEach((pet) => {
         if (!store.data.pets.includes(pet.id)) {
-          this.spawnActor(pet.id, pet.id, pet.x, pet.y, "pet", 10);
+          this.spawnActor(pet.id, pet.id, pet.x, pet.y, "pet", 42);
         }
       });
       this.zone.homePets?.forEach((pet) => {
-        if (store.data.pets.includes(pet.id)) {
-          this.spawnActor(pet.id, pet.id, pet.x, pet.y, "pet", 8);
-        }
+        this.spawnActor(pet.id, pet.id, pet.x, pet.y, "pet", 46);
       });
       this.zone.items.forEach((item) => this.spawnPickup(item.id, item.x, item.y));
     } else {
       store.data.pets.forEach((pet, index) => {
         const px = 180 + (index % 5) * 140;
         const py = 470 + Math.floor(index / 5) * 50;
-        this.spawnActor(pet, pet, px, py, "pet", 6);
+        this.spawnActor(pet, pet, px, py, "pet", 36);
       });
       this.spawnRaveFx();
     }
@@ -327,19 +333,37 @@ export class WorldScene extends Phaser.Scene {
     kind: "npc" | "pet",
     wander: number,
   ): void {
+    const spot = this.freeSpot(x, y, char, kind);
     const sprite = this.add
-      .sprite(x, y, char, this.idleFrame(char, "down"))
+      .sprite(spot.x, spot.y, char, this.idleFrame(char, "down"))
       .setOrigin(0.5, FEET_ORIGIN)
-      .setScale(actorScale(char))
+      .setScale(this.scaleFor(char))
       .setDepth(y);
     this.ensureAnims(char);
     sprite.anims.stop();
-    this.actors.push({ id, sprite, kind, homeX: x, homeY: y, wander });
+    const body = this.bodyFor(char, kind);
+    this.actors.push({
+      id,
+      sprite,
+      kind,
+      homeX: spot.x,
+      homeY: spot.y,
+      wander,
+      facing: "down",
+      mode: "idle",
+      timer: 1.5 + Math.random() * 2.5,
+      paused: false,
+      halfW: body.halfW,
+      halfH: body.halfH,
+    });
   }
 
   private spawnPickup(id: ItemId, x: number, y: number): void {
     if (store.hasItem(id)) return;
-    const sprite = this.add.image(x, y, `item_${id}`).setScale(this.zone.id === "apartment" ? 0.07 : 0.12).setDepth(y);
+    const image = this.textures.get(`item_${id}`).getSourceImage() as { height: number };
+    const target = adultHeight(this.zone.id === "apartment") * 0.5;
+    const scale = this.zone.id === "apartment" ? target / image.height : 0.12;
+    const sprite = this.add.image(x, y, `item_${id}`).setScale(scale).setDepth(y);
     this.tweens.add({ targets: sprite, y: y - 4, duration: 700, yoyo: true, repeat: -1 });
     this.pickups.push({ id, sprite });
   }
@@ -394,37 +418,173 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private tryMove(dx: number, dy: number): void {
+    const body = this.playerBody();
     const nextX = this.player.x + dx;
     const nextY = this.player.y + dy;
-    if (!this.hits(nextX, this.player.y)) this.player.x = nextX;
-    if (!this.hits(this.player.x, nextY)) this.player.y = nextY;
+    if (!this.blocked(nextX, this.player.y, body.halfW, body.halfH, null)) this.player.x = nextX;
+    if (!this.blocked(this.player.x, nextY, body.halfW, body.halfH, null)) this.player.y = nextY;
   }
 
   private hits(x: number, y: number): boolean {
-    const body = { x: x - 10, y: y - 8, w: 20, h: 12 };
+    const body = this.playerBody();
+    return this.hitsSolid(x, y, body.halfW, body.halfH);
+  }
+
+  private playerBody(): { halfW: number; halfH: number } {
+    return this.bodyFor("player", "npc");
+  }
+
+  private bodyFor(char: string, kind: "npc" | "pet"): { halfW: number; halfH: number } {
+    const scale = this.scaleFor(char);
+    if (this.zone.id === "apartment") {
+      return kind === "pet" ? { halfW: 28 * (scale / 2.2), halfH: 26 } : { halfW: 40, halfH: 42 };
+    }
+    return kind === "pet" ? { halfW: 10, halfH: 6 } : { halfW: 12, halfH: 7 };
+  }
+
+  private freeSpot(x: number, y: number, char: string, kind: "npc" | "pet"): { x: number; y: number } {
+    const body = this.bodyFor(char, kind);
+    if (!this.hitsSolid(x, y, body.halfW, body.halfH)) return { x, y };
+    for (let radius = 16; radius <= 160; radius += 16) {
+      for (const [dx, dy] of [
+        [0, radius],
+        [radius, 0],
+        [-radius, 0],
+        [0, -radius],
+        [radius, radius],
+        [-radius, radius],
+      ]) {
+        const nx = x + dx;
+        const ny = y + dy;
+        if (!this.hitsSolid(nx, ny, body.halfW, body.halfH)) return { x: nx, y: ny };
+      }
+    }
+    return { x, y };
+  }
+
+  private scaleFor(char: string): number {
+    return actorScale(char, this.zone.id === "apartment");
+  }
+
+  private hitsSolid(x: number, y: number, halfW: number, halfH: number): boolean {
+    const body = { x: x - halfW, y: y - halfH, w: halfW * 2, h: halfH };
     return this.solids.some(
       (solid) => body.x < solid.x + solid.w && body.x + body.w > solid.x && body.y < solid.y + solid.h && body.y + body.h > solid.y,
     );
   }
 
-  private wander(actor: Actor, dt: number): void {
-    if (actor.wander <= 0) {
-      actor.sprite.setDepth(actor.sprite.y);
+  private overlaps(
+    ax: number,
+    ay: number,
+    aHalfW: number,
+    aHalfH: number,
+    bx: number,
+    by: number,
+    bHalfW: number,
+    bHalfH: number,
+  ): boolean {
+    return Math.abs(ax - bx) < aHalfW + bHalfW && Math.abs(ay - by) < aHalfH + bHalfH;
+  }
+
+  private blocked(x: number, y: number, halfW: number, halfH: number, ignore: Actor | null): boolean {
+    const { w, h } = zoneSize(this.zone);
+    if (x < halfW + 8 || y < halfH + 8 || x > w - halfW - 8 || y > h - 8) return true;
+    if (this.hitsSolid(x, y, halfW, halfH)) return true;
+    const player = this.playerBody();
+    if (ignore && this.overlaps(x, y, halfW, halfH, this.player.x, this.player.y, player.halfW, player.halfH)) return true;
+    return this.actors.some(
+      (actor) =>
+        actor !== ignore &&
+        this.overlaps(x, y, halfW, halfH, actor.sprite.x, actor.sprite.y, actor.halfW, actor.halfH),
+    );
+  }
+
+  private sortDepths(): void {
+    this.player.setDepth(this.player.y);
+    this.actors.forEach((actor) => actor.sprite.setDepth(actor.sprite.y));
+    this.pickups.forEach((pickup) => pickup.sprite.setDepth(pickup.sprite.y));
+  }
+
+  private facePlayer(actor: Actor): void {
+    const dx = this.player.x - actor.sprite.x;
+    const dy = this.player.y - actor.sprite.y;
+    actor.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : dy < 0 ? "up" : "down";
+    actor.sprite.anims.stop();
+    actor.sprite.setFrame(this.idleFrame(actor.sprite.texture.key, actor.facing));
+  }
+
+  private pauseActor(id: string): void {
+    const actor = this.actors.find((item) => item.id === id);
+    if (!actor) return;
+    this.talkingTo = id;
+    actor.paused = true;
+    actor.mode = "idle";
+    this.facePlayer(actor);
+  }
+
+  private resumeActors(): void {
+    this.actors.forEach((actor) => {
+      actor.paused = false;
+      actor.timer = 1.5 + Math.random() * 2;
+    });
+    this.talkingTo = null;
+  }
+
+  private chooseActorAction(actor: Actor): void {
+    if (Math.random() < 0.45) {
+      actor.mode = "idle";
+      actor.timer = 1.5 + Math.random() * 2.5;
       return;
     }
-    const t = this.time.now / 700 + actor.homeX;
-    const nextX = actor.homeX + Math.sin(t) * actor.wander;
-    const nextY = actor.homeY + Math.cos(t * 0.8) * (actor.wander * 0.4);
-    const dx = nextX - actor.sprite.x;
-    const dy = nextY - actor.sprite.y;
-    actor.sprite.x = nextX;
-    actor.sprite.y = nextY;
-    actor.sprite.setDepth(actor.sprite.y);
-    if (Math.abs(dx) > 0.05 || Math.abs(dy) > 0.05) {
-      const dir: Dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : dy < 0 ? "up" : "down";
-      actor.sprite.anims.play(`${actor.sprite.texture.key}-${dir}`, true);
+    const options = Phaser.Utils.Array.Shuffle([...DIRS]).filter((dir) => this.canStep(actor, dir));
+    if (options.length === 0) {
+      actor.mode = "idle";
+      actor.timer = 1.5 + Math.random() * 1.5;
+      return;
     }
-    void dt;
+    actor.facing = options[0];
+    actor.mode = "walk";
+    actor.timer = 0.7 + Math.random() * 1.1;
+  }
+
+  private canStep(actor: Actor, dir: Dir): boolean {
+    const step = 8;
+    const nx = actor.sprite.x + (dir === "left" ? -step : dir === "right" ? step : 0);
+    const ny = actor.sprite.y + (dir === "up" ? -step : dir === "down" ? step : 0);
+    if (Math.hypot(nx - actor.homeX, ny - actor.homeY) > actor.wander) return false;
+    return !this.blocked(nx, ny, actor.halfW, actor.halfH, actor);
+  }
+
+  private updateActor(actor: Actor, dt: number): void {
+    actor.sprite.setDepth(actor.sprite.y);
+    const key = actor.sprite.texture.key;
+    if (actor.paused || this.talkingTo === actor.id) {
+      actor.sprite.anims.stop();
+      actor.sprite.setFrame(this.idleFrame(key, actor.facing));
+      return;
+    }
+    actor.timer -= dt;
+    if (actor.timer <= 0) this.chooseActorAction(actor);
+    if (actor.mode !== "walk") {
+      actor.sprite.anims.stop();
+      actor.sprite.setFrame(this.idleFrame(key, actor.facing));
+      return;
+    }
+    const speed = actor.kind === "pet" ? (this.zone.id === "apartment" ? 70 : 38) : this.zone.id === "apartment" ? 58 : 32;
+    const step = speed * dt;
+    const nx = actor.sprite.x + (actor.facing === "left" ? -step : actor.facing === "right" ? step : 0);
+    const ny = actor.sprite.y + (actor.facing === "up" ? -step : actor.facing === "down" ? step : 0);
+    const far = Math.hypot(nx - actor.homeX, ny - actor.homeY) > actor.wander;
+    if (far || this.blocked(nx, ny, actor.halfW, actor.halfH, actor)) {
+      actor.mode = "idle";
+      actor.timer = 1.5 + Math.random() * 1.2;
+      actor.sprite.anims.stop();
+      actor.sprite.setFrame(this.idleFrame(key, actor.facing));
+      return;
+    }
+    actor.sprite.x = nx;
+    actor.sprite.y = ny;
+    actor.sprite.anims.play(`${key}-${actor.facing}`, true);
   }
 
   private nearest(): { kind: string; id: string; x: number; y: number } | null {
@@ -436,7 +596,7 @@ export class WorldScene extends Phaser.Scene {
     let bestId = "";
     let bestX = 0;
     let bestY = 0;
-    let bestDist = this.zone.id === "apartment" ? 108 : 70;
+    let bestDist = this.zone.id === "apartment" ? 168 : 78;
     let found = false;
     points.forEach((point) => {
       const dist = Phaser.Math.Distance.Between(this.player.x, this.player.y, point.x, point.y);
@@ -469,7 +629,8 @@ export class WorldScene extends Phaser.Scene {
       return;
     }
     this.prompt.setVisible(true);
-    this.prompt.setPosition(target.x - 10, target.y - 94);
+    const lift = this.zone.id === "apartment" ? 188 : 78;
+    this.prompt.setPosition(target.x - 10, target.y - lift);
   }
 
   private refreshPrompt(): void {
@@ -485,14 +646,24 @@ export class WorldScene extends Phaser.Scene {
       return;
     }
     if (target.kind === "pet") {
-      await this.tryRescue(target.id as PetId);
+      this.pauseActor(target.id);
+      try {
+        await this.tryRescue(target.id as PetId);
+      } finally {
+        this.resumeActors();
+      }
       return;
     }
     if (target.kind === "spot") {
       await this.useSpot(target.id);
       return;
     }
-    await this.talk(target.id);
+    this.pauseActor(target.id);
+    try {
+      await this.talk(target.id);
+    } finally {
+      this.resumeActors();
+    }
   }
 
   private collect(id: ItemId): void {
