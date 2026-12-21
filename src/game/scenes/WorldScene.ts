@@ -789,8 +789,15 @@ export class WorldScene extends Phaser.Scene {
     return this.actors.some(
       (actor) =>
         actor !== ignore &&
+        !(ignore === null && this.isFollowingPet(actor)) &&
         this.overlaps(x, y, halfW, halfH, actor.sprite.x, actor.sprite.y, actor.halfW, actor.halfH),
     );
+  }
+
+  private isFollowingPet(actor: Actor): boolean {
+    if (actor.kind !== "pet") return false;
+    if (store.data.following === actor.id) return true;
+    return actor.id === "chispita" && store.hasFlag("rescued_chispita") && !store.hasFlag("returnedWithChispita");
   }
 
   private blocked(x: number, y: number, ignore: Actor | null): boolean {
