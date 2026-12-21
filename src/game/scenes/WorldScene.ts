@@ -13,8 +13,8 @@ import {
 import { TERRAIN, decodeTerrain, type TerrainMask } from "../terrain";
 import { actorScale, adultHeight, PET_CONTENT_H, type CleanSpriteManifest, type SpriteDir } from "../sprites";
 import { store, type ItemId, type MemoryId, type PetId, type ZoneId } from "../../state/store";
-import { ambientFor, FX_SHEETS } from "../ambient";
-import { occludersFor } from "../occluders";
+import { FX_SHEETS } from "../ambient";
+import { SCENE_TEXTURES, sceneFor, type ScenePlacement } from "../sceneCatalog";
 
 type Dir = SpriteDir;
 
@@ -75,6 +75,18 @@ export class WorldScene extends Phaser.Scene {
   private talkingTo: string | null = null;
   private unsubscribers: Array<() => void> = [];
   private zoom = 0.75;
+  private leafTimers: Phaser.Time.TimerEvent[] = [];
+  private portals: Array<{
+    body: Phaser.GameObjects.Sprite;
+    upper: Phaser.GameObjects.Sprite;
+    left: Phaser.GameObjects.Sprite;
+    right: Phaser.GameObjects.Sprite;
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    baseline: number;
+  }> = [];
 
   constructor() {
     super("world");
@@ -186,6 +198,7 @@ export class WorldScene extends Phaser.Scene {
     this.player.setDepth(this.player.y);
     this.actors.forEach((actor) => this.updateActor(actor, dt));
     this.sortDepths();
+    this.updatePortals();
     this.updatePrompt();
     this.checkDoors();
     this.maybeStartFinale();
@@ -206,8 +219,23 @@ export class WorldScene extends Phaser.Scene {
     this.zone = activeZone(id, this.rave);
     this.actors = [];
     this.pickups = [];
+    this.portals = [];
+    this.leafTimers.forEach((timer) => timer.remove(false));
+    this.leafTimers = [];
     this.children.removeAll(true);
     this.solids = [...this.zone.solids];
+    const layered = sceneFor(this.zone.id, this.rave);
+    const mapScale = this.zone.mapScale ?? 1;
+    layered?.placements.forEach((placement) => {
+      placement.solids.forEach((solid) => {
+        this.solids.push({
+          x: solid.x * mapScale,
+          y: solid.y * mapScale,
+          w: solid.w * mapScale,
+          h: solid.h * mapScale,
+        });
+      });
+    });
     this.terrainMask = this.zone.terrain ? TERRAIN[this.zone.terrain] ?? null : null;
     this.terrainCells = this.terrainMask ? decodeTerrain(this.terrainMask) : null;
 
@@ -217,8 +245,6 @@ export class WorldScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(this.zone.outdoor ? "#0B0F14" : "#141A21");
 
     this.paintFloor();
-    this.spawnOccluders();
-    this.spawnAmbient();
     this.zone.props.forEach((prop) => this.placeProp(prop.key, prop.x, prop.y, prop.scale ?? 0.4, prop.solid));
     if (this.zone.id === "apartment") this.pulseApartmentRug();
     if (this.zone.id === "dream") this.pulseReturnRug();
@@ -257,7 +283,15 @@ export class WorldScene extends Phaser.Scene {
         const py = (560 + Math.floor(index / 5) * 55) * scale;
         this.spawnActor(pet, pet, px, py, "pet", 48 * scale);
       });
-      this.spawnRaveFx();
+      const dax = this.actors.find((actor) => actor.id === "dax");
+      if (dax) {
+        const scale = this.zone.mapScale ?? 1;
+        dax.sprite.setVisible(false);
+        dax.wander = 0;
+        dax.sprite.setPosition(768 * scale, 318 * scale);
+        dax.homeX = dax.sprite.x;
+        dax.homeY = dax.sprite.y;
+      }
     }
 
     this.prompt = this.add
@@ -276,7 +310,167 @@ export class WorldScene extends Phaser.Scene {
     if (fade) this.cameras.main.fadeIn(260, 11, 15, 20);
   }
 
+  private ensureSceneAnim(key: string): string {
+    const anim = `scene-anim-${key}`;
+    if (!this.anims.exists(anim)) {
+      const texture = SCENE_TEXTURES.find((item) => item.key === key);
+      this.anims.create({
+        key: anim,
+        frames: this.anims.generateFrameNumbers(key, { start: 0, end: 3 }),
+        frameRate: texture?.fps || 5,
+        repeat: -1,
+      });
+    }
+    return anim;
+  }
+
+  private addSceneSprite(placement: ScenePlacement, scale: number, depth: number): Phaser.GameObjects.Sprite | Phaser.GameObjects.Image {
+    const x = placement.x * scale;
+    const y = placement.y * scale;
+    const texture = SCENE_TEXTURES.find((item) => item.key === placement.key);
+    const sprite = texture?.animated
+      ? this.add.sprite(x, y, placement.key, placement.phase % 4)
+      : this.add.image(x, y, placement.key);
+    sprite.setOrigin(0, 0).setDisplaySize(placement.w * scale, placement.h * scale).setDepth(depth);
+    if (placement.flip) sprite.setFlipX(true);
+    if (texture?.animated && sprite instanceof Phaser.GameObjects.Sprite) {
+      sprite.play({ key: this.ensureSceneAnim(placement.key), startFrame: placement.phase % 4 });
+    }
+    return sprite;
+  }
+
+  private paintLayeredScene(baseKey: string, placements: ScenePlacement[]): void {
+    const scale = this.zone.mapScale ?? 1;
+    this.add.image(0, 0, baseKey).setOrigin(0, 0).setScale(scale).setDepth(0);
+    placements.forEach((placement) => {
+      if (placement.role === "bg") {
+        this.addSceneSprite(placement, scale, 2);
+        return;
+      }
+      if (placement.role === "floor") {
+        this.addSceneSprite(placement, scale, 6);
+        return;
+      }
+      if (placement.role === "wall") {
+        this.addSceneSprite(placement, scale, 8);
+        return;
+      }
+      if (placement.role === "stage") {
+        const back = this.addSceneSprite(placement, scale, 222 * scale);
+        const front = this.addSceneSprite(placement, scale, placement.baseline * scale);
+        const texture = SCENE_TEXTURES.find((item) => item.key === placement.key);
+        const frameH = texture?.frameHeight ?? 1;
+        const frameW = texture?.frameWidth ?? 1;
+        const cut = Math.round(frameH * 0.69);
+        if (front instanceof Phaser.GameObjects.Sprite || front instanceof Phaser.GameObjects.Image) {
+          front.setCrop(0, cut, frameW, frameH - cut);
+        }
+        void back;
+        return;
+      }
+      if (placement.role === "dax") {
+        this.addSceneSprite(placement, scale, placement.baseline * scale);
+        return;
+      }
+      if (placement.role === "portal") {
+        this.spawnPortal(placement, scale);
+        return;
+      }
+      const depth =
+        placement.role === "tabletop" ? placement.baseline * scale + 2 : placement.baseline * scale;
+      this.addSceneSprite(placement, scale, depth);
+    });
+  }
+
+  private spawnPortal(placement: ScenePlacement, scale: number): void {
+    const baseline = placement.baseline * scale;
+    const body = this.addSceneSprite(placement, scale, baseline) as Phaser.GameObjects.Sprite;
+    const upper = this.addSceneSprite(placement, scale, baseline + 1) as Phaser.GameObjects.Sprite;
+    const left = this.addSceneSprite(placement, scale, baseline) as Phaser.GameObjects.Sprite;
+    const right = this.addSceneSprite(placement, scale, baseline) as Phaser.GameObjects.Sprite;
+    const texture = SCENE_TEXTURES.find((item) => item.key === placement.key);
+    const frameW = texture?.frameWidth ?? 1;
+    const frameH = texture?.frameHeight ?? 1;
+    upper.setCrop(0, 0, frameW, Math.round(frameH * 0.32)).setVisible(false);
+    left.setCrop(0, 0, Math.round(frameW * 0.22), frameH).setVisible(false);
+    right.setCrop(Math.round(frameW * 0.78), 0, Math.round(frameW * 0.22), frameH).setVisible(false);
+    this.portals.push({
+      body,
+      upper,
+      left,
+      right,
+      x: placement.x * scale,
+      y: placement.y * scale,
+      w: placement.w * scale,
+      h: placement.h * scale,
+      baseline,
+    });
+  }
+
+  private updatePortals(): void {
+    const feet = [this.player, ...this.actors.map((actor) => actor.sprite)];
+    this.portals.forEach((portal) => {
+      const inside = feet.filter(
+        (sprite) =>
+          sprite.visible &&
+          sprite.x > portal.x + portal.w * 0.2 &&
+          sprite.x < portal.x + portal.w * 0.8 &&
+          sprite.y > portal.y + portal.h * 0.22 &&
+          sprite.y < portal.baseline + 6,
+      );
+      if (inside.length === 0) {
+        portal.body.setDepth(portal.baseline);
+        portal.upper.setVisible(false);
+        portal.left.setVisible(false);
+        portal.right.setVisible(false);
+        return;
+      }
+      const nearest = Math.min(...inside.map((sprite) => sprite.y));
+      const farthest = Math.max(...inside.map((sprite) => sprite.y));
+      portal.body.setDepth(nearest - 2);
+      portal.upper.setVisible(true).setDepth(farthest + 2);
+      portal.left.setVisible(true).setDepth(portal.baseline);
+      portal.right.setVisible(true).setDepth(portal.baseline);
+    });
+  }
+
+  private scheduleTreeLeaves(
+    trees: Array<{ x: number; y: number; w: number; h: number; baseline: number }>,
+    leafKey: string,
+  ): void {
+    const scale = this.zone.mapScale ?? 1;
+    trees.forEach((tree) => {
+      const drop = () => {
+        if (!this.scene.isActive() || this.zone.id !== "street" || this.rave) return;
+        const side = Math.random() < 0.5 ? 0.18 : 0.68;
+        const x = (tree.x + tree.w * side) * scale;
+        const y = (tree.y + tree.h * 0.22) * scale;
+        const leaf = this.add.sprite(x, y, leafKey, 0).setDepth(tree.baseline * scale + 3);
+        leaf.setDisplaySize(28 * scale, 44 * scale);
+        leaf.play(this.ensureSceneAnim(leafKey));
+        this.tweens.add({
+          targets: leaf,
+          x: x + (side < 0.5 ? -18 : 18) * scale,
+          y: y + 54 * scale,
+          alpha: 0.15,
+          duration: 2400,
+          onComplete: () => leaf.destroy(),
+        });
+        const wait = 26000 + Math.random() * 8000;
+        this.leafTimers.push(this.time.delayedCall(wait, drop));
+      };
+      const initial = 2000 + Math.random() * 26000;
+      this.leafTimers.push(this.time.delayedCall(initial, drop));
+    });
+  }
+
   private paintFloor(): void {
+    const scene = sceneFor(this.zone.id, this.rave);
+    if (scene) {
+      this.paintLayeredScene(scene.baseKey, scene.placements);
+      if (scene.trees.length > 0 && scene.leafKey) this.scheduleTreeLeaves(scene.trees, scene.leafKey);
+      return;
+    }
     if (this.zone.background) {
       this.add
         .image(0, 0, this.zone.background)
@@ -398,21 +592,6 @@ export class WorldScene extends Phaser.Scene {
     const sprite = this.add.image(x, y, `item_${id}`).setScale(scale).setDepth(y);
     this.tweens.add({ targets: sprite, y: y - 4, duration: 700, yoyo: true, repeat: -1 });
     this.pickups.push({ id, sprite });
-  }
-
-  private spawnRaveFx(): void {
-    const keys = ["fx_confetti", "fx_note", "fx_hearts", "fx_stars", "fx_spark", "fx_balloon"];
-    keys.forEach((key, index) => {
-      const fx = this.add.image(140 + index * 130, 120 + (index % 2) * 40, `prop_${key}`).setScale(0.18).setDepth(20);
-      this.tweens.add({
-        targets: fx,
-        y: fx.y - 16,
-        alpha: 0.35,
-        duration: 900 + index * 80,
-        yoyo: true,
-        repeat: -1,
-      });
-    });
   }
 
   private cleanManifest(): CleanSpriteManifest {
@@ -754,41 +933,6 @@ export class WorldScene extends Phaser.Scene {
         frameRate: sheet.rate,
         repeat: -1,
       });
-    });
-  }
-
-  private spawnOccluders(): void {
-    const background = this.zone.background;
-    if (!background) return;
-    const scale = this.zone.mapScale ?? 1;
-    occludersFor(this.zone.id, this.rave).forEach((occ) => {
-      this.add
-        .image(0, 0, background)
-        .setOrigin(0, 0)
-        .setScale(scale)
-        .setCrop(occ.x, occ.y, occ.w, occ.h)
-        .setDepth(occ.baseY * scale);
-    });
-  }
-
-  private spawnAmbient(): void {
-    const scale = this.zone.mapScale ?? 1;
-    ambientFor(this.zone.id, this.rave).forEach((spot, index) => {
-      const sprite = this.add
-        .sprite(spot.x * scale, spot.y * scale, spot.key)
-        .setScale((spot.scale ?? 1) * scale)
-        .setDepth((spot.depth ?? spot.y) * scale);
-      sprite.play(spot.anim);
-      if (spot.drift) {
-        this.tweens.add({
-          targets: sprite,
-          x: sprite.x + (index % 2 === 0 ? 10 : -8) * scale,
-          y: sprite.y - 8 * scale,
-          duration: 900 + (index % 5) * 140,
-          yoyo: true,
-          repeat: -1,
-        });
-      }
     });
   }
 

@@ -2,6 +2,7 @@ import Phaser from "phaser";
 import type { GameManifest } from "../manifest";
 import type { CleanSpriteManifest } from "../sprites";
 import { FX_SHEETS } from "../ambient";
+import { SCENE_TEXTURES } from "../sceneCatalog";
 
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -60,6 +61,16 @@ export class BootScene extends Phaser.Scene {
         frameHeight: sheet.frameHeight,
       });
     });
+    SCENE_TEXTURES.forEach((texture) => {
+      if (texture.animated) {
+        this.load.spritesheet(texture.key, texture.url, {
+          frameWidth: texture.frameWidth,
+          frameHeight: texture.frameHeight,
+        });
+      } else {
+        this.load.image(texture.key, texture.url);
+      }
+    });
 
     this.load.once(Phaser.Loader.Events.COMPLETE, () => {
       Object.keys(clean.characters).forEach((key) => {
@@ -75,6 +86,9 @@ export class BootScene extends Phaser.Scene {
         "map_dreamworld_rave",
       ].forEach((key) => this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST));
       FX_SHEETS.forEach((sheet) => this.textures.get(sheet.key).setFilter(Phaser.Textures.FilterMode.NEAREST));
+      SCENE_TEXTURES.forEach((texture) => {
+        this.textures.get(texture.key).setFilter(Phaser.Textures.FilterMode.NEAREST);
+      });
       this.scene.start("world");
     });
     this.load.start();
