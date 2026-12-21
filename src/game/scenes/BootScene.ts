@@ -42,6 +42,7 @@ export class BootScene extends Phaser.Scene {
       });
     });
     this.load.image("map_apartment", "./assets/maps/map_apartment.png");
+    this.load.image("map_mami_house", "./assets/maps/map_mami_house.png");
     Object.entries(manifest.tiles).forEach(([key, file]) => this.load.image(`tile_${key}`, `./${file}`));
     Object.entries(manifest.props).forEach(([key, file]) => this.load.image(`prop_${key}`, `./${file}`));
     Object.entries(manifest.icons).forEach(([key, file]) => this.load.image(key, `./${file}`));
@@ -51,6 +52,7 @@ export class BootScene extends Phaser.Scene {
         this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
       });
       this.textures.get("map_apartment").setFilter(Phaser.Textures.FilterMode.NEAREST);
+      this.textures.get("map_mami_house").setFilter(Phaser.Textures.FilterMode.NEAREST);
       this.scene.start("world");
     });
     this.load.start();

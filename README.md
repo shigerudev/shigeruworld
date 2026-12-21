@@ -23,5 +23,5 @@ Language can be forced with `?lang=es` or `?lang=en`.
 
 ## Assets
 
-The Apartment uses the full illustrated map at `public/assets/maps/map_apartment.png`. Character and pet walk cycles live in `public/assets/sprites_clean/` as 64×64 strips. Other zones still use the playable crops in `public/game/`. Audio and the title painting live in `public/assets/`.
+The Apartment and Mami's House use the full illustrated maps at `public/assets/maps/map_apartment.png` and `public/assets/maps/map_mami_house.png`. Character and pet walk cycles live in `public/assets/sprites_clean/` as 64×64 strips. Other zones still use the playable crops in `public/game/`. Audio and the title painting live in `public/assets/`.
 The original source sheets stay out of git so the published build stays within the upload limit.

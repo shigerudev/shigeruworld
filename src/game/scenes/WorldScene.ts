@@ -215,7 +215,7 @@ export class WorldScene extends Phaser.Scene {
     this.cameras.main.setZoom(this.zone.zoom ?? 2);
 
     const npcs = this.rave ? RAVE_CAST : this.zone.npcs;
-    npcs.forEach((npc) => this.spawnActor(npc.id, npc.char, npc.x, npc.y, "npc", this.zone.id === "apartment" ? 88 : 42));
+    npcs.forEach((npc) => this.spawnActor(npc.id, npc.char, npc.x, npc.y, "npc", this.illustratedRoom() ? 88 : 42));
 
     if (!this.rave) {
       this.zone.pets.forEach((pet) => {
@@ -362,8 +362,8 @@ export class WorldScene extends Phaser.Scene {
   private spawnPickup(id: ItemId, x: number, y: number): void {
     if (store.hasItem(id)) return;
     const image = this.textures.get(`item_${id}`).getSourceImage() as { height: number };
-    const target = adultHeight(this.zone.id === "apartment") * 0.5;
-    const scale = this.zone.id === "apartment" ? target / image.height : 0.12;
+    const target = adultHeight(this.illustratedRoom()) * 0.5;
+    const scale = this.illustratedRoom() ? target / image.height : 0.12;
     const sprite = this.add.image(x, y, `item_${id}`).setScale(scale).setDepth(y);
     this.tweens.add({ targets: sprite, y: y - 4, duration: 700, yoyo: true, repeat: -1 });
     this.pickups.push({ id, sprite });
@@ -432,7 +432,7 @@ export class WorldScene extends Phaser.Scene {
 
   private solidBodyFor(char: string, kind: "npc" | "pet"): { halfW: number; halfH: number } {
     const scale = this.scaleFor(char);
-    if (this.zone.id === "apartment") {
+    if (this.illustratedRoom()) {
       return kind === "pet"
         ? { halfW: Math.round(12 * scale), halfH: Math.round(11 * scale) }
         : { halfW: Math.round(12 * scale), halfH: Math.round(14 * scale) };
@@ -505,8 +505,12 @@ export class WorldScene extends Phaser.Scene {
     }
   }
 
+  private illustratedRoom(): boolean {
+    return Boolean(this.zone.background);
+  }
+
   private scaleFor(char: string): number {
-    return actorScale(char, this.zone.id === "apartment");
+    return actorScale(char, this.illustratedRoom());
   }
 
   private hitsSolid(x: number, y: number, halfW: number, halfH: number): boolean {
@@ -631,7 +635,7 @@ export class WorldScene extends Phaser.Scene {
       actor.sprite.setFrame(this.idleFrame(key, actor.facing));
       return;
     }
-    const speed = actor.kind === "pet" ? (this.zone.id === "apartment" ? 70 : 38) : this.zone.id === "apartment" ? 58 : 32;
+    const speed = actor.kind === "pet" ? (this.illustratedRoom() ? 70 : 38) : this.illustratedRoom() ? 58 : 32;
     const step = speed * dt;
     const nx = actor.sprite.x + (actor.facing === "left" ? -step : actor.facing === "right" ? step : 0);
     const ny = actor.sprite.y + (actor.facing === "up" ? -step : actor.facing === "down" ? step : 0);
@@ -657,7 +661,7 @@ export class WorldScene extends Phaser.Scene {
     let bestId = "";
     let bestX = 0;
     let bestY = 0;
-    let bestDist = this.zone.id === "apartment" ? 168 : 78;
+    let bestDist = this.illustratedRoom() ? 168 : 78;
     let found = false;
     points.forEach((point) => {
       const dist = Phaser.Math.Distance.Between(this.player.x, this.player.y, point.x, point.y);
@@ -690,7 +694,7 @@ export class WorldScene extends Phaser.Scene {
       return;
     }
     this.prompt.setVisible(true);
-    const lift = this.zone.id === "apartment" ? 188 : 78;
+    const lift = this.illustratedRoom() ? 188 : 78;
     this.prompt.setPosition(target.x - 10, target.y - lift);
   }
 

@@ -41,12 +41,12 @@ export const PET_SCALE: Record<string, number> = {
   byte: 0.6,
 };
 
-/** Apartment adults are drawn at 3× so they stand about 1.2× the desk chair. */
+/** Illustrated-room adults are drawn at 3× so they stand about 1.2× a chair. */
 export const APARTMENT_ADULT_SCALE = 3;
 export const ADULT_CONTENT_H = 56;
 
-export function actorScale(char: string, apartment = false): number {
-  if (!apartment) {
+export function actorScale(char: string, illustrated = false): number {
+  if (!illustrated) {
     if (char === "saulo") return 0.78;
     return PET_SCALE[char] ?? 1;
   }
@@ -59,6 +59,6 @@ export function actorScale(char: string, apartment = false): number {
   return APARTMENT_ADULT_SCALE;
 }
 
-export function adultHeight(apartment: boolean): number {
-  return ADULT_CONTENT_H * (apartment ? APARTMENT_ADULT_SCALE : 1);
+export function adultHeight(illustrated: boolean): number {
+  return ADULT_CONTENT_H * (illustrated ? APARTMENT_ADULT_SCALE : 1);
 }

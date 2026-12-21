@@ -93,7 +93,7 @@ function freshSave(lang: Lang, muted: boolean): SaveData {
     flags: {},
     started: false,
     finaleSeen: false,
-    layout: 2,
+    layout: 3,
   };
 }
 
@@ -111,11 +111,15 @@ function loadSave(): SaveData {
       pets: parsed.pets ?? [],
       items: parsed.items ?? [],
       flags: parsed.flags ?? {},
-      layout: 2,
+      layout: 3,
     };
-    if (parsed.layout !== 2 && migrated.zone === "apartment") {
+    if (parsed.layout !== 2 && parsed.layout !== 3 && migrated.zone === "apartment") {
       migrated.x = 768;
       migrated.y = 819;
+    }
+    if (parsed.layout !== 3 && migrated.zone === "mami") {
+      migrated.x = 778;
+      migrated.y = 900;
     }
     return migrated;
   } catch {
