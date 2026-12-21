@@ -66,7 +66,7 @@ export class WorldScene extends Phaser.Scene {
   private actors: Actor[] = [];
   private pickups: Pickup[] = [];
   private prompt!: Phaser.GameObjects.Text;
-  private bgm?: Phaser.Sound.BaseSound;
+  private bgm?: Phaser.Sound.BaseSound & { volume: number; setVolume(value: number): void };
   private transitioning = false;
   private stepTimer = 0;
   private rave = false;
@@ -1102,13 +1102,33 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private playBgm(key: string): void {
-    if (this.bgm?.key === key && this.bgm.isPlaying) {
+    if (this.bgm?.key === key && (this.bgm.isPlaying || store.data.muted)) {
       this.applyMute();
       return;
     }
-    this.bgm?.stop();
-    this.bgm = this.sound.add(key, { loop: true, volume: 0.38 });
-    if (!store.data.muted) this.bgm.play();
+    const previous = this.bgm;
+    if (previous) this.tweens.killTweensOf(previous);
+    const next = this.sound.add(key, { loop: true, volume: store.data.muted ? 0.38 : 0 }) as Phaser.Sound.BaseSound & {
+      volume: number;
+      setVolume(value: number): void;
+    };
+    this.bgm = next;
+    this.applyMute();
+    if (!store.data.muted) {
+      next.play();
+      this.tweens.add({ targets: next, volume: 0.38, duration: 320 });
+    }
+    if (previous && previous !== next) {
+      this.tweens.add({
+        targets: previous,
+        volume: 0,
+        duration: 280,
+        onComplete: () => {
+          previous.stop();
+          previous.destroy();
+        },
+      });
+    }
   }
 
   private playSfx(key: string, volume: number): void {
@@ -1118,7 +1138,14 @@ export class WorldScene extends Phaser.Scene {
 
   private applyMute(): void {
     this.sound.mute = store.data.muted;
-    if (!store.data.muted && this.bgm && !this.bgm.isPlaying) this.bgm.play();
+    if (!this.bgm) return;
+    if (store.data.muted) {
+      this.tweens.killTweensOf(this.bgm);
+      this.bgm.setVolume(0.38);
+      return;
+    }
+    if (!this.bgm.isPlaying) this.bgm.play();
+    if (this.bgm.volume < 0.37) this.tweens.add({ targets: this.bgm, volume: 0.38, duration: 180 });
   }
 
   private say(lines: DialogueLine[]): Promise<void> {
