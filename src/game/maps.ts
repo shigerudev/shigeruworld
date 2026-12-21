@@ -175,15 +175,7 @@ export const ZONES: Record<ZoneId, ZoneMap> = {
       { id: "isis", x: 444, y: 784 },
       { id: "sajani", x: 250, y: 868 },
     ],
-    items: [
-      { id: "journal", x: 248, y: 455 },
-      { id: "trophy", x: 700, y: 408 },
-      { id: "coffee", x: 360, y: 478 },
-      { id: "laser", x: 530, y: 478 },
-      { id: "controller", x: 1052, y: 430 },
-      { id: "bone", x: 318, y: 868 },
-      { id: "yarn", x: 400, y: 860 },
-    ],
+    items: [],
     spots: [
       { id: "pc", x: 445, y: 478 },
       { id: "trophy", x: 653, y: 408 },
@@ -401,7 +393,7 @@ export const ZONES: Record<ZoneId, ZoneMap> = {
       { id: "noctis", x: 1120, y: 780 },
       { id: "byte", x: 768, y: 700 },
     ],
-    items: [{ id: "crystal", x: 300, y: 430 }],
+    items: [],
     spots: [
       { id: "shrine", x: 310, y: 430 },
     ],

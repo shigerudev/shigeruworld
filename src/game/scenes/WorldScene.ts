@@ -1197,6 +1197,7 @@ export class WorldScene extends Phaser.Scene {
       await this.handGear();
       return;
     }
+    if (store.hasFlag("escaped")) await this.giveBone("hugo");
     if (store.hasFlag("therapyDone")) {
       await this.say(dialogues.hugoMenuPhilosophy[lang]);
       return;
@@ -1587,6 +1588,7 @@ export class WorldScene extends Phaser.Scene {
     store.setFlag("hugo");
     this.playSfx("sfx_shigerugear_ping", 0.6);
     bus.emit("toast", { title: t(store.data.lang, "toastGear"), body: "ShigeruGear" });
+    await this.giveBone("hugo");
   }
 
   private async talkAmelia(): Promise<void> {
@@ -1606,6 +1608,21 @@ export class WorldScene extends Phaser.Scene {
       return;
     }
     await this.say(dialogues.amelia[lang]);
+    if (store.hasFlag("escaped")) await this.giveBone("amelia");
+  }
+
+  private async giveBone(speaker: "hugo" | "amelia"): Promise<void> {
+    if (!store.hasFlag("escaped") || store.hasItem("bone")) return;
+    const lang = store.data.lang;
+    await this.say([
+      {
+        speaker,
+        portrait: speaker === "amelia" ? "amelia_warm" : "hugo",
+        text: lang === "es" ? "Toma este hueso. Tutuke vuelve cuando lo reconoce." : "Take this bone. Tutuke comes back when he recognizes it.",
+      },
+    ]);
+    store.addItem("bone");
+    bus.emit("toast", { title: t(lang, "toastItem"), body: itemCopy[lang].bone.name });
   }
 
   private giveLaser(): void {
