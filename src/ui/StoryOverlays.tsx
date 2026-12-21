@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { bus } from "../game/bus";
 import { store } from "../state/store";
+import { NyxPhone } from "./NyxPhone";
 
 const LANES = [
   { key: "q", label: "Q", name: "↖" },
@@ -41,19 +42,13 @@ export function StoryOverlays() {
   if (!overlay) return null;
   if (overlay.kind === "phone") {
     return (
-      <div className="story-phone" role="dialog">
-        <strong>Nyx</strong>
-        <p>{overlay.text}</p>
-        <button
-          className="btn"
-          onClick={() => {
-            setOverlay(null);
-            bus.emit("phone:done");
-          }}
-        >
-          {lang === "es" ? "Cerrar" : "Close"}
-        </button>
-      </div>
+      <NyxPhone
+        messages={[{ from: "nyx", text: overlay.text }]}
+        onAdvance={() => {
+          setOverlay(null);
+          bus.emit("phone:done");
+        }}
+      />
     );
   }
   if (overlay.kind === "eyelids") return <Eyelids onDone={() => { setOverlay(null); bus.emit("eyelids:done"); }} />;

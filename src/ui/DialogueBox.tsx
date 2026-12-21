@@ -3,6 +3,7 @@ import { bus } from "../game/bus";
 import { speakerName } from "../i18n/strings";
 import { store } from "../state/store";
 import type { DialogueLine } from "../i18n/dialogue";
+import { NyxPhone } from "./NyxPhone";
 
 interface DialoguePayload {
   lines: DialogueLine[];
@@ -35,11 +36,21 @@ export function DialogueBox() {
 
   useEffect(() => {
     if (!payload) return;
+    if (payload.lines[index]?.speaker === "nyx") return;
     const onKey = (event: KeyboardEvent) => {
+      if (payload.choices && last) {
+        if (event.key === "1" || event.key === "2") {
+          event.preventDefault();
+          event.stopPropagation();
+          const ids = Object.keys(payload.choices);
+          const id = ids[event.key === "1" ? 0 : 1];
+          if (id) advance(id);
+        }
+        return;
+      }
       if (event.key === "e" || event.key === "E" || event.key === " " || event.key === "Enter") {
         event.preventDefault();
         event.stopPropagation();
-        if (payload.choices && last) return;
         advance();
       }
     };
@@ -50,6 +61,14 @@ export function DialogueBox() {
   if (!payload) return null;
   const line = payload.lines[index];
   const lang = store.data.lang;
+
+  if (line.speaker === "nyx") {
+    const choices =
+      last && payload.choices
+        ? Object.entries(payload.choices).map(([id, label]) => ({ id, label }))
+        : undefined;
+    return <NyxPhone messages={[{ from: "nyx", text: line.text }]} choices={choices} onAdvance={advance} />;
+  }
 
   return (
     <div className="dialogue" onClick={() => advance()}>

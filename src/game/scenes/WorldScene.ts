@@ -77,10 +77,10 @@ export class WorldScene extends Phaser.Scene {
   private pumpArmed = true;
   private leafTimers: Phaser.Time.TimerEvent[] = [];
   private portals: Array<{
-    body: Phaser.GameObjects.Sprite;
-    upper: Phaser.GameObjects.Sprite;
-    left: Phaser.GameObjects.Sprite;
-    right: Phaser.GameObjects.Sprite;
+    body: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image;
+    upper: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image;
+    left: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image;
+    right: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image;
     x: number;
     y: number;
     w: number;
@@ -155,6 +155,7 @@ export class WorldScene extends Phaser.Scene {
 
   update(_time: number, delta: number): void {
     if (!this.player || this.transitioning) return;
+    this.releaseStuckPlayer();
     if (Phaser.Input.Keyboard.JustDown(this.keys.M)) {
       store.toggleMute();
       bus.emit("mute");
@@ -324,21 +325,26 @@ export class WorldScene extends Phaser.Scene {
     if (fade) this.cameras.main.fadeIn(260, 11, 15, 20);
   }
 
-  private ensureSceneAnim(key: string): string {
+  private ensureSceneAnim(key: string): string | null {
     const anim = `scene-anim-${key}`;
-    if (!this.anims.exists(anim)) {
-      const texture = SCENE_TEXTURES.find((item) => item.key === key);
-      this.anims.create({
-        key: anim,
-        frames: this.anims.generateFrameNumbers(key, { start: 0, end: 3 }),
-        frameRate: texture?.fps || 5,
-        repeat: -1,
-      });
-    }
+    if (this.anims.exists(anim)) return anim;
+    if (!this.textures.exists(key)) return null;
+    const texture = SCENE_TEXTURES.find((item) => item.key === key);
+    const frameCount = this.textures.get(key).frameTotal ?? 0;
+    if (frameCount < 1) return null;
+    const frames = this.anims.generateFrameNumbers(key, { start: 0, end: Math.min(3, frameCount - 1) });
+    if (!frames.length) return null;
+    this.anims.create({
+      key: anim,
+      frames,
+      frameRate: texture?.fps || 5,
+      repeat: -1,
+    });
     return anim;
   }
 
-  private addSceneSprite(placement: ScenePlacement, scale: number, depth: number): Phaser.GameObjects.Sprite | Phaser.GameObjects.Image {
+  private addSceneSprite(placement: ScenePlacement, scale: number, depth: number): Phaser.GameObjects.Sprite | Phaser.GameObjects.Image | null {
+    if (!this.textures.exists(placement.key)) return null;
     const x = placement.x * scale;
     const y = placement.y * scale;
     const texture = SCENE_TEXTURES.find((item) => item.key === placement.key);
@@ -348,7 +354,8 @@ export class WorldScene extends Phaser.Scene {
     sprite.setOrigin(0, 0).setDisplaySize(placement.w * scale, placement.h * scale).setDepth(depth);
     if (placement.flip) sprite.setFlipX(true);
     if (texture?.animated && sprite instanceof Phaser.GameObjects.Sprite) {
-      sprite.play({ key: this.ensureSceneAnim(placement.key), startFrame: placement.phase % 4 });
+      const anim = this.ensureSceneAnim(placement.key);
+      if (anim) sprite.play({ key: anim, startFrame: placement.phase % 4 });
     }
     return sprite;
   }
@@ -370,7 +377,7 @@ export class WorldScene extends Phaser.Scene {
         return;
       }
       if (placement.role === "stage") {
-        const back = this.addSceneSprite(placement, scale, 222 * scale);
+        this.addSceneSprite(placement, scale, 222 * scale);
         const front = this.addSceneSprite(placement, scale, placement.baseline * scale);
         const texture = SCENE_TEXTURES.find((item) => item.key === placement.key);
         const frameH = texture?.frameHeight ?? 1;
@@ -379,7 +386,6 @@ export class WorldScene extends Phaser.Scene {
         if (front instanceof Phaser.GameObjects.Sprite || front instanceof Phaser.GameObjects.Image) {
           front.setCrop(0, cut, frameW, frameH - cut);
         }
-        void back;
         return;
       }
       if (placement.role === "dax") {
@@ -399,10 +405,11 @@ export class WorldScene extends Phaser.Scene {
 
   private spawnPortal(placement: ScenePlacement, scale: number): void {
     const baseline = placement.baseline * scale;
-    const body = this.addSceneSprite(placement, scale, baseline) as Phaser.GameObjects.Sprite;
-    const upper = this.addSceneSprite(placement, scale, baseline + 1) as Phaser.GameObjects.Sprite;
-    const left = this.addSceneSprite(placement, scale, baseline) as Phaser.GameObjects.Sprite;
-    const right = this.addSceneSprite(placement, scale, baseline) as Phaser.GameObjects.Sprite;
+    const body = this.addSceneSprite(placement, scale, baseline);
+    const upper = this.addSceneSprite(placement, scale, baseline + 1);
+    const left = this.addSceneSprite(placement, scale, baseline);
+    const right = this.addSceneSprite(placement, scale, baseline);
+    if (!body || !upper || !left || !right) return;
     const texture = SCENE_TEXTURES.find((item) => item.key === placement.key);
     const frameW = texture?.frameWidth ?? 1;
     const frameH = texture?.frameHeight ?? 1;
@@ -460,9 +467,11 @@ export class WorldScene extends Phaser.Scene {
         const side = Math.random() < 0.5 ? 0.18 : 0.68;
         const x = (tree.x + tree.w * side) * scale;
         const y = (tree.y + tree.h * 0.22) * scale;
+        const leafAnim = this.ensureSceneAnim(leafKey);
+        if (!leafAnim || !this.textures.exists(leafKey)) return;
         const leaf = this.add.sprite(x, y, leafKey, 0).setDepth(tree.baseline * scale + 3);
         leaf.setDisplaySize(28 * scale, 44 * scale);
-        leaf.play(this.ensureSceneAnim(leafKey));
+        leaf.play(leafAnim);
         this.tweens.add({
           targets: leaf,
           x: x + (side < 0.5 ? -18 : 18) * scale,
@@ -701,6 +710,20 @@ export class WorldScene extends Phaser.Scene {
     return { x, y };
   }
 
+  private releaseStuckPlayer(): void {
+    const player = this.actorBodyFor("player", "npc");
+    this.actors.forEach((actor) => {
+      if (!actor.sprite?.active || this.isTrailingCompanion(actor)) return;
+      if (!this.overlaps(actor.sprite.x, actor.sprite.y, actor.halfW, actor.halfH, this.player.x, this.player.y, player.halfW, player.halfH)) return;
+      const dx = actor.sprite.x - this.player.x || 1;
+      const dy = actor.sprite.y - this.player.y || 1;
+      const len = Math.hypot(dx, dy) || 1;
+      actor.sprite.x += (dx / len) * 14;
+      actor.sprite.y += (dy / len) * 14;
+    });
+    if (this.blocked(this.player.x, this.player.y, null)) this.separatePlayer();
+  }
+
   private separatePlayer(): void {
     if (!this.player) return;
     const solid = this.solidBodyFor("player", "npc");
@@ -789,7 +812,7 @@ export class WorldScene extends Phaser.Scene {
     return this.actors.some(
       (actor) =>
         actor !== ignore &&
-        !(ignore === null && this.isFollowingPet(actor)) &&
+        !(ignore === null && this.isTrailingCompanion(actor)) &&
         this.overlaps(x, y, halfW, halfH, actor.sprite.x, actor.sprite.y, actor.halfW, actor.halfH),
     );
   }
@@ -798,6 +821,12 @@ export class WorldScene extends Phaser.Scene {
     if (actor.kind !== "pet") return false;
     if (store.data.following === actor.id) return true;
     return actor.id === "chispita" && store.hasFlag("rescued_chispita") && !store.hasFlag("returnedWithChispita");
+  }
+
+  /** Pets and Luna walk in the player's pocket. They must not block movement or steal E from the person or pet in front of them. */
+  private isTrailingCompanion(actor: Actor): boolean {
+    if (this.isFollowingPet(actor)) return true;
+    return actor.id === "rescuer" && store.hasFlag("rescuerNamed");
   }
 
   private blocked(x: number, y: number, ignore: Actor | null): boolean {
@@ -960,27 +989,45 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private nearest(): { kind: string; id: string; x: number; y: number } | null {
-    const points: Array<{ kind: string; id: string; x: number; y: number }> = [];
-    this.actors.forEach((actor) => points.push({ kind: actor.kind, id: actor.id, x: actor.sprite.x, y: actor.sprite.y }));
-    this.pickups.forEach((pickup) => points.push({ kind: "item", id: pickup.id, x: pickup.sprite.x, y: pickup.sprite.y }));
-    this.zone.spots.forEach((spot) => points.push({ kind: "spot", id: spot.id, x: spot.x, y: spot.y }));
-    let bestKind = "";
-    let bestId = "";
-    let bestX = 0;
-    let bestY = 0;
-    let bestDist = this.illustratedRoom() ? 168 : 78;
-    let found = false;
-    points.forEach((point) => {
-      const dist = Phaser.Math.Distance.Between(this.player.x, this.player.y, point.x, point.y);
-      if (dist < bestDist) {
-        bestDist = dist;
-        bestKind = point.kind;
-        bestId = point.id;
-        bestX = point.x;
-        bestY = point.y;
-        found = true;
-      }
-    });
+    const points: Array<{ kind: string; id: string; x: number; y: number; companion: boolean }> = [];
+    this.actors.forEach((actor) =>
+      points.push({
+        kind: actor.kind,
+        id: actor.id,
+        x: actor.sprite.x,
+        y: actor.sprite.y,
+        companion: this.isTrailingCompanion(actor),
+      }),
+    );
+    this.pickups.forEach((pickup) =>
+      points.push({ kind: "item", id: pickup.id, x: pickup.sprite.x, y: pickup.sprite.y, companion: false }),
+    );
+    this.zone.spots.forEach((spot) =>
+      points.push({ kind: "spot", id: spot.id, x: spot.x, y: spot.y, companion: false }),
+    );
+    const range = this.illustratedRoom() ? 168 : 78;
+    const pick = (companion: boolean): { kind: string; id: string; x: number; y: number } | null => {
+      let bestKind = "";
+      let bestId = "";
+      let bestX = 0;
+      let bestY = 0;
+      let bestDist = range;
+      let found = false;
+      points.forEach((point) => {
+        if (point.companion !== companion) return;
+        const dist = Phaser.Math.Distance.Between(this.player.x, this.player.y, point.x, point.y);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestKind = point.kind;
+          bestId = point.id;
+          bestX = point.x;
+          bestY = point.y;
+          found = true;
+        }
+      });
+      return found ? { kind: bestKind, id: bestId, x: bestX, y: bestY } : null;
+    };
+    const primary = pick(false);
     const rug = this.zone.rug;
     const onRug =
       !!rug &&
@@ -988,10 +1035,10 @@ export class WorldScene extends Phaser.Scene {
       this.player.x <= rug.x + rug.w &&
       this.player.y >= rug.y &&
       this.player.y <= rug.y + rug.h;
-    if (onRug && (!found || bestKind === "spot")) {
+    if (onRug && (!primary || primary.kind === "spot")) {
       return { kind: "spot", id: "rug", x: 899, y: 563 };
     }
-    return found ? { kind: bestKind, id: bestId, x: bestX, y: bestY } : null;
+    return primary ?? pick(true);
   }
 
   private updatePrompt(): void {
@@ -1706,7 +1753,21 @@ export class WorldScene extends Phaser.Scene {
     }
     this.playSfx("sfx_pet_rescue", 0.7);
     await this.say(id === "chispita" ? storyLines.chispitaDone[lang] : id === "nube" ? storyLines.nubeDone[lang] : storyLines.kodaDone[lang]);
+    this.refreshStreetRescues();
     await this.maybeInvite();
+  }
+
+  /** Nube and Koda are gated on the previous rescue. Spawn them in place so the player does not have to leave the street and come back. */
+  private refreshStreetRescues(): void {
+    if (this.zone.id !== "street") return;
+    const wander = Math.round(64 * (this.zone.mapScale ?? 1) * 0.72 * 0.5);
+    this.zone.pets.forEach((pet) => {
+      if (ACT1_PETS.includes(pet.id) || this.actors.some((actor) => actor.id === pet.id)) return;
+      if (!store.hasFlag("rescuerNamed") || store.hasFlag(`rescued_${pet.id}`)) return;
+      if (pet.id === "nube" && !store.hasFlag("rescued_chispita")) return;
+      if (pet.id === "koda" && !store.hasFlag("rescued_nube")) return;
+      this.spawnActor(pet.id, pet.id, pet.x, pet.y, "pet", wander);
+    });
   }
 
   private async talkSaulo(): Promise<void> {

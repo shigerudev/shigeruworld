@@ -73,9 +73,11 @@ export class BootScene extends Phaser.Scene {
     });
 
     this.load.once(Phaser.Loader.Events.COMPLETE, () => {
-      Object.keys(clean.characters).forEach((key) => {
+      const nearest = (key: string) => {
+        if (!this.textures.exists(key)) return;
         this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
-      });
+      };
+      Object.keys(clean.characters).forEach(nearest);
       [
         "map_apartment",
         "map_mami_house",
@@ -84,11 +86,9 @@ export class BootScene extends Phaser.Scene {
         "map_capitol",
         "map_dreamworld",
         "map_dreamworld_rave",
-      ].forEach((key) => this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST));
-      FX_SHEETS.forEach((sheet) => this.textures.get(sheet.key).setFilter(Phaser.Textures.FilterMode.NEAREST));
-      SCENE_TEXTURES.forEach((texture) => {
-        this.textures.get(texture.key).setFilter(Phaser.Textures.FilterMode.NEAREST);
-      });
+      ].forEach(nearest);
+      FX_SHEETS.forEach((sheet) => nearest(sheet.key));
+      SCENE_TEXTURES.forEach((texture) => nearest(texture.key));
       this.scene.start("world");
     });
     this.load.start();
