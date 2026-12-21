@@ -29,17 +29,26 @@ export function Hud({ zone, rave, onGear }: Props) {
               : zone === "capitol"
                 ? "hudZoneCapitol"
                 : "hudZoneDream";
-  const objective = !store.data.hasGear
-    ? t(lang, "objectiveStart")
-    : store.data.finaleSeen
-      ? t(lang, "objectiveFinale")
-      : store.finaleReady()
-        ? t(lang, "objectiveDream")
-        : store.data.pets.length < 10 && store.data.memories.length < 8
-          ? t(lang, "objectiveExplore")
-          : store.data.pets.length < 10
-            ? t(lang, "objectivePets")
-            : t(lang, "objectiveDiary");
+  const flags = store.data.flags;
+  const objective = store.data.finaleSeen
+    ? t(lang, "objectiveFinale")
+    : flags.nyxGoodbye
+      ? t(lang, "objectiveRave")
+      : flags.dreamEntered
+        ? t(lang, "objectiveArchetypes")
+        : flags.hypnosisDone
+          ? t(lang, "objectiveThreshold")
+          : flags.returnedWithChispita
+          ? t(lang, "objectiveRug")
+          : flags.rescuerNamed
+            ? t(lang, "objectiveAct2")
+            : flags.therapyDone
+              ? t(lang, "objectiveRescuer")
+              : store.data.hasGear
+                ? t(lang, "objectivePetsHome")
+                : flags.escaped
+                  ? t(lang, "objectiveGear")
+                  : t(lang, "objectiveStart");
 
   return (
     <div className="hud">

@@ -422,6 +422,7 @@ export const ZONES: Record<ZoneId, ZoneMap> = {
       { id: "pao", char: "pao", x: 920, y: 560 },
       { id: "orsy", char: "orsy", x: 560, y: 640 },
       { id: "neih", char: "neih", x: 980, y: 640 },
+      { id: "rescuer", char: "chica_rescatista", x: 760, y: 650 },
     ],
     raveSolids: [],
   },

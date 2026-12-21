@@ -2843,6 +2843,18 @@
           11
         ]
       }
+    },
+    "chica_rescatista": {
+      "file": "assets/sprites_clean/chica_rescatista_sheet.png",
+      "frame_width": 64,
+      "frame_height": 64,
+      "frame_count": 14,
+      "frames": {
+        "down": [0, 1, 2],
+        "up": [3, 4, 5],
+        "left": [6, 7, 8],
+        "right": [9, 10, 11]
+      }
     }
   }
 }

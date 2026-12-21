@@ -42,7 +42,12 @@ export const ITEM_IDS = [
   "usb",
   "trophy",
   "crystal",
+  "churu",
+  "key",
 ] as const;
+
+export const RESCUER_NAMES = ["Luna", "Maya", "Cielo"] as const;
+export type RescuerName = (typeof RESCUER_NAMES)[number];
 
 export type MemoryId = (typeof MEMORY_IDS)[number];
 export type PetId = (typeof PET_IDS)[number];
@@ -62,6 +67,8 @@ export interface SaveData {
   started: boolean;
   finaleSeen: boolean;
   layout: number;
+  rescuerName: RescuerName;
+  following: PetId | null;
 }
 
 const SAVE_KEY = "shigeru-world-save-v1";
@@ -83,9 +90,9 @@ function freshSave(lang: Lang, muted: boolean): SaveData {
   return {
     lang,
     muted,
-    zone: "apartment",
-    x: 768,
-    y: 819,
+    zone: "street",
+    x: 672,
+    y: 1120,
     hasGear: false,
     memories: [],
     pets: [],
@@ -94,6 +101,8 @@ function freshSave(lang: Lang, muted: boolean): SaveData {
     started: false,
     finaleSeen: false,
     layout: 4,
+    rescuerName: "Luna",
+    following: null,
   };
 }
 
@@ -112,6 +121,8 @@ function loadSave(): SaveData {
       items: parsed.items ?? [],
       flags: parsed.flags ?? {},
       layout: 4,
+      rescuerName: RESCUER_NAMES.includes(parsed.rescuerName as RescuerName) ? parsed.rescuerName : "Luna",
+      following: parsed.following ?? null,
     };
     if (parsed.layout !== 2 && parsed.layout !== 3 && parsed.layout !== 4 && migrated.zone === "apartment") {
       migrated.x = 768;
@@ -228,6 +239,16 @@ class GameStore {
     this.notify();
   }
 
+  setRescuerName(name: RescuerName): void {
+    this.data.rescuerName = name;
+    this.notify();
+  }
+
+  setFollowing(pet: PetId | null): void {
+    this.data.following = pet;
+    this.notify();
+  }
+
   hasFlag(flag: string): boolean {
     return Boolean(this.data.flags[flag]);
   }
@@ -238,7 +259,7 @@ class GameStore {
   }
 
   finaleReady(): boolean {
-    return this.data.pets.length >= PET_IDS.length && this.data.memories.length >= 8;
+    return Boolean(this.data.flags.nyxGone && this.data.flags.nyxGoodbye);
   }
 
   setUiLock(locked: boolean): void {

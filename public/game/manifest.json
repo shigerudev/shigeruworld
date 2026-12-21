@@ -302,7 +302,9 @@
     "sentinell": "game/portraits/sentinell.png",
     "ataraxia": "game/portraits/ataraxia.png",
     "aura": "game/portraits/aura.png",
-    "kaikei": "game/portraits/kaikei.png"
+    "kaikei": "game/portraits/kaikei.png",
+    "rescuer": "game/portraits/rescuer.png",
+    "nyx": "game/portraits/nyx.png"
   },
   "icons": {
     "badge_identity": "game/icons/badge_identity.png",
@@ -328,7 +330,9 @@
     "item_arrow": "game/icons/item_arrow.png",
     "item_usb": "game/icons/item_usb.png",
     "item_trophy": "game/icons/item_trophy.png",
-    "item_crystal": "game/icons/item_crystal.png"
+    "item_crystal": "game/icons/item_crystal.png",
+    "item_churu": "game/icons/item_churu.png",
+    "item_key": "game/icons/item_key.png"
   },
   "ui": {
     "title_screen.png": "game/ui/title_screen.png",

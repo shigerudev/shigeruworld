@@ -811,6 +811,30 @@ export const SCENE_TEXTURES: SceneTexture[] = [
     "frameWidth": 1536,
     "frameHeight": 1024,
     "fps": 0
+  },
+  {
+    "key": "scene_02_apartment_prop_neon_ciberpsicologia_png",
+    "url": "./__cursor/assets/scenes/02_apartment/prop_neon_ciberpsicologia.png",
+    "animated": false,
+    "frameWidth": 1507,
+    "frameHeight": 326,
+    "fps": 0
+  },
+  {
+    "key": "scene_01_mami_house_prop_neon_comedor_mami_png",
+    "url": "./__cursor/assets/scenes/01_mami_house/prop_neon_comedor_mami.png",
+    "animated": false,
+    "frameWidth": 1507,
+    "frameHeight": 336,
+    "fps": 0
+  },
+  {
+    "key": "scene_03_street_park_prop_neon_shigeru_exterior_png",
+    "url": "./__cursor/assets/scenes/03_street_park/prop_neon_shigeru_exterior.png",
+    "animated": false,
+    "frameWidth": 1476,
+    "frameHeight": 345,
+    "fps": 0
   }
 ];
 
@@ -1247,6 +1271,20 @@ export const SCENES: Record<string, SceneDef> = {
         "h": 66,
         "baseline": 558,
         "role": "tabletop",
+        "flip": false,
+        "phase": 0,
+        "solids": []
+      },
+      {
+        "id": "neon_ciberpsicologia",
+        "name": "neon_ciberpsicologia",
+        "key": "scene_02_apartment_prop_neon_ciberpsicologia_png",
+        "x": 618,
+        "y": 28,
+        "w": 300,
+        "h": 65,
+        "baseline": 93,
+        "role": "wall",
         "flip": false,
         "phase": 0,
         "solids": []
@@ -2012,6 +2050,34 @@ export const SCENES: Record<string, SceneDef> = {
             "h": 42
           }
         ]
+      },
+      {
+        "id": "neon_shigeru_exterior",
+        "name": "neon_shigeru_exterior",
+        "key": "scene_03_street_park_prop_neon_shigeru_exterior_png",
+        "x": 48,
+        "y": 188,
+        "w": 176,
+        "h": 41,
+        "baseline": 229,
+        "role": "wall",
+        "flip": false,
+        "phase": 0,
+        "solids": []
+      },
+      {
+        "id": "neon_comedor_mami",
+        "name": "neon_comedor_mami",
+        "key": "scene_01_mami_house_prop_neon_comedor_mami_png",
+        "x": 424,
+        "y": 198,
+        "w": 158,
+        "h": 35,
+        "baseline": 233,
+        "role": "wall",
+        "flip": false,
+        "phase": 0,
+        "solids": []
       }
     ],
     "trees": [

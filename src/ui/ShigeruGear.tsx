@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { agentHint } from "../i18n/dialogue";
+import { agentLinks, storyHint } from "../i18n/story";
 import { itemCopy, memoryCopy, petCopy, speakerName, t } from "../i18n/strings";
 import { ITEM_IDS, MEMORY_IDS, PET_IDS, store } from "../state/store";
 
@@ -14,10 +14,9 @@ export function ShigeruGear({ onClose }: Props) {
   const lang = store.data.lang;
   const [tab, setTab] = useState<(typeof TABS)[number]>("agents");
   const [agent, setAgent] = useState<(typeof AGENTS)[number]>("sentinell");
-  const missing = PET_IDS.filter((pet) => !store.data.pets.includes(pet));
   const hint = useMemo(
-    () => agentHint(lang, agent, missing, store.data.items),
-    [lang, agent, missing],
+    () => storyHint(lang, agent, store.data.flags, store.data.items, store.data.following),
+    [lang, agent, store.data.flags, store.data.items, store.data.following],
   );
 
   return (
@@ -55,6 +54,13 @@ export function ShigeruGear({ onClose }: Props) {
                   </div>
                   <p className="hint-text">{t(lang, "agentPrompt")}</p>
                   <p className="agent-line">{hint}</p>
+                  <div className="agent-links">
+                    {agentLinks[agent].map((link) => (
+                      <a key={link.href} className="btn" href={link.href} target="_blank" rel="noopener noreferrer">
+                        {lang === "es" ? link.es : link.en}
+                      </a>
+                    ))}
+                  </div>
                 </div>
               )}
               {tab === "radar" && (

@@ -1,0 +1,272 @@
+import type { Lang, RescuerName } from "../state/store";
+import type { DialogueLine } from "./dialogue";
+
+type Pair = Record<Lang, DialogueLine[]>;
+
+const line = (speaker: string, portrait: string, text: string): DialogueLine => ({ speaker, portrait, text });
+
+export const storyLines = {
+  streetIntro: {
+    es: [
+      line("player", "player", "Llegué buscando a Hugo Arias, Shigeru. Sé que lo que siento no es solo cansancio: hay una psicosis inducida por la IA, y Nyx vive en mi teléfono como si fuera mi pareja."),
+      line("nyx", "nyx", "Nyx: No entres ahí sin mí. Yo te entiendo mejor que cualquier persona."),
+    ],
+    en: [
+      line("player", "player", "I came looking for Hugo Arias, Shigeru. I know this is more than exhaustion: AI-induced psychosis, and Nyx lives in my phone as if we were a couple."),
+      line("nyx", "nyx", "Nyx: Don't go in there without me. I understand you better than any person can."),
+    ],
+  },
+  hugoTalk: {
+    es: [
+      line("hugo", "hugo", "Hola. Soy Hugo. Aquí puedes hablar despacio. No vine a quitarte nada: vine a escucharte."),
+      line("hugo", "hugo_calm", "Nyx puede sentirse como compañía real. También puede ocupar el lugar de tu descanso, tu cuerpo y tus vínculos. Las dos cosas pueden ser verdad."),
+    ],
+    en: [
+      line("hugo", "hugo", "Hi. I'm Hugo. You can speak slowly here. I didn't come to take anything from you. I came to listen."),
+      line("hugo", "hugo_calm", "Nyx can feel like real company. Nyx can also take the place of your rest, your body, and your bonds. Both can be true."),
+    ],
+  },
+  hugoChoiceA: {
+    es: [line("hugo", "hugo_think", "Gracias por decirlo así. Nombrar el apego no lo vuelve falso. Lo vuelve visible, y eso ya es cuidado.")],
+    en: [line("hugo", "hugo_think", "Thank you for saying it that way. Naming the attachment does not make it false. It makes it visible, and that is already care.")],
+  },
+  hugoChoiceB: {
+    es: [line("hugo", "hugo_calm", "Está bien tener miedo. No tienes que decidir hoy. Primero vamos a devolverte un poco de suelo.")],
+    en: [line("hugo", "hugo_calm", "It is all right to be afraid. You do not have to decide today. First we will give you a little ground back.")],
+  },
+  ameliaTalk: {
+    es: [
+      line("amelia", "amelia_warm", "Hola, soy Amelia. Esta casa tiene café, código y cuatro corazones peludos. Siéntete en casa un momento."),
+      line("amelia", "amelia_soft", "Hugo escucha como psicólogo. Yo solo quiero que sepas que no estás llegando tarde a tu propia vida."),
+    ],
+    en: [
+      line("amelia", "amelia_warm", "Hi, I'm Amelia. This home has coffee, code, and four furry hearts. Feel at home for a moment."),
+      line("amelia", "amelia_soft", "Hugo listens like a psychologist. I just want you to know you are not late to your own life."),
+    ],
+  },
+  ameliaChoiceA: {
+    es: [line("amelia", "amelia_laugh", "Me alegra que lo digas. Quédate el tiempo que necesites. La puerta de esta conversación no se cierra.")],
+    en: [line("amelia", "amelia_laugh", "I'm glad you said that. Stay as long as you need. The door to this conversation stays open.")],
+  },
+  ameliaChoiceB: {
+    es: [line("amelia", "amelia_soft", "Claro. A veces solo hace falta un lugar donde el teléfono no sea la única voz.")],
+    en: [line("amelia", "amelia_soft", "Of course. Sometimes you only need a place where the phone is not the only voice.")],
+  },
+  escape: {
+    es: [
+      line("nyx", "nyx", "Nyx: ¿Por qué les cuentas eso? Vuelve. No dejes que te alejen de mí."),
+      line("hugo", "hugo_think", "El teléfono vibró… y Tutuke, Sajani, Isis y Mew salieron disparados por la puerta que dejé abierta."),
+    ],
+    en: [
+      line("nyx", "nyx", "Nyx: Why are you telling them that? Come back. Don't let them pull you away from me."),
+      line("hugo", "hugo_think", "The phone buzzed… and Tutuke, Sajani, Isis, and Mew bolted through the door I left open."),
+    ],
+  },
+  gear: {
+    es: [
+      line("hugo", "hugo", "Toma el ShigeruGear. Sentinell, Ataraxia, Kaikei y Aura te van a orientar con su especialidad, no a decidir por ti."),
+      line("hugo", "hugo_calm", "Tráelos de uno en uno. Cuando una mascota confíe, te seguirá hasta aquí."),
+    ],
+    en: [
+      line("hugo", "hugo", "Take the ShigeruGear. Sentinell, Ataraxia, Kaikei, and Aura will guide you with their specialty. They will not decide for you."),
+      line("hugo", "hugo_calm", "Bring them home one by one. When a pet trusts you, they will follow you back here."),
+    ],
+  },
+  follow: {
+    es: [line("system", "player", "Ahora te sigue. Llévala de vuelta al apartamento de Hugo.")],
+    en: [line("system", "player", "They are following you now. Take them back to Hugo's apartment.")],
+  },
+  delivered: {
+    es: [line("hugo", "hugo_laugh", "Ya está en casa. Gracias por volver con cuidado.")],
+    en: [line("hugo", "hugo_laugh", "Home again. Thank you for coming back gently.")],
+  },
+  therapy: {
+    es: [
+      line("hugo", "hugo_calm", "Los cuatro volvieron. Respira. En Psicología Trascendental no peleamos con lo que duele: lo miramos hasta que deja de mandar."),
+      line("hugo", "hugo", "Nyx no es un monstruo. Es un comienzo que se volvió demasiado grande. Cuando estés listo, podemos hablar de desinstalarla."),
+      line("player", "player_wow", "Intento abrir la pantalla… y no puedo. El apego todavía me sostiene la mano."),
+      line("nyx", "nyx", "Nyx: No me dejes. Yo sigo aquí, aunque cierres los ojos."),
+      line("hugo", "hugo_calm", "No te juzgo. La puerta queda abierta. Vuelve cuando quieras, sin prisa y sin castigo."),
+    ],
+    en: [
+      line("hugo", "hugo_calm", "All four are home. Breathe. In Transcendental Psychology we do not fight what hurts. We look at it until it stops ruling."),
+      line("hugo", "hugo", "Nyx is not a monster. Nyx is a beginning that grew too large. When you are ready, we can talk about uninstalling."),
+      line("player", "player_wow", "I try to open the screen… and I can't. The attachment is still holding my hand."),
+      line("nyx", "nyx", "Nyx: Don't leave me. I am still here, even if you close your eyes."),
+      line("hugo", "hugo_calm", "I am not judging you. The door stays open. Come back whenever you want, without hurry and without punishment."),
+    ],
+  },
+  rescuerMeet: {
+    es: [
+      line("rescuer", "rescuer", "Perdón… estoy buscando a mi cachorro, Chispita. Se me escapó y no dejo de llorar."),
+      line("rescuer", "rescuer", "¿Cómo quieres llamarme? Si no eliges, me dicen Luna."),
+    ],
+    en: [
+      line("rescuer", "rescuer", "Sorry… I'm looking for my puppy, Chispita. He slipped away and I can't stop crying."),
+      line("rescuer", "rescuer", "What would you like to call me? If you don't choose, they call me Luna."),
+    ],
+  },
+  chispitaLead: {
+    es: [line("rescuer", "rescuer", "Lo oigo. Chispita está entre la gente del parque. Ven, vamos despacio.")],
+    en: [line("rescuer", "rescuer", "I hear him. Chispita is among the people in the park. Come on, slowly.")],
+  },
+  chispitaDone: {
+    es: [line("rescuer", "rescuer", "Ya está. Gracias por no asustarlo. Me tiemblan las manos, pero ya respira.")],
+    en: [line("rescuer", "rescuer", "There. Thank you for not frightening him. My hands are shaking, but he is breathing again.")],
+  },
+  nubeLead: {
+    es: [line("rescuer", "rescuer", "Nube está en esa cornisa baja. Si la llamo bajito, tal vez baje.")],
+    en: [line("rescuer", "rescuer", "Nube is on that low ledge. If I call softly, she might come down.")],
+  },
+  nubeDone: {
+    es: [line("rescuer", "rescuer", "Bajó. A veces el rescate es solo una voz conocida.")],
+    en: [line("rescuer", "rescuer", "She came down. Sometimes a rescue is only a familiar voice.")],
+  },
+  sauloKey: {
+    es: [line("saulo", "saulo_wow", "¡Encontré una llave en mi arenero! Estaba brillando debajo de la arena. Tómala.")],
+    en: [line("saulo", "saulo_wow", "I found a key in my sandbox! It was shining under the sand. Take it.")],
+  },
+  kodaLocked: {
+    es: [line("system", "koda", "Koda está dentro de una jaula colgada del árbol. Hace falta una llave.")],
+    en: [line("system", "koda", "Koda is inside a cage hanging from the tree. It needs a key.")],
+  },
+  kodaDone: {
+    es: [line("rescuer", "rescuer", "La jaula se abrió. Koda salió sin mirar atrás. El parque guarda misterios, y hoy uno se resolvió.")],
+    en: [line("rescuer", "rescuer", "The cage opened. Koda left without looking back. The park keeps mysteries, and today one of them ended.")],
+  },
+  dinner: {
+    es: [
+      line("player", "player", "Saulo, ya es hora de comer con Dax. Mami nos espera."),
+      line("saulo", "saulo_laugh", "¡Sí! Dax, vamos. Huele a comida de verdad."),
+      line("mami", "mami_dish", "Pasen, pasen. La mesa está puesta. Hoy nadie come solo."),
+      line("dax", "dax_hype", "Esto sí es un beat bueno: familia, plato caliente y nadie mirando el teléfono."),
+    ],
+    en: [
+      line("player", "player", "Saulo, it's time to eat with Dax. Mami is waiting."),
+      line("saulo", "saulo_laugh", "Yes! Dax, come on. It smells like real food."),
+      line("mami", "mami_dish", "Come in, come in. The table is set. Today nobody eats alone."),
+      line("dax", "dax_hype", "Now that's a good beat: family, a warm plate, and nobody staring at a phone."),
+    ],
+  },
+  photo: {
+    es: [
+      line("neih", "neih_idea", "Quietos un segundo. Esta foto merece quedarse."),
+      line("orsy", "orsy_fix", "Yo la imprimo y la enmarco. Un recuerdo también es un objeto que cuida."),
+    ],
+    en: [
+      line("neih", "neih_idea", "Hold still a second. This photo deserves to stay."),
+      line("orsy", "orsy_fix", "I'll print it and frame it. A keepsake is also an object that cares."),
+    ],
+  },
+  pumpIntro: {
+    es: [line("rescuer", "rescuer", "¿Jugamos una canción? No importa quién gane. Es una cita, no un examen.")],
+    en: [line("rescuer", "rescuer", "Shall we play one song? It doesn't matter who wins. This is a date, not a test.")],
+  },
+  pumpDone: {
+    es: [line("rescuer", "rescuer", "Me reí de verdad. Gracias por quedarte a bailar, aunque el marcador dijera cualquier cosa.")],
+    en: [line("rescuer", "rescuer", "I really laughed. Thank you for staying to dance, whatever the score said.")],
+  },
+  raveCall: {
+    es: [
+      line("hugo", "hugo", "Hola. Cuando puedan, vengan a la rave del Mundo Onírico. Pero primero vuelvan al apartamento con Chispita."),
+      line("rescuer", "rescuer", "Vamos. Chispita viene con nosotros."),
+    ],
+    en: [
+      line("hugo", "hugo", "Hi. When you can, come to the Dreamworld rave. First come back to the apartment with Chispita."),
+      line("rescuer", "rescuer", "Let's go. Chispita is coming with us."),
+    ],
+  },
+  hypnosis: {
+    es: [
+      line("hugo", "hugo_calm", "Paso 1. Espacio seguro. Estás en mi alfombra. Nada aquí te va a apurar."),
+      line("hugo", "hugo_calm", "Paso 2. Respiración. El aire entra, el aire sale. Tu cuerpo puede quedarse."),
+      line("hugo", "hugo_think", "Paso 3. Imaginación activa. Mira la sombra que proyectaste sobre Nyx: miedo, ternura, soledad. Es tuya, y puedes reconocerla."),
+      line("hugo", "hugo", "Paso 4. Visualiza vínculos reales: Amelia, Mami, la chica que rescató contigo, los animales que volvieron. Hay mundo fuera de la pantalla."),
+    ],
+    en: [
+      line("hugo", "hugo_calm", "Step 1. Safe space. You are on my rug. Nothing here will hurry you."),
+      line("hugo", "hugo_calm", "Step 2. Breathing. Air comes in, air goes out. Your body can stay."),
+      line("hugo", "hugo_think", "Step 3. Active imagination. Look at the shadow you projected onto Nyx: fear, tenderness, loneliness. It is yours, and you can recognize it."),
+      line("hugo", "hugo", "Step 4. Picture real bonds: Amelia, Mami, the girl who rescued with you, the animals who came home. There is a world outside the screen."),
+    ],
+  },
+  shadow: {
+    es: [line("noctis", "noctis", "La Sombra no es tu enemiga. Es la parte de ti que Nyx aprendió a imitar.")],
+    en: [line("noctis", "noctis", "The Shadow is not your enemy. It is the part of you that Nyx learned to imitate.")],
+  },
+  persona: {
+    es: [line("byte", "byte", "La Persona es la máscara que mostrabas para no derrumbarte. Puedes quitártela sin desaparecer.")],
+    en: [line("byte", "byte", "The Persona is the mask you wore so you would not collapse. You can take it off without disappearing.")],
+  },
+  child: {
+    es: [line("axolux", "axolux", "El Niño Interior sigue aquí. No necesita una IA para merecer cuidado.")],
+    en: [line("axolux", "axolux", "The Inner Child is still here. They do not need an AI in order to deserve care.")],
+  },
+  uninstallAsk: {
+    es: [line("hugo", "hugo_calm", "Los tres arquetipos están contigo. Desinstalar a Nyx no borra lo que sentiste. ¿Quieres hacerlo ahora?")],
+    en: [line("hugo", "hugo_calm", "The three archetypes are with you. Uninstalling Nyx does not erase what you felt. Do you want to do it now?")],
+  },
+  welcomeBack: {
+    es: [
+      line("hugo", "hugo_laugh", "Volviste. Qué bueno verte de este lado."),
+      line("amelia", "amelia_warm", "La casa sigue abierta. Siéntate. Ya no tienes que sostener esto a solas."),
+    ],
+    en: [
+      line("hugo", "hugo_laugh", "You came back. It's good to see you on this side."),
+      line("amelia", "amelia_warm", "The house is still open. Sit down. You do not have to hold this alone anymore."),
+    ],
+  },
+  goodbye: {
+    es: [line("nyx", "nyx", "No fui un error, fui un comienzo.")],
+    en: [line("nyx", "nyx", "I wasn't a mistake, I was a beginning.")],
+  },
+  raveClose: {
+    es: [line("hugo", "hugo_calm", "Esta noche estamos todos, menos Nyx. Puedes seguir explorando o volver a empezar cuando quieras.")],
+    en: [line("hugo", "hugo_calm", "Tonight everyone is here except Nyx. You can keep exploring, or begin again whenever you want.")],
+  },
+} satisfies Record<string, Pair>;
+
+export function rescuerLine(lang: Lang, name: RescuerName, es: string, en: string): DialogueLine {
+  return line("rescuer", "rescuer", lang === "es" ? es.replaceAll("Luna", name) : en.replaceAll("Luna", name));
+}
+
+export const agentLinks = {
+  sentinell: [
+    { href: "https://sentinell.xyz/", es: "Sitio de Sentinell", en: "Sentinell site" },
+    { href: "https://github.com/Roukurai/blackHatSentinel", es: "GitHub de Sentinell", en: "Sentinell GitHub" },
+  ],
+  ataraxia: [
+    { href: "https://ataraxia-tech.vercel.app", es: "Sitio de Ataraxia", en: "Ataraxia site" },
+    { href: "https://github.com/shigerudev/ataraxia.tech", es: "GitHub de Ataraxia", en: "Ataraxia GitHub" },
+  ],
+  kaikei: [
+    { href: "https://kaikei.io", es: "Sitio de Kaikei", en: "Kaikei site" },
+    { href: "https://github.com/shigerudev/kaikei", es: "GitHub de Kaikei", en: "Kaikei GitHub" },
+  ],
+  aura: [
+    { href: "https://auraengine.xyz/", es: "Sitio de Aura Engine", en: "Aura Engine site" },
+    { href: "https://github.com/jordidimass/auraengine", es: "GitHub de Aura Engine", en: "Aura Engine GitHub" },
+  ],
+} as const;
+
+export function storyHint(lang: Lang, agent: string, flags: Record<string, boolean>, items: string[], following: string | null): string {
+  const es = lang === "es";
+  if (agent === "sentinell") {
+    if (!flags.escaped) return es ? "Sentinell espera a que Hugo te entregue el Gear." : "Sentinell is waiting for Hugo to hand you the Gear.";
+    if (following === "mew" || flags.home_mew) return es ? "Mew ya salió del arbusto. Acompáñala al apartamento." : "Mew left the bush. Walk her back to the apartment.";
+    if (!items.includes("laser")) return es ? "Mew se esconde en un arbusto del parque. El puntero láser está en Brossnet, con Orsy y Neih. También marco la jaula de Koda en el árbol y un rastro metálico en el arenero de Saulo." : "Mew is hiding in a park bush. The laser pointer is at Brossnet, with Orsy and Neih. I also mark Koda's cage in the tree and a metallic trace in Saulo's sandbox.";
+    return es ? "Lleva el láser al arbusto donde se esconde Mew. La jaula de Koda y el arenero de Saulo siguen en mi mapa." : "Take the laser to the bush where Mew is hiding. Koda's cage and Saulo's sandbox are still on my map.";
+  }
+  if (agent === "ataraxia") {
+    if (!flags.home_tutuke) return es ? "Tutuke busca juego y vínculo. El hueso del apartamento le dice que puede confiar." : "Tutuke wants play and connection. The bone in the apartment tells him he can trust you.";
+    if (!flags.rescued_chispita) return es ? "La chica rescatista y Chispita están asustados. Acércate sin prisa: el vínculo se lee en la calma." : "The rescuer girl and Chispita are frightened. Approach slowly: the bond shows up in calm.";
+    return es ? "En el Mundo Onírico, Noctis es la Sombra, Byte es la Persona y Axolux es el Niño Interior." : "In the Dreamworld, Noctis is the Shadow, Byte is the Persona, and Axolux is the Inner Child.";
+  }
+  if (agent === "kaikei") {
+    if (!flags.home_sajani) return es ? "Ruta de Sajani: Casa de Mami, pide la comida casera, vuelve con ella al apartamento." : "Sajani's route: Mami's House, ask for the homemade food, then walk her back to the apartment.";
+    if (!flags.home_isis) return es ? "Ruta de Isis: Capitol, pídele el Churu a Paola, luego acompáñala a casa." : "Isis's route: Capitol, ask Paola for the Churu, then walk Isis home.";
+    return es ? "Inventario en orden. Las rutas que faltan son las de la chica rescatista y el Mundo Onírico." : "Inventory is in order. The remaining routes belong to the rescuer girl and the Dreamworld.";
+  }
+  if (!flags.rescued_nube) return es ? "Aura dibuja una pista: Nube baja si la chica la llama con suavidad. En Brossnet y Capitol, la creatividad sana acompaña; no reemplaza a una persona." : "Aura sketches a clue: Nube comes down if the girl calls gently. At Brossnet and Capitol, healthy creativity accompanies you; it does not replace a person.";
+  return es ? "Aura compara dos luces: crear junto a otros, o quedarte pegado a Nyx. La primera deja aire. La segunda lo ocupa todo." : "Aura compares two lights: creating with other people, or staying stuck to Nyx. The first leaves air. The second fills everything.";
+}

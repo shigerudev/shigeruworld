@@ -9,6 +9,7 @@ import { DialogueBox } from "./ui/DialogueBox";
 import { ShigeruGear } from "./ui/ShigeruGear";
 import { HugoPC } from "./ui/HugoPC";
 import { TouchControls } from "./ui/TouchControls";
+import { StoryOverlays } from "./ui/StoryOverlays";
 import type { ZoneId } from "./state/store";
 import type Phaser from "phaser";
 
@@ -152,6 +153,7 @@ export default function App() {
             }}
           />
           <DialogueBox />
+          <StoryOverlays />
           {gear && <ShigeruGear onClose={closeGear} />}
           {pc && <HugoPC onClose={closePc} />}
           {finale && (
@@ -161,6 +163,15 @@ export default function App() {
                 <p>{t(store.data.lang, "finaleBody")}</p>
                 <button className="btn primary" onClick={() => setFinale(false)}>
                   {t(store.data.lang, "finaleStay")}
+                </button>
+                <button
+                  className="btn"
+                  onClick={() => {
+                    store.startNew();
+                    window.location.reload();
+                  }}
+                >
+                  {t(store.data.lang, "finaleReplay")}
                 </button>
               </div>
             </div>

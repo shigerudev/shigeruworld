@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import { bus } from "../bus";
-import { choiceLabels, dialogues, type DialogueLine } from "../../i18n/dialogue";
+import { dialogues, type DialogueLine } from "../../i18n/dialogue";
+import { storyLines } from "../../i18n/story";
 import { itemCopy, petCopy, t } from "../../i18n/strings";
 import {
   APARTMENT_SPAWN,
@@ -12,7 +13,7 @@ import {
 } from "../maps";
 import { TERRAIN, decodeTerrain, type TerrainMask } from "../terrain";
 import { actorScale, adultHeight, PET_CONTENT_H, type CleanSpriteManifest, type SpriteDir } from "../sprites";
-import { store, type ItemId, type MemoryId, type PetId, type ZoneId } from "../../state/store";
+import { RESCUER_NAMES, store, type ItemId, type MemoryId, type PetId, type RescuerName, type ZoneId } from "../../state/store";
 import { FX_SHEETS } from "../ambient";
 import { SCENE_TEXTURES, sceneFor, type ScenePlacement } from "../sceneCatalog";
 
@@ -40,18 +41,14 @@ interface Pickup {
 
 const DIRS: Dir[] = ["down", "left", "right", "up"];
 const FEET_ORIGIN = 60 / 64;
-const PET_LURE: Record<PetId, ItemId> = {
+const PET_LURE: Partial<Record<PetId, ItemId>> = {
   tutuke: "bone",
-  mew: "yarn",
-  isis: "laser",
+  mew: "laser",
+  isis: "churu",
   sajani: "dish",
-  chispita: "dish",
-  nube: "yarn",
-  koda: "vinyl",
-  axolux: "crystal",
-  noctis: "journal",
-  byte: "usb",
 };
+const ACT1_PETS: PetId[] = ["tutuke", "sajani", "isis", "mew"];
+const ARCHETYPES: PetId[] = ["noctis", "byte", "axolux"];
 const ZOOM_STEPS = [0.5, 0.75, 1, 1.25];
 
 export class WorldScene extends Phaser.Scene {
@@ -75,6 +72,9 @@ export class WorldScene extends Phaser.Scene {
   private talkingTo: string | null = null;
   private unsubscribers: Array<() => void> = [];
   private zoom = 0.75;
+  private threshold = false;
+  private storyBusy = false;
+  private pumpArmed = true;
   private leafTimers: Phaser.Time.TimerEvent[] = [];
   private portals: Array<{
     body: Phaser.GameObjects.Sprite;
@@ -135,6 +135,17 @@ export class WorldScene extends Phaser.Scene {
 
     this.loadZone(store.data.zone, store.data.x, store.data.y, false);
     this.cameras.main.fadeIn(280, 11, 15, 20);
+    this.time.delayedCall(420, () => void this.maybeStreetIntro());
+    if (new URLSearchParams(window.location.search).get("smoke") === "1") {
+      (window as Window & { __SHIGERU_DEBUG?: unknown }).__SHIGERU_DEBUG = {
+        state: () => store.data,
+        warp: (zone: ZoneId, x: number, y: number) => this.loadZone(zone, x, y, false),
+        flag: (flag: string) => store.setFlag(flag),
+        item: (item: ItemId) => store.addItem(item),
+        name: (name: RescuerName) => store.setRescuerName(name),
+        pet: (pet: PetId) => store.rescuePet(pet),
+      };
+    }
   }
 
   shutdown(): void {
@@ -150,7 +161,7 @@ export class WorldScene extends Phaser.Scene {
       this.applyMute();
     }
     if (store.uiLock) {
-      this.player.anims.stop();
+      if (this.player?.anims) this.player.anims.stop();
       this.suppressInteract = true;
       return;
     }
@@ -195,12 +206,15 @@ export class WorldScene extends Phaser.Scene {
       this.player.setFrame(this.idleFrame("player", this.facing));
     }
 
-    this.player.setDepth(this.player.y);
-    this.actors.forEach((actor) => this.updateActor(actor, dt));
+    this.player.setDepth(this.threshold ? 7000 : this.player.y);
+    this.actors.forEach((actor) => this.updateStoryActor(actor, dt));
     this.sortDepths();
     this.updatePortals();
+    if (this.threshold) this.holdThreshold();
     this.updatePrompt();
     this.checkDoors();
+    this.checkThreshold();
+    this.checkPump();
     this.maybeStartFinale();
 
     const interact =
@@ -265,20 +279,20 @@ export class WorldScene extends Phaser.Scene {
     const openWander = this.zone.mapScale && this.zone.mapScale > 1 ? Math.round(wander * 0.72) : wander;
     this.zone.npcs.forEach((npc) => this.spawnActor(npc.id, npc.char, npc.x, npc.y, "npc", openWander));
 
+    this.threshold = false;
+    this.pumpArmed = true;
     if (!this.rave) {
-      this.zone.pets.forEach((pet) => {
-        if (!store.data.pets.includes(pet.id)) {
-          this.spawnActor(pet.id, pet.id, pet.x, pet.y, "pet", Math.round(openWander * 0.8));
-        }
-      });
-      this.zone.homePets?.forEach((pet) => {
-        this.spawnActor(pet.id, pet.id, pet.x, pet.y, "pet", 72);
-      });
+      this.spawnStoryCast(openWander);
       this.zone.items.forEach((item) => this.spawnPickup(item.id, item.x, item.y));
       this.separatePlayer();
+      if (this.zone.id === "dream") this.paintDreamMood();
+      if (this.zone.id === "dream" && store.hasFlag("hypnosisDone") && !store.hasFlag("dreamEntered") && !store.finaleReady()) {
+        this.beginThreshold();
+      }
     } else {
       const scale = this.zone.mapScale ?? 1;
-      store.data.pets.forEach((pet, index) => {
+      const cast = store.data.pets.length ? store.data.pets : (["tutuke", "mew", "isis", "sajani", "chispita", "nube", "koda", "noctis", "byte", "axolux"] as PetId[]);
+      cast.forEach((pet, index) => {
         const px = (620 + (index % 5) * 70) * scale;
         const py = (560 + Math.floor(index / 5) * 55) * scale;
         this.spawnActor(pet, pet, px, py, "pet", 48 * scale);
@@ -582,7 +596,7 @@ export class WorldScene extends Phaser.Scene {
   private lureSpent(id: ItemId): boolean {
     if (store.data.pets.length >= 10) return true;
     const owners = (Object.keys(PET_LURE) as PetId[]).filter((pet) => PET_LURE[pet] === id);
-    return owners.length > 0 && owners.every((pet) => store.data.pets.includes(pet));
+    return owners.length > 0 && owners.every((pet) => store.data.pets.includes(pet) || store.hasFlag(`home_${pet}`));
   }
 
   private spawnPickup(id: ItemId, x: number, y: number): void {
@@ -863,6 +877,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private updateActor(actor: Actor, dt: number): void {
+    if (!actor.sprite.active || !actor.sprite.anims) return;
     actor.sprite.setDepth(actor.sprite.y);
     const key = actor.sprite.texture.key;
     if (actor.paused || this.talkingTo === actor.id) {
@@ -1032,29 +1047,35 @@ export class WorldScene extends Phaser.Scene {
 
   private async tryRescue(id: PetId): Promise<void> {
     const lang = store.data.lang;
-    if (store.data.pets.includes(id) || this.rave) {
+    if (this.rave || store.data.pets.includes(id) || store.hasFlag(`home_${id}`)) {
       await this.say([{ speaker: "system", portrait: id, text: t(lang, "petAlready") }]);
+      return;
+    }
+    if (ARCHETYPES.includes(id)) {
+      await this.integrateArchetype(id);
+      return;
+    }
+    if (id === "chispita" || id === "nube" || id === "koda") {
+      await this.rescueWithGirl(id);
       return;
     }
     if (!store.data.hasGear) {
       await this.say([{ speaker: "system", portrait: "player", text: t(lang, "needGear") }]);
       return;
     }
+    if (store.data.following && store.data.following !== id) {
+      await this.say([{ speaker: "system", portrait: "player", text: lang === "es" ? "Primero acompaña a quien ya te sigue hasta el apartamento." : "First walk the pet already following you back to the apartment." }]);
+      return;
+    }
     const lure = PET_LURE[id];
-    if (!store.hasItem(lure)) {
+    if (!lure || !store.hasItem(lure)) {
       await this.say([{ speaker: "system", portrait: id, text: `${petCopy[lang][id].hint} ${t(lang, "missingLure")}` }]);
       return;
     }
-    store.rescuePet(id);
-    const actor = this.actors.find((item) => item.id === id);
-    if (actor) {
-      actor.sprite.destroy();
-      this.actors = this.actors.filter((item) => item.id !== id);
-    }
+    store.setFollowing(id);
     this.playSfx("sfx_pet_rescue", 0.7);
     bus.emit("toast", { title: t(lang, "toastPet"), body: petCopy[lang][id].name });
-    await this.say([{ speaker: "system", portrait: id, text: t(lang, "rescuedLine") }]);
-    if (store.data.pets.length >= 4) this.grant("identity");
+    await this.say(storyLines.follow[lang]);
   }
 
   private async talk(id: string): Promise<void> {
@@ -1062,7 +1083,16 @@ export class WorldScene extends Phaser.Scene {
       await this.talkHugo();
       return;
     }
+    if (id === "rescuer") {
+      await this.talkRescuer();
+      return;
+    }
     if (id === "mami") {
+      if (store.hasFlag("rescued_koda") && !store.hasFlag("dinnerDone")) {
+        await this.say(storyLines.dinner[store.data.lang]);
+        store.setFlag("dinnerDone");
+        return;
+      }
       if (!store.hasFlag("mami")) {
         await this.say(dialogues.mami[store.data.lang]);
         store.setFlag("mami");
@@ -1098,51 +1128,73 @@ export class WorldScene extends Phaser.Scene {
       if (store.addItem("usb")) {
         bus.emit("toast", { title: t(store.data.lang, "toastItem"), body: itemCopy[store.data.lang].usb.name });
       }
+      this.giveLaser();
       this.grant("developer");
+      if (store.hasFlag("rescuerNamed")) await this.photoBeat();
       return;
     }
     if (id === "neih") {
       await this.say(dialogues.neih[store.data.lang]);
+      this.giveLaser();
+      this.grant("philosophy");
+      if (store.hasFlag("rescuerNamed")) await this.photoBeat();
+      return;
+    }
+    if (id === "amelia") {
+      await this.talkAmelia();
+      return;
+    }
+    if (id === "saulo") {
+      await this.talkSaulo();
+      return;
+    }
+    if (id === "pao") {
+      await this.say(dialogues.pao[store.data.lang]);
+      if (store.hasFlag("escaped") && store.addItem("churu")) {
+        bus.emit("toast", { title: t(store.data.lang, "toastItem"), body: itemCopy[store.data.lang].churu.name });
+      }
       this.grant("philosophy");
       return;
     }
     const pack = dialogues[id];
     if (pack) await this.say(pack[store.data.lang]);
-    if (id === "amelia") this.grant("identity");
-    if (id === "saulo") this.grant("identity");
-    if (id === "pao") this.grant("philosophy");
   }
 
   private async talkHugo(): Promise<void> {
     const lang = store.data.lang;
-    if (!store.data.hasGear) {
-      await this.say(dialogues.hugoIntro[lang]);
-      store.giveGear();
-      store.setFlag("hugo");
-      this.playSfx("sfx_shigerugear_ping", 0.6);
-      bus.emit("toast", { title: t(lang, "toastGear"), body: "ShigeruGear" });
-      this.grant("identity");
-      return;
-    }
     if (this.rave) {
-      await this.say(dialogues.finaleHugo[lang]);
+      await this.say(storyLines.raveClose[lang]);
       return;
     }
-    const choice = await this.ask(choiceLabels[lang]);
-    if (choice === "life") {
-      await this.say(dialogues.hugoMenuLife[lang]);
-      this.grant("psychologist");
-      this.grant("developer");
-    } else if (choice === "philosophy") {
-      await this.say(dialogues.hugoMenuPhilosophy[lang]);
-      this.grant("philosophy");
-    } else if (choice === "eye") {
-      await this.say(dialogues.hugoMenuEye[lang]);
-      store.setFlag("eye");
-      this.grant("ataraxia");
-    } else if (store.finaleReady()) {
-      await this.say(dialogues.hugoNeedPets[lang]);
+    if (store.hasFlag("nyxGone") && !store.hasFlag("nyxGoodbye")) {
+      await this.finishReturn();
+      return;
     }
+    if (!store.hasFlag("hugoTalked")) {
+      await this.say(storyLines.hugoTalk[lang]);
+      const choice = await this.ask(
+        lang === "es"
+          ? { a: "Nyx se siente como alguien real.", b: "Me da miedo soltar el teléfono." }
+          : { a: "Nyx feels like someone real.", b: "I'm afraid to put the phone down." },
+        "hugo",
+        "hugo",
+        lang === "es" ? "¿Qué es lo más cierto para ti ahora?" : "What feels most true for you right now?",
+      );
+      await this.say(choice === "b" ? storyLines.hugoChoiceB[lang] : storyLines.hugoChoiceA[lang]);
+      store.setFlag("hugoTalked");
+      this.grant("identity");
+      await this.maybeEscape();
+      return;
+    }
+    if (!store.data.hasGear && store.hasFlag("escaped")) {
+      await this.handGear();
+      return;
+    }
+    if (store.hasFlag("therapyDone")) {
+      await this.say(dialogues.hugoMenuPhilosophy[lang]);
+      return;
+    }
+    await this.say(storyLines.gear[lang].slice(1));
   }
 
   private async useSpot(id: string): Promise<void> {
@@ -1174,16 +1226,19 @@ export class WorldScene extends Phaser.Scene {
       return;
     }
     if (id === "rug") {
-      if (!store.hasFlag("eye") && !store.data.hasGear) {
+      if (!store.hasFlag("returnedWithChispita")) {
         await this.say(dialogues.rugLocked[lang]);
         return;
       }
-      if (!store.hasFlag("eye")) {
-        await this.say(dialogues.rugLocked[lang]);
+      if (store.finaleReady()) {
+        this.changeZone("dream", activeZone("dream", true).spawn.x, activeZone("dream", true).spawn.y);
+        return;
+      }
+      if (!store.hasFlag("dreamEntered")) {
+        await this.runHypnosis();
         return;
       }
       this.playSfx("sfx_portal", 0.7);
-      await this.say(dialogues.dreamIntro[lang]);
       const dreamSpawn = activeZone("dream").spawn;
       this.changeZone("dream", dreamSpawn.x, dreamSpawn.y);
       return;
@@ -1211,7 +1266,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private checkDoors(): void {
-    if (this.transitioning) return;
+    if (this.transitioning || this.threshold || this.storyBusy) return;
     const door = this.zone.doors.find(
       (item) =>
         this.player.x > item.x &&
@@ -1230,6 +1285,7 @@ export class WorldScene extends Phaser.Scene {
       store.setPosition(zone, x, y);
       this.loadZone(zone, x, y, true);
       this.transitioning = false;
+      void this.afterZone(zone);
     });
   }
 
@@ -1242,7 +1298,7 @@ export class WorldScene extends Phaser.Scene {
     const raveSpawn = activeZone("dream", true).spawn;
     this.changeZone("dream", raveSpawn.x, raveSpawn.y);
     window.setTimeout(() => {
-      void this.say(dialogues.finaleHugo[store.data.lang]).then(() => bus.emit("finale"));
+      void this.say(storyLines.raveClose[store.data.lang]).then(() => bus.emit("finale"));
     }, 500);
   }
 
@@ -1306,24 +1362,484 @@ export class WorldScene extends Phaser.Scene {
     });
   }
 
-  private ask(choices: Record<string, string>): Promise<string> {
+  private ask(choices: Record<string, string>, speaker = "hugo", portrait = "hugo", text?: string): Promise<string> {
     store.setUiLock(true);
     return new Promise((resolve) => {
       const off = bus.on("dialogue:done", (payload) => {
         off();
         store.setUiLock(false);
-        resolve(String(payload ?? "bye"));
+        resolve(String(payload ?? Object.keys(choices)[0]));
       });
       bus.emit("dialogue", {
         lines: [
           {
-            speaker: "hugo",
-            portrait: "hugo",
-            text: store.data.lang === "es" ? "¿De qué quieres hablar?" : "What would you like to talk about?",
+            speaker,
+            portrait,
+            text: text ?? (store.data.lang === "es" ? "¿Qué quieres decir?" : "What do you want to say?"),
           },
         ],
         choices,
       });
     });
+  }
+
+  private waitOverlay(start: string, done: string, payload?: unknown): Promise<unknown> {
+    store.setUiLock(true);
+    return new Promise((resolve) => {
+      const off = bus.on(done, (value) => {
+        off();
+        store.setUiLock(false);
+        resolve(value);
+      });
+      bus.emit(start, payload);
+    });
+  }
+
+  private spawnStoryCast(openWander: number): void {
+    if (this.zone.id === "apartment") {
+      this.zone.homePets?.forEach((pet) => {
+        const visible = !store.hasFlag("escaped") || store.hasFlag(`home_${pet.id}`);
+        if (visible) this.spawnActor(pet.id, pet.id, pet.x, pet.y, "pet", 72);
+      });
+    }
+    if (this.zone.id === "street") {
+      this.zone.pets.forEach((pet) => {
+        if (ACT1_PETS.includes(pet.id)) {
+          if (store.hasFlag("escaped") && !store.hasFlag(`home_${pet.id}`) && store.data.following !== pet.id) {
+            this.spawnActor(pet.id, pet.id, pet.x, pet.y, "pet", Math.round(openWander * 0.8));
+          }
+          return;
+        }
+        if (!store.hasFlag("rescuerNamed") || store.hasFlag(`rescued_${pet.id}`)) return;
+        if (pet.id === "nube" && !store.hasFlag("rescued_chispita")) return;
+        if (pet.id === "koda" && !store.hasFlag("rescued_nube")) return;
+        this.spawnActor(pet.id, pet.id, pet.x, pet.y, "pet", Math.round(openWander * 0.5));
+      });
+      if (store.hasFlag("therapyDone") && !store.hasFlag("rescuerNamed")) {
+        this.spawnActor("rescuer", "chica_rescatista", this.player.x + 70, this.player.y, "npc", 0);
+      }
+    }
+    if (this.zone.id === "dream") {
+      this.zone.pets.forEach((pet) => {
+        if (!store.data.pets.includes(pet.id)) this.spawnActor(pet.id, pet.id, pet.x, pet.y, "pet", Math.round(openWander * 0.8));
+      });
+    }
+    if (store.data.following && (this.zone.id === "street" || this.zone.id === "apartment" || this.zone.id === "mami" || this.zone.id === "brossnet" || this.zone.id === "capitol")) {
+      if (!this.actors.some((actor) => actor.id === store.data.following)) {
+        this.spawnActor(store.data.following, store.data.following, this.player.x - 36, this.player.y + 10, "pet", 0);
+      }
+    }
+    if (store.hasFlag("rescuerNamed") && !this.rave && this.zone.id !== "dream") {
+      if (!this.actors.some((actor) => actor.id === "rescuer")) {
+        this.spawnActor("rescuer", "chica_rescatista", this.player.x + 42, this.player.y + 8, "npc", 0);
+      }
+    }
+    if (store.hasFlag("rescued_chispita") && !store.hasFlag("returnedWithChispita") && this.zone.id !== "dream") {
+      if (!this.actors.some((actor) => actor.id === "chispita")) {
+        this.spawnActor("chispita", "chispita", this.player.x - 48, this.player.y + 16, "pet", 0);
+      }
+    }
+  }
+
+  private updateStoryActor(actor: Actor, dt: number): void {
+    if (!actor.sprite.active) return;
+    const followingPet = store.data.following === actor.id;
+    const companion =
+      actor.id === "rescuer" && store.hasFlag("rescuerNamed") ||
+      actor.id === "chispita" && store.hasFlag("rescued_chispita") && !store.hasFlag("returnedWithChispita");
+    if (followingPet || companion) {
+      this.followPlayer(actor, dt);
+      return;
+    }
+    if (this.zone.id === "street" && ACT1_PETS.includes(actor.id as PetId) && store.data.following !== actor.id) {
+      const lure = PET_LURE[actor.id as PetId];
+      const ready = Boolean(lure && store.hasItem(lure));
+      const dist = Phaser.Math.Distance.Between(this.player.x, this.player.y, actor.sprite.x, actor.sprite.y);
+      if (!ready && dist < 160) {
+        this.shyAway(actor, dt);
+        return;
+      }
+    }
+    this.updateActor(actor, dt);
+  }
+
+  private followPlayer(actor: Actor, dt: number): void {
+    const dx = this.player.x - actor.sprite.x;
+    const dy = this.player.y - 18 - actor.sprite.y;
+    const dist = Math.hypot(dx, dy);
+    actor.sprite.setDepth(actor.sprite.y);
+    if (dist < 46) {
+      actor.sprite.anims.stop();
+      actor.sprite.setFrame(this.idleFrame(actor.sprite.texture.key, actor.facing));
+      return;
+    }
+    const speed = (this.zone.speed ?? 92) * 0.92;
+    const step = Math.min(dist - 40, speed * dt);
+    actor.sprite.x += (dx / dist) * step;
+    actor.sprite.y += (dy / dist) * step;
+    actor.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : dy < 0 ? "up" : "down";
+    actor.sprite.anims.play(`${actor.sprite.texture.key}-${actor.facing}`, true);
+  }
+
+  private shyAway(actor: Actor, dt: number): void {
+    const dx = actor.sprite.x - this.player.x;
+    const dy = actor.sprite.y - this.player.y;
+    const dist = Math.hypot(dx, dy) || 1;
+    const step = 70 * dt;
+    const nx = actor.sprite.x + (dx / dist) * step;
+    const ny = actor.sprite.y + (dy / dist) * step;
+    if (!this.blocked(nx, ny, actor)) {
+      actor.sprite.x = nx;
+      actor.sprite.y = ny;
+    }
+    actor.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : dy < 0 ? "up" : "down";
+    actor.sprite.anims.play(`${actor.sprite.texture.key}-${actor.facing}`, true);
+    actor.sprite.setDepth(actor.sprite.y);
+  }
+
+  private async maybeStreetIntro(): Promise<void> {
+    if (this.zone.id !== "street" || store.hasFlag("introSeen") || this.storyBusy) return;
+    this.storyBusy = true;
+    store.setFlag("introSeen");
+    this.cameras.main.stopFollow();
+    this.cameras.main.centerOn(980, 700);
+    await this.say(storyLines.streetIntro[store.data.lang]);
+    await this.waitOverlay("phone", "phone:done", {
+      text: store.data.lang === "es" ? "Nyx: Estoy contigo. No dejes que nadie te convenza de apagarme." : "Nyx: I'm with you. Don't let anyone convince you to turn me off.",
+    });
+    this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
+    this.storyBusy = false;
+  }
+
+  private async afterZone(zone: ZoneId): Promise<void> {
+    if (zone === "apartment" && store.data.following) await this.deliverFollower();
+    if (zone === "street") {
+      await this.maybeStreetIntro();
+      if (store.hasFlag("therapyDone") && !store.hasFlag("rescuerMet")) await this.meetRescuer();
+    }
+    if (zone === "mami" && store.hasFlag("dinnerAsked") && !store.hasFlag("dinnerDone")) {
+      await this.say(storyLines.dinner[store.data.lang]);
+      store.setFlag("dinnerDone");
+    }
+    if (zone === "apartment" && store.hasFlag("raveInvited") && !store.hasFlag("returnedWithChispita")) {
+      store.setFlag("returnedWithChispita");
+      await this.say([
+        {
+          speaker: "rescuer",
+          portrait: "rescuer",
+          text: store.data.lang === "es" ? "Llegamos. Chispita ya está a salvo. Hugo dijo que la alfombra nos espera." : "We're here. Chispita is safe. Hugo said the rug is waiting.",
+        },
+      ]);
+    }
+    await this.maybeInvite();
+  }
+
+  private async deliverFollower(): Promise<void> {
+    const pet = store.data.following;
+    if (!pet) return;
+    store.setFollowing(null);
+    store.setFlag(`home_${pet}`);
+    store.rescuePet(pet);
+    this.playSfx("sfx_quest_complete", 0.5);
+    await this.say(storyLines.delivered[store.data.lang]);
+    if (ACT1_PETS.every((id) => store.hasFlag(`home_${id}`)) && !store.hasFlag("therapyDone")) {
+      await this.say(storyLines.therapy[store.data.lang]);
+      store.setFlag("therapyDone");
+      this.grant("psychologist");
+    }
+    this.loadZone("apartment", this.player.x, this.player.y, false);
+  }
+
+  private async maybeEscape(): Promise<void> {
+    if (!store.hasFlag("hugoTalked") || !store.hasFlag("ameliaTalked") || store.hasFlag("escaped")) return;
+    this.playSfx("sfx_shigerugear_ping", 0.7);
+    await this.waitOverlay("phone", "phone:done", { text: storyLines.escape[store.data.lang][0].text });
+    await this.say(storyLines.escape[store.data.lang]);
+    store.setFlag("escaped");
+    const bolting = this.actors.filter((actor) => ACT1_PETS.includes(actor.id as PetId));
+    bolting.forEach((actor) => {
+      actor.paused = true;
+      this.tweens.add({
+        targets: actor.sprite,
+        x: 768,
+        y: 980,
+        duration: 700,
+        onComplete: () => {
+          if (actor.sprite.active) actor.sprite.destroy();
+        },
+      });
+    });
+    this.actors = this.actors.filter((actor) => !ACT1_PETS.includes(actor.id as PetId));
+    await this.handGear();
+  }
+
+  private async handGear(): Promise<void> {
+    if (store.data.hasGear) return;
+    await this.say(storyLines.gear[store.data.lang]);
+    store.giveGear();
+    store.setFlag("hugo");
+    this.playSfx("sfx_shigerugear_ping", 0.6);
+    bus.emit("toast", { title: t(store.data.lang, "toastGear"), body: "ShigeruGear" });
+  }
+
+  private async talkAmelia(): Promise<void> {
+    const lang = store.data.lang;
+    if (!store.hasFlag("ameliaTalked")) {
+      await this.say(storyLines.ameliaTalk[lang]);
+      const choice = await this.ask(
+        lang === "es" ? { a: "Gracias por recibirme.", b: "Solo necesito un momento de calma." } : { a: "Thank you for welcoming me.", b: "I just need a quiet moment." },
+        "amelia",
+        "amelia_warm",
+        lang === "es" ? "¿Cómo quieres quedarte un rato?" : "How would you like to stay a while?",
+      );
+      await this.say(choice === "b" ? storyLines.ameliaChoiceB[lang] : storyLines.ameliaChoiceA[lang]);
+      store.setFlag("ameliaTalked");
+      this.grant("identity");
+      await this.maybeEscape();
+      return;
+    }
+    await this.say(dialogues.amelia[lang]);
+  }
+
+  private giveLaser(): void {
+    if (!store.hasFlag("escaped") || store.hasItem("laser")) return;
+    store.addItem("laser");
+    bus.emit("toast", { title: t(store.data.lang, "toastItem"), body: itemCopy[store.data.lang].laser.name });
+  }
+
+  private async meetRescuer(): Promise<void> {
+    store.setFlag("rescuerMet");
+    if (!this.actors.some((actor) => actor.id === "rescuer")) {
+      this.spawnActor("rescuer", "chica_rescatista", this.player.x + 64, this.player.y, "npc", 0);
+    }
+    await this.say(storyLines.rescuerMeet[store.data.lang]);
+    const choice = await this.ask(
+      { Luna: "Luna", Maya: "Maya", Cielo: "Cielo" },
+      "rescuer",
+      "rescuer",
+      store.data.lang === "es" ? "¿Cómo quieres llamarme?" : "What would you like to call me?",
+    );
+    const name = (RESCUER_NAMES as readonly string[]).includes(choice) ? (choice as RescuerName) : "Luna";
+    store.setRescuerName(name);
+    store.setFlag("rescuerNamed");
+    this.loadZone("street", this.player.x, this.player.y, false);
+  }
+
+  private async talkRescuer(): Promise<void> {
+    if (!store.hasFlag("rescuerNamed")) {
+      await this.meetRescuer();
+      return;
+    }
+    if (!store.hasFlag("rescued_chispita")) {
+      await this.say(storyLines.chispitaLead[store.data.lang]);
+      return;
+    }
+    if (!store.hasFlag("rescued_nube")) {
+      await this.say(storyLines.nubeLead[store.data.lang]);
+      return;
+    }
+    await this.say([
+      {
+        speaker: "rescuer",
+        portrait: "rescuer",
+        text: store.data.lang === "es" ? `${store.data.rescuerName}: Sigo aquí. Vamos juntos.` : `${store.data.rescuerName}: I'm still here. Let's go together.`,
+      },
+    ]);
+  }
+
+  private async kneelRescuer(): Promise<void> {
+    const girl = this.actors.find((actor) => actor.id === "rescuer");
+    if (!girl) return;
+    girl.paused = true;
+    girl.sprite.anims.stop();
+    girl.sprite.setFrame(12);
+    await new Promise((resolve) => this.time.delayedCall(420, resolve));
+    girl.sprite.setFrame(13);
+    await new Promise((resolve) => this.time.delayedCall(520, resolve));
+    girl.paused = false;
+  }
+
+  private async rescueWithGirl(id: "chispita" | "nube" | "koda"): Promise<void> {
+    const lang = store.data.lang;
+    if (!store.hasFlag("rescuerNamed")) {
+      await this.say([{ speaker: "system", portrait: "rescuer", text: lang === "es" ? "Primero encuentra a la chica que busca a Chispita." : "First find the girl looking for Chispita." }]);
+      return;
+    }
+    if (id === "nube" && !store.hasFlag("rescued_chispita")) return;
+    if (id === "koda" && !store.hasItem("key")) {
+      await this.say(storyLines.kodaLocked[lang]);
+      return;
+    }
+    if (id === "chispita") await this.say(storyLines.chispitaLead[lang]);
+    if (id === "nube") await this.say(storyLines.nubeLead[lang]);
+    await this.kneelRescuer();
+    store.setFlag(`rescued_${id}`);
+    store.rescuePet(id);
+    const actor = this.actors.find((item) => item.id === id);
+    if (actor && id !== "chispita") {
+      actor.sprite.destroy();
+      this.actors = this.actors.filter((item) => item.id !== id);
+    }
+    this.playSfx("sfx_pet_rescue", 0.7);
+    await this.say(id === "chispita" ? storyLines.chispitaDone[lang] : id === "nube" ? storyLines.nubeDone[lang] : storyLines.kodaDone[lang]);
+    await this.maybeInvite();
+  }
+
+  private async talkSaulo(): Promise<void> {
+    const lang = store.data.lang;
+    if (store.hasFlag("rescued_nube") && !store.hasItem("key")) {
+      await this.say(storyLines.sauloKey[lang]);
+      store.addItem("key");
+      bus.emit("toast", { title: t(lang, "toastItem"), body: itemCopy[lang].key.name });
+      return;
+    }
+    if (store.hasFlag("rescued_koda") && !store.hasFlag("dinnerAsked")) {
+      store.setFlag("dinnerAsked");
+      await this.say(storyLines.dinner[lang].slice(0, 2));
+      return;
+    }
+    await this.say(dialogues.saulo[lang]);
+    this.grant("identity");
+  }
+
+  private async photoBeat(): Promise<void> {
+    if (store.hasFlag("photoDone") || !store.hasFlag("rescuerNamed")) return;
+    await this.say(storyLines.photo[store.data.lang]);
+    await this.waitOverlay("polaroid", "polaroid:done");
+    store.setFlag("photoDone");
+    await this.maybeInvite();
+  }
+
+  private checkPump(): void {
+    if (this.zone.id !== "capitol" || !this.pumpArmed || this.storyBusy || store.uiLock) return;
+    if (!store.hasFlag("rescuerNamed") || store.hasFlag("pumpDone")) return;
+    const onPad = this.player.x > 636 && this.player.x < 920 && this.player.y > 360 && this.player.y < 500;
+    if (!onPad) return;
+    this.pumpArmed = false;
+    void this.runPump();
+  }
+
+  private async runPump(): Promise<void> {
+    this.storyBusy = true;
+    await this.say(storyLines.pumpIntro[store.data.lang]);
+    await this.waitOverlay("pump", "pump:done");
+    store.setFlag("pumpDone");
+    await this.say(storyLines.pumpDone[store.data.lang]);
+    this.storyBusy = false;
+    await this.maybeInvite();
+  }
+
+  private async maybeInvite(): Promise<void> {
+    if (store.hasFlag("raveInvited") || this.storyBusy) return;
+    if (!store.hasFlag("rescued_chispita") || !store.hasFlag("rescued_nube") || !store.hasFlag("rescued_koda")) return;
+    if (!store.hasFlag("pumpDone") && !store.hasFlag("photoDone") && !store.hasFlag("dinnerDone")) return;
+    this.storyBusy = true;
+    store.setFlag("raveInvited");
+    this.playSfx("sfx_shigerugear_ping", 0.6);
+    await this.say(storyLines.raveCall[store.data.lang]);
+    this.storyBusy = false;
+  }
+
+  private async runHypnosis(): Promise<void> {
+    this.storyBusy = true;
+    await this.waitOverlay("eyelids", "eyelids:done");
+    await this.waitOverlay("breath", "breath:done");
+    await this.say(storyLines.hypnosis[store.data.lang]);
+    store.setFlag("hypnosisDone");
+    store.setFlag("eye");
+    this.storyBusy = false;
+    const scale = activeZone("dream").mapScale ?? 1;
+    this.changeZone("dream", 768 * scale, 980 * scale);
+  }
+
+  private beginThreshold(): void {
+    this.threshold = true;
+    this.children.list.forEach((child) => {
+      if (child !== this.player && "setVisible" in child) (child as Phaser.GameObjects.Sprite).setVisible(false);
+    });
+    const scale = this.zone.mapScale ?? 1;
+    for (let i = 0; i < 6; i += 1) {
+      this.add.rectangle(768 * scale, (960 - i * 18) * scale, 220 * scale, 10 * scale, 0x3a4654, 1).setDepth(5100);
+    }
+    this.cameras.main.setBackgroundColor("#000000");
+    this.holdThreshold();
+  }
+
+  private holdThreshold(): void {
+    this.children.list.forEach((child) => {
+      if (child !== this.player && child !== this.prompt && "setVisible" in child) {
+        (child as Phaser.GameObjects.Sprite).setVisible(false);
+      }
+    });
+    this.portals.forEach((portal) => {
+      portal.body.setVisible(true).setDepth(6200);
+      portal.upper.setVisible(false);
+      portal.left.setVisible(false);
+      portal.right.setVisible(false);
+    });
+    this.children.list.forEach((child) => {
+      if (child instanceof Phaser.GameObjects.Rectangle) child.setVisible(true).setDepth(5100);
+    });
+    this.player.setVisible(true).setDepth(6400);
+  }
+
+  private checkThreshold(): void {
+    if (!this.threshold || this.transitioning) return;
+    const scale = this.zone.mapScale ?? 1;
+    const inside = this.player.x > 640 * scale && this.player.x < 900 * scale && this.player.y < 900 * scale;
+    if (!inside) return;
+    store.setFlag("dreamEntered");
+    this.threshold = false;
+    this.loadZone("dream", this.player.x, this.player.y, true);
+  }
+
+  private paintDreamMood(): void {
+    const found = ARCHETYPES.filter((id) => store.data.pets.includes(id)).length;
+    if (!found) return;
+    const scale = this.zone.mapScale ?? 1;
+    const glow = this.add.ellipse(768 * scale, 520 * scale, (280 + found * 80) * scale, (160 + found * 40) * scale, 0x7af7ff, 0.08 + found * 0.05).setDepth(3);
+    this.tweens.add({ targets: glow, alpha: 0.18 + found * 0.06, duration: 900, yoyo: true, repeat: -1 });
+  }
+
+  private async integrateArchetype(id: PetId): Promise<void> {
+    const lang = store.data.lang;
+    const line = id === "noctis" ? storyLines.shadow[lang] : id === "byte" ? storyLines.persona[lang] : storyLines.child[lang];
+    await this.say(line);
+    store.rescuePet(id);
+    const actor = this.actors.find((item) => item.id === id);
+    if (actor) {
+      actor.sprite.destroy();
+      this.actors = this.actors.filter((item) => item.id !== id);
+    }
+    this.paintDreamMood();
+    if (ARCHETYPES.every((pet) => store.data.pets.includes(pet))) await this.offerUninstall();
+  }
+
+  private async offerUninstall(): Promise<void> {
+    if (store.hasFlag("nyxGone")) return;
+    await this.say(storyLines.uninstallAsk[store.data.lang]);
+    const choice = await this.ask(
+      store.data.lang === "es" ? { yes: "Desinstalar a Nyx", no: "Todavía no" } : { yes: "Uninstall Nyx", no: "Not yet" },
+      "hugo",
+      "hugo_calm",
+      store.data.lang === "es" ? "La decisión es tuya." : "The choice is yours.",
+    );
+    if (choice !== "yes") return;
+    await this.waitOverlay("uninstall", "uninstall:done");
+    store.setFlag("nyxGone");
+    await this.waitOverlay("white", "white:done");
+    this.changeZone("apartment", 899, 690);
+    window.setTimeout(() => void this.finishReturn(), 500);
+  }
+
+  private async finishReturn(): Promise<void> {
+    if (store.hasFlag("nyxGoodbye") || this.storyBusy) return;
+    this.storyBusy = true;
+    await this.say(storyLines.welcomeBack[store.data.lang]);
+    await this.say(storyLines.goodbye[store.data.lang]);
+    store.setFlag("nyxGoodbye");
+    this.storyBusy = false;
+    const spawn = activeZone("dream", true).spawn;
+    this.changeZone("dream", spawn.x, spawn.y);
   }
 }
