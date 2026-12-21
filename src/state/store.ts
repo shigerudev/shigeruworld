@@ -1,5 +1,5 @@
 export type Lang = "es" | "en";
-export type ZoneId = "apartment" | "mami" | "street" | "dream";
+export type ZoneId = "apartment" | "mami" | "street" | "dream" | "brossnet" | "capitol";
 
 export const MEMORY_IDS = [
   "identity",
@@ -93,7 +93,7 @@ function freshSave(lang: Lang, muted: boolean): SaveData {
     flags: {},
     started: false,
     finaleSeen: false,
-    layout: 3,
+    layout: 4,
   };
 }
 
@@ -111,15 +111,20 @@ function loadSave(): SaveData {
       pets: parsed.pets ?? [],
       items: parsed.items ?? [],
       flags: parsed.flags ?? {},
-      layout: 3,
+      layout: 4,
     };
-    if (parsed.layout !== 2 && parsed.layout !== 3 && migrated.zone === "apartment") {
+    if (parsed.layout !== 2 && parsed.layout !== 3 && parsed.layout !== 4 && migrated.zone === "apartment") {
       migrated.x = 768;
       migrated.y = 819;
     }
-    if (parsed.layout !== 3 && migrated.zone === "mami") {
+    if (parsed.layout !== 3 && parsed.layout !== 4 && migrated.zone === "mami") {
       migrated.x = 778;
       migrated.y = 900;
+    }
+    if (parsed.layout !== 4 && (migrated.zone === "street" || migrated.zone === "dream")) {
+      migrated.zone = "apartment";
+      migrated.x = 768;
+      migrated.y = 819;
     }
     return migrated;
   } catch {

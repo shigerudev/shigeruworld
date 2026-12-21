@@ -4,14 +4,13 @@ import { choiceLabels, dialogues, type DialogueLine } from "../../i18n/dialogue"
 import { itemCopy, petCopy, t } from "../../i18n/strings";
 import {
   APARTMENT_SPAWN,
-  RAVE_CAST,
-  RAVE_PROPS,
   TILE,
-  ZONES,
+  activeZone,
   zoneSize,
   type Rect,
   type ZoneMap,
 } from "../maps";
+import { TERRAIN, decodeTerrain, type TerrainMask } from "../terrain";
 import { actorScale, adultHeight, type CleanSpriteManifest, type SpriteDir } from "../sprites";
 import { store, type ItemId, type MemoryId, type PetId, type ZoneId } from "../../state/store";
 
@@ -59,6 +58,8 @@ export class WorldScene extends Phaser.Scene {
   private facing: Dir = "down";
   private zone!: ZoneMap;
   private solids: Rect[] = [];
+  private terrainMask: TerrainMask | null = null;
+  private terrainCells: Uint8Array | null = null;
   private actors: Actor[] = [];
   private pickups: Pickup[] = [];
   private prompt!: Phaser.GameObjects.Text;
@@ -187,11 +188,13 @@ export class WorldScene extends Phaser.Scene {
 
   private loadZone(id: ZoneId, x: number, y: number, fade: boolean): void {
     this.rave = id === "dream" && store.data.finaleSeen;
-    this.zone = ZONES[id];
+    this.zone = activeZone(id, this.rave);
     this.actors = [];
     this.pickups = [];
     this.children.removeAll(true);
     this.solids = [...this.zone.solids];
+    this.terrainMask = this.zone.terrain ? TERRAIN[this.zone.terrain] ?? null : null;
+    this.terrainCells = this.terrainMask ? decodeTerrain(this.terrainMask) : null;
 
     const { w: width, h: height } = zoneSize(this.zone);
     this.cameras.main.setBounds(0, 0, width, height);
@@ -199,8 +202,7 @@ export class WorldScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(this.zone.outdoor ? "#0B0F14" : "#141A21");
 
     this.paintFloor();
-    const props = this.rave ? RAVE_PROPS : this.zone.props;
-    props.forEach((prop) => this.placeProp(prop.key, prop.x, prop.y, prop.scale ?? 0.4, prop.solid));
+    this.zone.props.forEach((prop) => this.placeProp(prop.key, prop.x, prop.y, prop.scale ?? 0.4, prop.solid));
     if (this.zone.id === "apartment") this.pulseApartmentRug();
     if (this.zone.id === "dream") this.pulseReturnRug();
 
@@ -214,13 +216,14 @@ export class WorldScene extends Phaser.Scene {
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
     this.cameras.main.setZoom(this.zone.zoom ?? 2);
 
-    const npcs = this.rave ? RAVE_CAST : this.zone.npcs;
-    npcs.forEach((npc) => this.spawnActor(npc.id, npc.char, npc.x, npc.y, "npc", this.illustratedRoom() ? 88 : 42));
+    const wander = this.illustratedRoom() ? 64 * (this.zone.mapScale ?? 1) : 42;
+    const openWander = this.zone.mapScale && this.zone.mapScale > 1 ? Math.round(wander * 0.72) : wander;
+    this.zone.npcs.forEach((npc) => this.spawnActor(npc.id, npc.char, npc.x, npc.y, "npc", openWander));
 
     if (!this.rave) {
       this.zone.pets.forEach((pet) => {
         if (!store.data.pets.includes(pet.id)) {
-          this.spawnActor(pet.id, pet.id, pet.x, pet.y, "pet", 48);
+          this.spawnActor(pet.id, pet.id, pet.x, pet.y, "pet", Math.round(openWander * 0.8));
         }
       });
       this.zone.homePets?.forEach((pet) => {
@@ -229,10 +232,11 @@ export class WorldScene extends Phaser.Scene {
       this.zone.items.forEach((item) => this.spawnPickup(item.id, item.x, item.y));
       this.separatePlayer();
     } else {
+      const scale = this.zone.mapScale ?? 1;
       store.data.pets.forEach((pet, index) => {
-        const px = 180 + (index % 5) * 140;
-        const py = 470 + Math.floor(index / 5) * 50;
-        this.spawnActor(pet, pet, px, py, "pet", 36);
+        const px = (620 + (index % 5) * 70) * scale;
+        const py = (560 + Math.floor(index / 5) * 55) * scale;
+        this.spawnActor(pet, pet, px, py, "pet", 48 * scale);
       });
       this.spawnRaveFx();
     }
@@ -255,7 +259,11 @@ export class WorldScene extends Phaser.Scene {
 
   private paintFloor(): void {
     if (this.zone.background) {
-      this.add.image(0, 0, this.zone.background).setOrigin(0, 0).setDepth(0);
+      this.add
+        .image(0, 0, this.zone.background)
+        .setOrigin(0, 0)
+        .setScale(this.zone.mapScale ?? 1)
+        .setDepth(0);
       return;
     }
     const floorKey = this.rave ? "rave_floor" : this.zone.floor;
@@ -311,15 +319,13 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private pulseReturnRug(): void {
-    const rug = this.children.list.find(
-      (child) => child instanceof Phaser.GameObjects.Image && child.texture.key === "prop_apt_eye_rug",
-    ) as Phaser.GameObjects.Image | undefined;
-    if (!rug) return;
-    rug.setDepth(2);
+    const scale = this.zone.mapScale ?? 1;
+    const glow = this.add.ellipse(768 * scale, 900 * scale, 220 * scale, 90 * scale, 0x7af7ff, 0.16).setDepth(1);
     this.tweens.add({
-      targets: rug,
-      alpha: 0.55,
-      scale: rug.scale * 1.06,
+      targets: glow,
+      alpha: 0.34,
+      scaleX: 1.06,
+      scaleY: 1.06,
       duration: 780,
       yoyo: true,
       repeat: -1,
@@ -342,7 +348,7 @@ export class WorldScene extends Phaser.Scene {
       .setDepth(y);
     this.ensureAnims(char);
     sprite.anims.stop();
-    const body = this.actorBodyFor(char, kind);
+    const body = this.solidBodyFor(char, kind);
     this.actors.push({
       id,
       sprite,
@@ -441,17 +447,8 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private actorBodyFor(char: string, kind: "npc" | "pet"): { halfW: number; halfH: number } {
-    const scale = this.scaleFor(char);
-    if (kind === "pet") {
-      return {
-        halfW: Math.max(12, Math.round(15 * scale)),
-        halfH: Math.max(10, Math.round(20 * scale)),
-      };
-    }
-    return {
-      halfW: Math.max(16, Math.round(17 * scale)),
-      halfH: Math.max(16, Math.round(30 * scale)),
-    };
+    const feet = this.solidBodyFor(char, kind);
+    return { halfW: feet.halfW + 4, halfH: feet.halfH + 2 };
   }
 
   private freeSpot(x: number, y: number, char: string, kind: "npc" | "pet"): { x: number; y: number } {
@@ -515,9 +512,27 @@ export class WorldScene extends Phaser.Scene {
 
   private hitsSolid(x: number, y: number, halfW: number, halfH: number): boolean {
     const body = { x: x - halfW, y: y - halfH, w: halfW * 2, h: halfH };
+    if (this.hitsTerrain(body)) return true;
     return this.solids.some(
       (solid) => body.x < solid.x + solid.w && body.x + body.w > solid.x && body.y < solid.y + solid.h && body.y + body.h > solid.y,
     );
+  }
+
+  private hitsTerrain(body: Rect): boolean {
+    if (!this.terrainMask || !this.terrainCells) return false;
+    const scale = this.zone.mapScale ?? 1;
+    const cell = this.terrainMask.cell;
+    const left = Math.floor(body.x / scale / cell);
+    const right = Math.floor((body.x + body.w - 1) / scale / cell);
+    const top = Math.floor(body.y / scale / cell);
+    const bottom = Math.floor((body.y + body.h - 1) / scale / cell);
+    for (let gy = top; gy <= bottom; gy += 1) {
+      for (let gx = left; gx <= right; gx += 1) {
+        if (gx < 0 || gy < 0 || gx >= this.terrainMask.cols || gy >= this.terrainMask.rows) return true;
+        if (this.terrainCells[gy * this.terrainMask.cols + gx]) return true;
+      }
+    }
+    return false;
   }
 
   private overlaps(
@@ -617,7 +632,23 @@ export class WorldScene extends Phaser.Scene {
     const nx = actor.sprite.x + (dir === "left" ? -step : dir === "right" ? step : 0);
     const ny = actor.sprite.y + (dir === "up" ? -step : dir === "down" ? step : 0);
     if (Math.hypot(nx - actor.homeX, ny - actor.homeY) > actor.wander) return false;
-    return !this.blocked(nx, ny, actor);
+    if (this.blocked(nx, ny, actor)) return false;
+    return !this.leavesOpenPocket(actor, nx, ny);
+  }
+
+  private leavesOpenPocket(actor: Actor, x: number, y: number): boolean {
+    if ((this.zone.mapScale ?? 1) < 2) return false;
+    return this.cramped(x, y, actor) && !this.cramped(actor.sprite.x, actor.sprite.y, actor);
+  }
+
+  private cramped(x: number, y: number, actor: Actor): boolean {
+    const solid = this.solidBodyFor(actor.sprite.texture.key, actor.kind);
+    const reach = solid.halfW + 12;
+    const left = this.hitsSolid(x - reach, y, solid.halfW, solid.halfH);
+    const right = this.hitsSolid(x + reach, y, solid.halfW, solid.halfH);
+    const up = this.hitsSolid(x, y - reach, solid.halfW, solid.halfH);
+    const down = this.hitsSolid(x, y + reach, solid.halfW, solid.halfH);
+    return (left && right) || (up && down);
   }
 
   private updateActor(actor: Actor, dt: number): void {
@@ -640,9 +671,16 @@ export class WorldScene extends Phaser.Scene {
     const nx = actor.sprite.x + (actor.facing === "left" ? -step : actor.facing === "right" ? step : 0);
     const ny = actor.sprite.y + (actor.facing === "up" ? -step : actor.facing === "down" ? step : 0);
     const far = Math.hypot(nx - actor.homeX, ny - actor.homeY) > actor.wander;
-    if (far || this.blocked(nx, ny, actor)) {
+    if (far || this.blocked(nx, ny, actor) || this.leavesOpenPocket(actor, nx, ny)) {
+      const turn = Phaser.Utils.Array.Shuffle([...DIRS]).find((dir) => dir !== actor.facing && this.canStep(actor, dir));
+      if (turn) {
+        actor.facing = turn;
+        actor.mode = "walk";
+        actor.timer = 0.45 + Math.random() * 0.5;
+        return;
+      }
       actor.mode = "idle";
-      actor.timer = 1.5 + Math.random() * 1.2;
+      actor.timer = 1.2 + Math.random() * 1.2;
       actor.sprite.anims.stop();
       actor.sprite.setFrame(this.idleFrame(key, actor.facing));
       return;
@@ -899,7 +937,8 @@ export class WorldScene extends Phaser.Scene {
       }
       this.playSfx("sfx_portal", 0.7);
       await this.say(dialogues.dreamIntro[lang]);
-      this.changeZone("dream", ZONES.dream.spawn.x, ZONES.dream.spawn.y);
+      const dreamSpawn = activeZone("dream").spawn;
+      this.changeZone("dream", dreamSpawn.x, dreamSpawn.y);
       return;
     }
     if (id === "returnRug") {
@@ -953,7 +992,8 @@ export class WorldScene extends Phaser.Scene {
     store.markFinale();
     bus.emit("toast", { title: t(store.data.lang, "toastFinale"), body: t(store.data.lang, "hudZoneRave") });
     this.playSfx("sfx_quest_complete", 0.7);
-    this.changeZone("dream", 480, 520);
+    const raveSpawn = activeZone("dream", true).spawn;
+    this.changeZone("dream", raveSpawn.x, raveSpawn.y);
     window.setTimeout(() => {
       void this.say(dialogues.finaleHugo[store.data.lang]).then(() => bus.emit("finale"));
     }, 500);

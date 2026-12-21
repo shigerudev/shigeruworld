@@ -3,7 +3,7 @@ import { BootScene } from "./scenes/BootScene";
 import { WorldScene } from "./scenes/WorldScene";
 
 export function createGame(parent: HTMLElement): Phaser.Game {
-  return new Phaser.Game({
+  const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent,
     backgroundColor: "#0B0F14",
@@ -26,4 +26,6 @@ export function createGame(parent: HTMLElement): Phaser.Game {
     scene: [BootScene, WorldScene],
     banner: false,
   });
+  (window as Window & { __SHIGERU_GAME?: Phaser.Game }).__SHIGERU_GAME = game;
+  return game;
 }

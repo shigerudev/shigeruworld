@@ -11,7 +11,19 @@ interface Props {
 export function Hud({ zone, rave, onGear }: Props) {
   const lang = store.data.lang;
   const zoneKey =
-    rave ? "hudZoneRave" : zone === "apartment" ? "hudZoneApartment" : zone === "mami" ? "hudZoneMami" : zone === "street" ? "hudZoneStreet" : "hudZoneDream";
+    rave
+      ? "hudZoneRave"
+      : zone === "apartment"
+        ? "hudZoneApartment"
+        : zone === "mami"
+          ? "hudZoneMami"
+          : zone === "street"
+            ? "hudZoneStreet"
+            : zone === "brossnet"
+              ? "hudZoneBrossnet"
+              : zone === "capitol"
+                ? "hudZoneCapitol"
+                : "hudZoneDream";
   const objective = !store.data.hasGear
     ? t(lang, "objectiveStart")
     : store.finaleReady()

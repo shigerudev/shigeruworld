@@ -43,6 +43,11 @@ export class BootScene extends Phaser.Scene {
     });
     this.load.image("map_apartment", "./assets/maps/map_apartment.png");
     this.load.image("map_mami_house", "./assets/maps/map_mami_house.png");
+    this.load.image("map_street_park", "./assets/maps/map_street_park.png");
+    this.load.image("map_brossnet", "./assets/maps/map_brossnet.png");
+    this.load.image("map_capitol", "./assets/maps/map_capitol.png");
+    this.load.image("map_dreamworld", "./assets/maps/map_dreamworld.png");
+    this.load.image("map_dreamworld_rave", "./assets/maps/map_dreamworld_rave.png");
     Object.entries(manifest.tiles).forEach(([key, file]) => this.load.image(`tile_${key}`, `./${file}`));
     Object.entries(manifest.props).forEach(([key, file]) => this.load.image(`prop_${key}`, `./${file}`));
     Object.entries(manifest.icons).forEach(([key, file]) => this.load.image(key, `./${file}`));
@@ -51,8 +56,15 @@ export class BootScene extends Phaser.Scene {
       Object.keys(clean.characters).forEach((key) => {
         this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
       });
-      this.textures.get("map_apartment").setFilter(Phaser.Textures.FilterMode.NEAREST);
-      this.textures.get("map_mami_house").setFilter(Phaser.Textures.FilterMode.NEAREST);
+      [
+        "map_apartment",
+        "map_mami_house",
+        "map_street_park",
+        "map_brossnet",
+        "map_capitol",
+        "map_dreamworld",
+        "map_dreamworld_rave",
+      ].forEach((key) => this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST));
       this.scene.start("world");
     });
     this.load.start();
