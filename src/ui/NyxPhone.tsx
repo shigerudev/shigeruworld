@@ -64,13 +64,13 @@ export function NyxPhone({ messages, choices, onAdvance }: Props) {
           if (!choosing) onAdvance();
         }}
       >
-        <img className="nyx-phone-frame" data-testid="nyx-phone-frame" src="./game/ui/ui_nyx_phone.png" alt="" />
+        <img className="nyx-phone-frame" data-testid="nyx-phone-frame" src="./__cursor/assets/ui_nyx_phone.png" alt="" />
         <div className="nyx-phone-header" data-testid="nyx-header">
           <span className="nyx-status" aria-hidden="true" />
           <strong>NYX</strong>
         </div>
         <div className="nyx-phone-screen">
-          <img className="nyx-phone-portrait" data-testid="nyx-portrait" src="./game/portraits/portrait_nyx.png" alt="Nyx" />
+          <img className="nyx-phone-portrait" data-testid="nyx-portrait" src="./__cursor/assets/portrait_nyx.png" alt="Nyx" />
           <div className="nyx-phone-chat" data-testid="nyx-chat">
             {messages.map((message, index) => (
               <p key={`${message.from}-${index}`} className={`nyx-bubble ${message.from}`} data-testid="nyx-bubble">
