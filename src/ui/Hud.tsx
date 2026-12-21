@@ -1,5 +1,7 @@
+import { useEffect, useState } from "react";
 import { store } from "../state/store";
 import { memoryCopy, t } from "../i18n/strings";
+import { bus } from "../game/bus";
 import type { ZoneId } from "../state/store";
 
 interface Props {
@@ -10,6 +12,9 @@ interface Props {
 
 export function Hud({ zone, rave, onGear }: Props) {
   const lang = store.data.lang;
+  const [zoom, setZoom] = useState(1);
+  useEffect(() => bus.on("zoom-level", (payload) => setZoom(Number(payload) || 1)), []);
+
   const zoneKey =
     rave
       ? "hudZoneRave"
@@ -26,11 +31,15 @@ export function Hud({ zone, rave, onGear }: Props) {
                 : "hudZoneDream";
   const objective = !store.data.hasGear
     ? t(lang, "objectiveStart")
-    : store.finaleReady()
+    : store.data.finaleSeen
       ? t(lang, "objectiveFinale")
-      : store.data.pets.length >= 7
+      : store.finaleReady()
         ? t(lang, "objectiveDream")
-        : t(lang, "objectiveExplore");
+        : store.data.pets.length < 10 && store.data.memories.length < 8
+          ? t(lang, "objectiveExplore")
+          : store.data.pets.length < 10
+            ? t(lang, "objectivePets")
+            : t(lang, "objectiveDiary");
 
   return (
     <div className="hud">
@@ -54,6 +63,13 @@ export function Hud({ zone, rave, onGear }: Props) {
         </button>
         <button className="btn" onClick={() => store.toggleMute()}>
           {store.data.muted ? t(lang, "unmute") : t(lang, "mute")}
+        </button>
+        <button className="btn zoom-btn" onClick={() => bus.emit("zoom", -1)} aria-label={`${t(lang, "hudZoom")} -`}>
+          −
+        </button>
+        <span>{Math.round(zoom * 100)}%</span>
+        <button className="btn zoom-btn" onClick={() => bus.emit("zoom", 1)} aria-label={`${t(lang, "hudZoom")} +`}>
+          +
         </button>
       </div>
     </div>

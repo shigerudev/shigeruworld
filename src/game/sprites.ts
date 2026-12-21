@@ -5,6 +5,8 @@ export interface CleanSpriteSheet {
   frame_height: number;
   frame_count: number;
   frames: Record<SpriteDir, number[]>;
+  /** Walk cycle. Sitters keep the seated pose in `frames` and step only on these. */
+  walk?: Record<SpriteDir, number[]>;
 }
 
 export interface CleanSpriteManifest {

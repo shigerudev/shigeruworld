@@ -11,8 +11,10 @@ import {
   type ZoneMap,
 } from "../maps";
 import { TERRAIN, decodeTerrain, type TerrainMask } from "../terrain";
-import { actorScale, adultHeight, type CleanSpriteManifest, type SpriteDir } from "../sprites";
+import { actorScale, adultHeight, PET_CONTENT_H, type CleanSpriteManifest, type SpriteDir } from "../sprites";
 import { store, type ItemId, type MemoryId, type PetId, type ZoneId } from "../../state/store";
+import { ambientFor, FX_SHEETS } from "../ambient";
+import { occludersFor } from "../occluders";
 
 type Dir = SpriteDir;
 
@@ -50,6 +52,7 @@ const PET_LURE: Record<PetId, ItemId> = {
   noctis: "journal",
   byte: "usb",
 };
+const ZOOM_STEPS = [0.5, 0.75, 1, 1.25];
 
 export class WorldScene extends Phaser.Scene {
   private player!: Phaser.GameObjects.Sprite;
@@ -71,6 +74,7 @@ export class WorldScene extends Phaser.Scene {
   private suppressInteract = false;
   private talkingTo: string | null = null;
   private unsubscribers: Array<() => void> = [];
+  private zoom = 0.75;
 
   constructor() {
     super("world");
@@ -82,6 +86,16 @@ export class WorldScene extends Phaser.Scene {
       string,
       Phaser.Input.Keyboard.Key
     >;
+    this.ensureFxAnims();
+    this.input.keyboard!.on("keydown", (event: KeyboardEvent) => {
+      if (store.uiLock) return;
+      if (event.key === "-" || event.key === "_" || event.key === "[") this.nudgeZoom(-1);
+      if (event.key === "=" || event.key === "+" || event.key === "]") this.nudgeZoom(1);
+    });
+    this.input.on("wheel", (_pointer: unknown, _over: unknown, _dx: number, dy: number) => {
+      if (store.uiLock) return;
+      this.nudgeZoom(dy > 0 ? -1 : 1);
+    });
 
     this.prompt = this.add
       .text(0, 0, "[E]", {
@@ -104,6 +118,7 @@ export class WorldScene extends Phaser.Scene {
       bus.on("lang", () => this.refreshPrompt()),
       bus.on("mute", () => this.applyMute()),
       bus.on("reload-zone", () => this.loadZone(store.data.zone, store.data.x, store.data.y, false)),
+      bus.on("zoom", (payload) => this.nudgeZoom(Number(payload) || 0)),
     );
 
     this.loadZone(store.data.zone, store.data.x, store.data.y, false);
@@ -202,6 +217,8 @@ export class WorldScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor(this.zone.outdoor ? "#0B0F14" : "#141A21");
 
     this.paintFloor();
+    this.spawnOccluders();
+    this.spawnAmbient();
     this.zone.props.forEach((prop) => this.placeProp(prop.key, prop.x, prop.y, prop.scale ?? 0.4, prop.solid));
     if (this.zone.id === "apartment") this.pulseApartmentRug();
     if (this.zone.id === "dream") this.pulseReturnRug();
@@ -214,7 +231,9 @@ export class WorldScene extends Phaser.Scene {
       .setDepth(spawn.y);
     this.ensureAnims("player");
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
-    this.cameras.main.setZoom(this.zone.zoom ?? 2);
+    this.zoom = this.zone.zoom ?? 0.75;
+    this.cameras.main.setZoom(this.zoom);
+    bus.emit("zoom-level", this.zoom);
 
     const wander = this.illustratedRoom() ? 64 * (this.zone.mapScale ?? 1) : 42;
     const openWander = this.zone.mapScale && this.zone.mapScale > 1 ? Math.round(wander * 0.72) : wander;
@@ -365,8 +384,14 @@ export class WorldScene extends Phaser.Scene {
     });
   }
 
+  private lureSpent(id: ItemId): boolean {
+    if (store.data.pets.length >= 10) return true;
+    const owners = (Object.keys(PET_LURE) as PetId[]).filter((pet) => PET_LURE[pet] === id);
+    return owners.length > 0 && owners.every((pet) => store.data.pets.includes(pet));
+  }
+
   private spawnPickup(id: ItemId, x: number, y: number): void {
-    if (store.hasItem(id)) return;
+    if (store.hasItem(id) || this.lureSpent(id)) return;
     const image = this.textures.get(`item_${id}`).getSourceImage() as { height: number };
     const target = adultHeight(this.illustratedRoom()) * 0.5;
     const scale = this.illustratedRoom() ? target / image.height : 0.12;
@@ -399,6 +424,12 @@ export class WorldScene extends Phaser.Scene {
     return frames && frames.length > 0 ? frames : [0];
   }
 
+  private walkFrames(char: string, dir: Dir): number[] {
+    const walk = this.cleanManifest().characters[char]?.walk?.[dir];
+    if (walk && walk.length > 0) return walk;
+    return this.directionFrames(char, dir);
+  }
+
   private idleFrame(char: string, dir: Dir): number {
     return this.directionFrames(char, dir)[0];
   }
@@ -407,11 +438,11 @@ export class WorldScene extends Phaser.Scene {
     DIRS.forEach((dir) => {
       const key = `${char}-${dir}`;
       if (this.anims.exists(key)) return;
-      const frames = this.directionFrames(char, dir);
+      const frames = PET_CONTENT_H[char] ? this.walkFrames(char, dir) : this.directionFrames(char, dir);
       this.anims.create({
         key,
         frames: frames.map((frame) => ({ key: char, frame })),
-        frameRate: frames.length > 2 ? 7 : 4,
+        frameRate: PET_CONTENT_H[char] ? 8 : frames.length > 2 ? 7 : 4,
         repeat: -1,
       });
     });
@@ -657,6 +688,7 @@ export class WorldScene extends Phaser.Scene {
     if (actor.paused || this.talkingTo === actor.id) {
       actor.sprite.anims.stop();
       actor.sprite.setFrame(this.idleFrame(key, actor.facing));
+      this.applyStepBob(actor.sprite, false);
       return;
     }
     actor.timer -= dt;
@@ -664,6 +696,7 @@ export class WorldScene extends Phaser.Scene {
     if (actor.mode !== "walk") {
       actor.sprite.anims.stop();
       actor.sprite.setFrame(this.idleFrame(key, actor.facing));
+      this.applyStepBob(actor.sprite, false);
       return;
     }
     const speed = actor.kind === "pet" ? (this.illustratedRoom() ? 70 : 38) : this.illustratedRoom() ? 58 : 32;
@@ -677,17 +710,86 @@ export class WorldScene extends Phaser.Scene {
         actor.facing = turn;
         actor.mode = "walk";
         actor.timer = 0.45 + Math.random() * 0.5;
+        actor.sprite.anims.play(`${key}-${actor.facing}`, true);
+        this.applyStepBob(actor.sprite, actor.kind === "pet");
         return;
       }
       actor.mode = "idle";
       actor.timer = 1.2 + Math.random() * 1.2;
       actor.sprite.anims.stop();
       actor.sprite.setFrame(this.idleFrame(key, actor.facing));
+      this.applyStepBob(actor.sprite, false);
       return;
     }
     actor.sprite.x = nx;
     actor.sprite.y = ny;
     actor.sprite.anims.play(`${key}-${actor.facing}`, true);
+    this.applyStepBob(actor.sprite, actor.kind === "pet");
+  }
+
+  private applyStepBob(sprite: Phaser.GameObjects.Sprite, walking: boolean): void {
+    if (!walking) {
+      sprite.setOrigin(0.5, FEET_ORIGIN);
+      return;
+    }
+    const step = sprite.anims.currentFrame?.index ?? 0;
+    sprite.setOrigin(0.5, FEET_ORIGIN - (step % 2 === 1 ? 0.04 : 0));
+  }
+
+  private nudgeZoom(direction: number): void {
+    if (!direction) return;
+    const current = ZOOM_STEPS.findIndex((step) => Math.abs(step - this.zoom) < 0.01);
+    const index = Phaser.Math.Clamp((current < 0 ? 1 : current) + Math.sign(direction), 0, ZOOM_STEPS.length - 1);
+    this.zoom = ZOOM_STEPS[index];
+    this.cameras.main.setZoom(this.zoom);
+    bus.emit("zoom-level", this.zoom);
+  }
+
+  private ensureFxAnims(): void {
+    FX_SHEETS.forEach((sheet) => {
+      if (this.anims.exists(sheet.key)) return;
+      this.anims.create({
+        key: sheet.key,
+        frames: this.anims.generateFrameNumbers(sheet.key, { start: 0, end: sheet.frames - 1 }),
+        frameRate: sheet.rate,
+        repeat: -1,
+      });
+    });
+  }
+
+  private spawnOccluders(): void {
+    const background = this.zone.background;
+    if (!background) return;
+    const scale = this.zone.mapScale ?? 1;
+    occludersFor(this.zone.id, this.rave).forEach((occ) => {
+      this.add
+        .image(0, 0, background)
+        .setOrigin(0, 0)
+        .setScale(scale)
+        .setCrop(occ.x, occ.y, occ.w, occ.h)
+        .setDepth(occ.baseY * scale);
+    });
+  }
+
+  private spawnAmbient(): void {
+    const scale = this.zone.mapScale ?? 1;
+    ambientFor(this.zone.id, this.rave).forEach((spot, index) => {
+      const sprite = this.add
+        .sprite(spot.x * scale, spot.y * scale, spot.key)
+        .setScale((spot.scale ?? 1) * scale)
+        .setDepth((spot.depth ?? spot.y) * scale);
+      sprite.play(spot.anim);
+      if (spot.drift) {
+        this.tweens.add({
+          targets: sprite,
+          x: sprite.x + (index % 2 === 0 ? 10 : -8) * scale,
+          y: sprite.y - 8 * scale,
+          duration: 900 + (index % 5) * 140,
+          yoyo: true,
+          repeat: -1,
+        });
+      }
+    });
   }
 
   private nearest(): { kind: string; id: string; x: number; y: number } | null {

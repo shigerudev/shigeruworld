@@ -7,6 +7,7 @@ const es: Dict = {
   titleContinue: "Continuar",
   titleNew: "Nuevo Juego",
   titleHint: "WASD o flechas · E para interactuar · G ShigeruGear",
+  titlePrompt: "Pulsa ESPACIO o haz clic para empezar",
   mute: "Silencio",
   unmute: "Sonido",
   langToggle: "ES / EN",
@@ -62,6 +63,9 @@ const es: Dict = {
   objectiveExplore: "Rescata mascotas y desbloquea memorias de Hugo.",
   objectiveDream: "El tercer ojo está listo. Entra al Mundo Onírico.",
   objectiveFinale: "Vuelve al Mundo Onírico: la rave te espera.",
+  objectivePets: "Sigue rescatando a las mascotas que faltan.",
+  objectiveDiary: "Completa el diario de Hugo: faltan memorias.",
+  hudZoom: "Zoom",
 };
 
 const en: Dict = {
@@ -69,6 +73,7 @@ const en: Dict = {
   titleContinue: "Continue",
   titleNew: "New Game",
   titleHint: "WASD or arrows · E to interact · G ShigeruGear",
+  titlePrompt: "Press SPACE or click to start",
   mute: "Mute",
   unmute: "Sound",
   langToggle: "ES / EN",
@@ -124,6 +129,9 @@ const en: Dict = {
   objectiveExplore: "Rescue pets and unlock Hugo's memories.",
   objectiveDream: "The third eye is ready. Enter the Dreamworld.",
   objectiveFinale: "Return to the Dreamworld: the rave is waiting.",
+  objectivePets: "Keep rescuing the pets still out there.",
+  objectiveDiary: "Finish Hugo's journal: memories are still locked.",
+  hudZoom: "Zoom",
 };
 
 const dictionaries: Record<Lang, Dict> = { es, en };

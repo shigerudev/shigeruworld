@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import type { GameManifest } from "../manifest";
 import type { CleanSpriteManifest } from "../sprites";
+import { FX_SHEETS } from "../ambient";
 
 export class BootScene extends Phaser.Scene {
   constructor() {
@@ -51,6 +52,12 @@ export class BootScene extends Phaser.Scene {
     Object.entries(manifest.tiles).forEach(([key, file]) => this.load.image(`tile_${key}`, `./${file}`));
     Object.entries(manifest.props).forEach(([key, file]) => this.load.image(`prop_${key}`, `./${file}`));
     Object.entries(manifest.icons).forEach(([key, file]) => this.load.image(key, `./${file}`));
+    FX_SHEETS.forEach((sheet) => {
+      this.load.spritesheet(sheet.key, `./assets/fx/${sheet.file}`, {
+        frameWidth: sheet.frameWidth,
+        frameHeight: sheet.frameHeight,
+      });
+    });
 
     this.load.once(Phaser.Loader.Events.COMPLETE, () => {
       Object.keys(clean.characters).forEach((key) => {
@@ -65,6 +72,7 @@ export class BootScene extends Phaser.Scene {
         "map_dreamworld",
         "map_dreamworld_rave",
       ].forEach((key) => this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST));
+      FX_SHEETS.forEach((sheet) => this.textures.get(sheet.key).setFilter(Phaser.Textures.FilterMode.NEAREST));
       this.scene.start("world");
     });
     this.load.start();

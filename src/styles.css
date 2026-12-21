@@ -31,15 +31,42 @@ canvas { image-rendering: pixelated; }
   object-fit: cover;
   object-position: center 30%;
 }
-.title-panel {
+.title-tools {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 3;
+  display: flex;
+  gap: 8px;
+}
+.title-pill {
+  border: 1px solid rgba(0, 229, 255, 0.8);
+  background: rgba(11, 15, 20, 0.55);
+  color: #f0f4f8;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 12px;
+}
+.title-prompt {
   position: relative;
   z-index: 2;
-  width: min(720px, calc(100% - 24px));
-  margin-bottom: 24px;
-  padding: 18px 20px 16px;
-  background: rgba(11, 15, 20, 0.88);
-  border: 2px solid var(--cyan);
-  box-shadow: 0 0 0 2px #050505, 0 0 24px rgba(0, 229, 255, 0.25);
+  margin: 0 0 14px;
+  color: #fcee0a;
+  font-family: Orbitron, sans-serif;
+  font-size: 14px;
+  text-shadow: 0 1px 0 #050505, 0 0 8px #050505;
+  animation: title-blink 1.2s steps(2, end) infinite;
+}
+.title-menu {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  gap: 8px;
+  margin: 0 0 16px;
+}
+@keyframes title-blink {
+  50% { opacity: 0.25; }
 }
 .eyebrow, h1, h2, h3, .speaker, .hud strong, .btn, .tab {
   font-family: Orbitron, sans-serif;
@@ -79,6 +106,7 @@ canvas { image-rendering: pixelated; }
 .hud-left { flex-direction: column; align-items: flex-start; }
 .hud em { color: var(--yellow); font-style: normal; font-size: 12px; }
 .hud span { font-size: 12px; }
+.zoom-btn { min-width: 28px; padding: 4px 8px; }
 
 .dialogue {
   position: absolute;
