@@ -25,6 +25,7 @@ export interface ScenePlacement {
   flip: boolean;
   phase: number;
   solids: Rect[];
+  depth?: number;
 }
 
 export interface SceneTree {
@@ -2249,7 +2250,8 @@ export const SCENES: Record<string, SceneDef> = {
         "role": "tabletop",
         "flip": false,
         "phase": 0,
-        "solids": []
+        "solids": [],
+        "depth": 711
       },
       {
         "id": "apt_sofa_right",
@@ -2361,7 +2363,8 @@ export const SCENES: Record<string, SceneDef> = {
         "role": "tabletop",
         "flip": false,
         "phase": 0,
-        "solids": []
+        "solids": [],
+        "depth": 801
       }
     ],
     "trees": []
@@ -2446,12 +2449,13 @@ export const SCENES: Record<string, SceneDef> = {
         "phase": 0,
         "solids": [
           {
-            "x": 105,
-            "y": 854,
-            "w": 200,
-            "h": 78
+            "x": 96,
+            "y": 820,
+            "w": 222,
+            "h": 112
           }
-        ]
+        ],
+        "depth": 891
       },
       {
         "id": "capitol_lounge_table_0",
@@ -2467,10 +2471,10 @@ export const SCENES: Record<string, SceneDef> = {
         "phase": 0,
         "solids": [
           {
-            "x": 263,
-            "y": 840,
-            "w": 114,
-            "h": 52
+            "x": 258,
+            "y": 760,
+            "w": 124,
+            "h": 132
           }
         ]
       },
@@ -2542,7 +2546,14 @@ export const SCENES: Record<string, SceneDef> = {
         "role": "wall",
         "flip": false,
         "phase": 0,
-        "solids": []
+        "solids": [
+          {
+            "x": 78,
+            "y": 128,
+            "w": 126,
+            "h": 180
+          }
+        ]
       },
       {
         "id": "capitol_wall_sconce_0",
@@ -2640,7 +2651,8 @@ export const SCENES: Record<string, SceneDef> = {
         "role": "tabletop",
         "flip": false,
         "phase": 0,
-        "solids": []
+        "solids": [],
+        "depth": 893
       },
       {
         "id": "capitol_arcades_top_left_pair",
@@ -2654,7 +2666,14 @@ export const SCENES: Record<string, SceneDef> = {
         "role": "wall",
         "flip": false,
         "phase": 0,
-        "solids": []
+        "solids": [
+          {
+            "x": 344,
+            "y": 170,
+            "w": 90,
+            "h": 166
+          }
+        ]
       },
       {
         "id": "capitol_arcades_top_right_pair",

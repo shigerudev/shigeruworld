@@ -377,7 +377,8 @@ export class WorldScene extends Phaser.Scene {
         return;
       }
       const depth =
-        placement.role === "tabletop" ? placement.baseline * scale + 2 : placement.baseline * scale;
+        placement.depth ??
+        (placement.role === "tabletop" ? placement.baseline * scale + 2 : placement.baseline * scale);
       this.addSceneSprite(placement, scale, depth);
     });
   }
