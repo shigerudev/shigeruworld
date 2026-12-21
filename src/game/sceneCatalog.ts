@@ -45,7 +45,7 @@ export interface SceneDef {
 export const SCENE_TEXTURES: SceneTexture[] = [
   {
     "key": "scene_01_mami_house_props_static_mami_dining_table_png",
-    "url": "./assets/scenes/01_mami_house/props_static/mami_dining_table.png",
+    "url": "./__cursor/assets/scenes/01_mami_house/props_static/mami_dining_table.png",
     "animated": false,
     "frameWidth": 996,
     "frameHeight": 690,
@@ -53,7 +53,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_01_mami_house_props_static_mami_armchair_png",
-    "url": "./assets/scenes/01_mami_house/props_static/mami_armchair.png",
+    "url": "./__cursor/assets/scenes/01_mami_house/props_static/mami_armchair.png",
     "animated": false,
     "frameWidth": 714,
     "frameHeight": 833,
@@ -61,7 +61,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_01_mami_house_props_static_mami_sofa_png",
-    "url": "./assets/scenes/01_mami_house/props_static/mami_sofa.png",
+    "url": "./__cursor/assets/scenes/01_mami_house/props_static/mami_sofa.png",
     "animated": false,
     "frameWidth": 873,
     "frameHeight": 852,
@@ -69,7 +69,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_01_mami_house_props_static_mami_coffee_table_empty_png",
-    "url": "./assets/scenes/01_mami_house/props_static/mami_coffee_table_empty.png",
+    "url": "./__cursor/assets/scenes/01_mami_house/props_static/mami_coffee_table_empty.png",
     "animated": false,
     "frameWidth": 803,
     "frameHeight": 626,
@@ -77,7 +77,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_01_mami_house_props_static_mami_toy_box_png",
-    "url": "./assets/scenes/01_mami_house/props_static/mami_toy_box.png",
+    "url": "./__cursor/assets/scenes/01_mami_house/props_static/mami_toy_box.png",
     "animated": false,
     "frameWidth": 762,
     "frameHeight": 765,
@@ -85,7 +85,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_01_mami_house_props_static_mami_soccer_ball_png",
-    "url": "./assets/scenes/01_mami_house/props_static/mami_soccer_ball.png",
+    "url": "./__cursor/assets/scenes/01_mami_house/props_static/mami_soccer_ball.png",
     "animated": false,
     "frameWidth": 716,
     "frameHeight": 707,
@@ -93,7 +93,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_01_mami_house_props_animated_mami_floor_lamp_sheet_png",
-    "url": "./assets/scenes/01_mami_house/props_animated/mami_floor_lamp_sheet.png",
+    "url": "./__cursor/assets/scenes/01_mami_house/props_animated/mami_floor_lamp_sheet.png",
     "animated": true,
     "frameWidth": 220,
     "frameHeight": 280,
@@ -101,7 +101,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_01_mami_house_props_animated_mami_stove_pots_sheet_png",
-    "url": "./assets/scenes/01_mami_house/props_animated/mami_stove_pots_sheet.png",
+    "url": "./__cursor/assets/scenes/01_mami_house/props_animated/mami_stove_pots_sheet.png",
     "animated": true,
     "frameWidth": 265,
     "frameHeight": 220,
@@ -109,7 +109,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_01_mami_house_props_animated_mami_comal_fire_sheet_png",
-    "url": "./assets/scenes/01_mami_house/props_animated/mami_comal_fire_sheet.png",
+    "url": "./__cursor/assets/scenes/01_mami_house/props_animated/mami_comal_fire_sheet.png",
     "animated": true,
     "frameWidth": 221,
     "frameHeight": 160,
@@ -117,7 +117,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_01_mami_house_props_animated_mami_coffee_mug_sheet_png",
-    "url": "./assets/scenes/01_mami_house/props_animated/mami_coffee_mug_sheet.png",
+    "url": "./__cursor/assets/scenes/01_mami_house/props_animated/mami_coffee_mug_sheet.png",
     "animated": true,
     "frameWidth": 99,
     "frameHeight": 180,
@@ -125,7 +125,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_01_mami_house_base_mami_house_base_night_png",
-    "url": "./assets/scenes/01_mami_house/base/mami_house_base_night.png",
+    "url": "./__cursor/assets/scenes/01_mami_house/base/mami_house_base_night.png",
     "animated": false,
     "frameWidth": 1536,
     "frameHeight": 1024,
@@ -133,7 +133,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_02_apartment_props_static_apt_bookshelf_left_png",
-    "url": "./assets/scenes/02_apartment/props_static/apt_bookshelf_left.png",
+    "url": "./__cursor/assets/scenes/02_apartment/props_static/apt_bookshelf_left.png",
     "animated": false,
     "frameWidth": 398,
     "frameHeight": 974,
@@ -141,7 +141,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_02_apartment_props_static_apt_sofa_right_png",
-    "url": "./assets/scenes/02_apartment/props_static/apt_sofa_right.png",
+    "url": "./__cursor/assets/scenes/02_apartment/props_static/apt_sofa_right.png",
     "animated": false,
     "frameWidth": 650,
     "frameHeight": 943,
@@ -149,7 +149,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_02_apartment_props_static_apt_coffee_table_right_png",
-    "url": "./assets/scenes/02_apartment/props_static/apt_coffee_table_right.png",
+    "url": "./__cursor/assets/scenes/02_apartment/props_static/apt_coffee_table_right.png",
     "animated": false,
     "frameWidth": 555,
     "frameHeight": 872,
@@ -157,7 +157,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_02_apartment_props_static_apt_flower_pot_png",
-    "url": "./assets/scenes/02_apartment/props_static/apt_flower_pot.png",
+    "url": "./__cursor/assets/scenes/02_apartment/props_static/apt_flower_pot.png",
     "animated": false,
     "frameWidth": 711,
     "frameHeight": 910,
@@ -165,7 +165,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_02_apartment_props_static_apt_bowl_food_png",
-    "url": "./assets/scenes/02_apartment/props_static/apt_bowl_food.png",
+    "url": "./__cursor/assets/scenes/02_apartment/props_static/apt_bowl_food.png",
     "animated": false,
     "frameWidth": 709,
     "frameHeight": 514,
@@ -173,7 +173,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_02_apartment_props_static_apt_bowl_water_png",
-    "url": "./assets/scenes/02_apartment/props_static/apt_bowl_water.png",
+    "url": "./__cursor/assets/scenes/02_apartment/props_static/apt_bowl_water.png",
     "animated": false,
     "frameWidth": 774,
     "frameHeight": 564,
@@ -181,7 +181,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_02_apartment_props_animated_apt_window_city_sheet_png",
-    "url": "./assets/scenes/02_apartment/props_animated/apt_window_city_sheet.png",
+    "url": "./__cursor/assets/scenes/02_apartment/props_animated/apt_window_city_sheet.png",
     "animated": true,
     "frameWidth": 325,
     "frameHeight": 126,
@@ -189,7 +189,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_02_apartment_props_animated_apt_monitors_sheet_png",
-    "url": "./assets/scenes/02_apartment/props_animated/apt_monitors_sheet.png",
+    "url": "./__cursor/assets/scenes/02_apartment/props_animated/apt_monitors_sheet.png",
     "animated": true,
     "frameWidth": 257,
     "frameHeight": 135,
@@ -197,7 +197,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_02_apartment_props_animated_apt_tv_sheet_png",
-    "url": "./assets/scenes/02_apartment/props_animated/apt_tv_sheet.png",
+    "url": "./__cursor/assets/scenes/02_apartment/props_animated/apt_tv_sheet.png",
     "animated": true,
     "frameWidth": 181,
     "frameHeight": 185,
@@ -205,7 +205,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_02_apartment_props_animated_apt_floor_lamp_sheet_png",
-    "url": "./assets/scenes/02_apartment/props_animated/apt_floor_lamp_sheet.png",
+    "url": "./__cursor/assets/scenes/02_apartment/props_animated/apt_floor_lamp_sheet.png",
     "animated": true,
     "frameWidth": 132,
     "frameHeight": 240,
@@ -213,7 +213,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_02_apartment_base_apartment_base_clean_png",
-    "url": "./assets/scenes/02_apartment/base/apartment_base_clean.png",
+    "url": "./__cursor/assets/scenes/02_apartment/base/apartment_base_clean.png",
     "animated": false,
     "frameWidth": 1536,
     "frameHeight": 1024,
@@ -221,7 +221,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_03_street_park_props_static_park_planter_png",
-    "url": "./assets/scenes/03_street_park/props_static/park_planter.png",
+    "url": "./__cursor/assets/scenes/03_street_park/props_static/park_planter.png",
     "animated": false,
     "frameWidth": 761,
     "frameHeight": 345,
@@ -229,7 +229,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_03_street_park_props_animated_park_lamp_banner_sheet_png",
-    "url": "./assets/scenes/03_street_park/props_animated/park_lamp_banner_sheet.png",
+    "url": "./__cursor/assets/scenes/03_street_park/props_animated/park_lamp_banner_sheet.png",
     "animated": true,
     "frameWidth": 122,
     "frameHeight": 250,
@@ -237,7 +237,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_03_street_park_props_animated_park_lamp_plain_sheet_png",
-    "url": "./assets/scenes/03_street_park/props_animated/park_lamp_plain_sheet.png",
+    "url": "./__cursor/assets/scenes/03_street_park/props_animated/park_lamp_plain_sheet.png",
     "animated": true,
     "frameWidth": 86,
     "frameHeight": 145,
@@ -245,7 +245,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_03_street_park_props_animated_park_lamp_short_sheet_png",
-    "url": "./assets/scenes/03_street_park/props_animated/park_lamp_short_sheet.png",
+    "url": "./__cursor/assets/scenes/03_street_park/props_animated/park_lamp_short_sheet.png",
     "animated": true,
     "frameWidth": 41,
     "frameHeight": 120,
@@ -253,7 +253,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_03_street_park_props_animated_park_bush_flowers_sheet_png",
-    "url": "./assets/scenes/03_street_park/props_animated/park_bush_flowers_sheet.png",
+    "url": "./__cursor/assets/scenes/03_street_park/props_animated/park_bush_flowers_sheet.png",
     "animated": true,
     "frameWidth": 160,
     "frameHeight": 120,
@@ -261,7 +261,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_03_street_park_props_static_park_trash_can_png",
-    "url": "./assets/scenes/03_street_park/props_static/park_trash_can.png",
+    "url": "./__cursor/assets/scenes/03_street_park/props_static/park_trash_can.png",
     "animated": false,
     "frameWidth": 353,
     "frameHeight": 488,
@@ -269,7 +269,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_03_street_park_props_static_park_bench_png",
-    "url": "./assets/scenes/03_street_park/props_static/park_bench.png",
+    "url": "./__cursor/assets/scenes/03_street_park/props_static/park_bench.png",
     "animated": false,
     "frameWidth": 590,
     "frameHeight": 388,
@@ -277,7 +277,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_03_street_park_props_static_park_tree_png",
-    "url": "./assets/scenes/03_street_park/props_static/park_tree.png",
+    "url": "./__cursor/assets/scenes/03_street_park/props_static/park_tree.png",
     "animated": false,
     "frameWidth": 269,
     "frameHeight": 272,
@@ -285,7 +285,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_03_street_park_props_static_park_swings_png",
-    "url": "./assets/scenes/03_street_park/props_static/park_swings.png",
+    "url": "./__cursor/assets/scenes/03_street_park/props_static/park_swings.png",
     "animated": false,
     "frameWidth": 864,
     "frameHeight": 496,
@@ -293,7 +293,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_03_street_park_props_static_park_seesaw_png",
-    "url": "./assets/scenes/03_street_park/props_static/park_seesaw.png",
+    "url": "./__cursor/assets/scenes/03_street_park/props_static/park_seesaw.png",
     "animated": false,
     "frameWidth": 821,
     "frameHeight": 350,
@@ -301,7 +301,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_03_street_park_props_static_park_dome_png",
-    "url": "./assets/scenes/03_street_park/props_static/park_dome.png",
+    "url": "./__cursor/assets/scenes/03_street_park/props_static/park_dome.png",
     "animated": false,
     "frameWidth": 756,
     "frameHeight": 542,
@@ -309,7 +309,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_03_street_park_props_static_park_slide_png",
-    "url": "./assets/scenes/03_street_park/props_static/park_slide.png",
+    "url": "./__cursor/assets/scenes/03_street_park/props_static/park_slide.png",
     "animated": false,
     "frameWidth": 759,
     "frameHeight": 608,
@@ -317,7 +317,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_03_street_park_props_static_park_sandbox_png",
-    "url": "./assets/scenes/03_street_park/props_static/park_sandbox.png",
+    "url": "./__cursor/assets/scenes/03_street_park/props_static/park_sandbox.png",
     "animated": false,
     "frameWidth": 666,
     "frameHeight": 366,
@@ -325,7 +325,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_03_street_park_props_animated_park_fountain_sheet_png",
-    "url": "./assets/scenes/03_street_park/props_animated/park_fountain_sheet.png",
+    "url": "./__cursor/assets/scenes/03_street_park/props_animated/park_fountain_sheet.png",
     "animated": true,
     "frameWidth": 257,
     "frameHeight": 190,
@@ -333,7 +333,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_03_street_park_props_animated_park_falling_leaves_sheet_png",
-    "url": "./assets/scenes/03_street_park/props_animated/park_falling_leaves_sheet.png",
+    "url": "./__cursor/assets/scenes/03_street_park/props_animated/park_falling_leaves_sheet.png",
     "animated": true,
     "frameWidth": 40,
     "frameHeight": 64,
@@ -341,7 +341,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_03_street_park_base_street_park_base_clean_png",
-    "url": "./assets/scenes/03_street_park/base/street_park_base_clean.png",
+    "url": "./__cursor/assets/scenes/03_street_park/base/street_park_base_clean.png",
     "animated": false,
     "frameWidth": 1536,
     "frameHeight": 1024,
@@ -349,7 +349,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_04_brossnet_props_static_brossnet_potted_plant_png",
-    "url": "./assets/scenes/04_brossnet/props_static/brossnet_potted_plant.png",
+    "url": "./__cursor/assets/scenes/04_brossnet/props_static/brossnet_potted_plant.png",
     "animated": false,
     "frameWidth": 773,
     "frameHeight": 879,
@@ -357,7 +357,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_04_brossnet_props_static_brossnet_center_table_empty_png",
-    "url": "./assets/scenes/04_brossnet/props_static/brossnet_center_table_empty.png",
+    "url": "./__cursor/assets/scenes/04_brossnet/props_static/brossnet_center_table_empty.png",
     "animated": false,
     "frameWidth": 986,
     "frameHeight": 546,
@@ -365,7 +365,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_04_brossnet_props_static_brossnet_reception_counter_png",
-    "url": "./assets/scenes/04_brossnet/props_static/brossnet_reception_counter.png",
+    "url": "./__cursor/assets/scenes/04_brossnet/props_static/brossnet_reception_counter.png",
     "animated": false,
     "frameWidth": 966,
     "frameHeight": 585,
@@ -373,7 +373,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_04_brossnet_props_static_brossnet_stool_png",
-    "url": "./assets/scenes/04_brossnet/props_static/brossnet_stool.png",
+    "url": "./__cursor/assets/scenes/04_brossnet/props_static/brossnet_stool.png",
     "animated": false,
     "frameWidth": 535,
     "frameHeight": 708,
@@ -381,7 +381,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_04_brossnet_props_animated_brossnet_neon_sign_sheet_png",
-    "url": "./assets/scenes/04_brossnet/props_animated/brossnet_neon_sign_sheet.png",
+    "url": "./__cursor/assets/scenes/04_brossnet/props_animated/brossnet_neon_sign_sheet.png",
     "animated": true,
     "frameWidth": 368,
     "frameHeight": 90,
@@ -389,7 +389,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_04_brossnet_props_animated_brossnet_server_rack_sheet_png",
-    "url": "./assets/scenes/04_brossnet/props_animated/brossnet_server_rack_sheet.png",
+    "url": "./__cursor/assets/scenes/04_brossnet/props_animated/brossnet_server_rack_sheet.png",
     "animated": true,
     "frameWidth": 121,
     "frameHeight": 255,
@@ -397,7 +397,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_04_brossnet_props_animated_brossnet_orsy_gear_sheet_png",
-    "url": "./assets/scenes/04_brossnet/props_animated/brossnet_orsy_gear_sheet.png",
+    "url": "./__cursor/assets/scenes/04_brossnet/props_animated/brossnet_orsy_gear_sheet.png",
     "animated": true,
     "frameWidth": 497,
     "frameHeight": 140,
@@ -405,7 +405,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_04_brossnet_props_animated_brossnet_neih_gear_sheet_png",
-    "url": "./assets/scenes/04_brossnet/props_animated/brossnet_neih_gear_sheet.png",
+    "url": "./__cursor/assets/scenes/04_brossnet/props_animated/brossnet_neih_gear_sheet.png",
     "animated": true,
     "frameWidth": 185,
     "frameHeight": 175,
@@ -413,7 +413,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_04_brossnet_props_animated_brossnet_center_laptop_sheet_png",
-    "url": "./assets/scenes/04_brossnet/props_animated/brossnet_center_laptop_sheet.png",
+    "url": "./__cursor/assets/scenes/04_brossnet/props_animated/brossnet_center_laptop_sheet.png",
     "animated": true,
     "frameWidth": 117,
     "frameHeight": 115,
@@ -421,7 +421,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_04_brossnet_base_brossnet_base_clean_png",
-    "url": "./assets/scenes/04_brossnet/base/brossnet_base_clean.png",
+    "url": "./__cursor/assets/scenes/04_brossnet/base/brossnet_base_clean.png",
     "animated": false,
     "frameWidth": 1536,
     "frameHeight": 1024,
@@ -429,7 +429,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_05_capitol_props_static_capitol_plant_potted_png",
-    "url": "./assets/scenes/05_capitol/props_static/capitol_plant_potted.png",
+    "url": "./__cursor/assets/scenes/05_capitol/props_static/capitol_plant_potted.png",
     "animated": false,
     "frameWidth": 690,
     "frameHeight": 903,
@@ -437,7 +437,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_05_capitol_props_static_capitol_lounge_sofa_png",
-    "url": "./assets/scenes/05_capitol/props_static/capitol_lounge_sofa.png",
+    "url": "./__cursor/assets/scenes/05_capitol/props_static/capitol_lounge_sofa.png",
     "animated": false,
     "frameWidth": 628,
     "frameHeight": 953,
@@ -445,7 +445,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_05_capitol_props_static_capitol_lounge_table_png",
-    "url": "./assets/scenes/05_capitol/props_static/capitol_lounge_table.png",
+    "url": "./__cursor/assets/scenes/05_capitol/props_static/capitol_lounge_table.png",
     "animated": false,
     "frameWidth": 502,
     "frameHeight": 816,
@@ -453,7 +453,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_05_capitol_props_static_capitol_prize_shelf_png",
-    "url": "./assets/scenes/05_capitol/props_static/capitol_prize_shelf.png",
+    "url": "./__cursor/assets/scenes/05_capitol/props_static/capitol_prize_shelf.png",
     "animated": false,
     "frameWidth": 987,
     "frameHeight": 621,
@@ -461,7 +461,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_05_capitol_props_static_capitol_prize_counter_png",
-    "url": "./assets/scenes/05_capitol/props_static/capitol_prize_counter.png",
+    "url": "./__cursor/assets/scenes/05_capitol/props_static/capitol_prize_counter.png",
     "animated": false,
     "frameWidth": 932,
     "frameHeight": 558,
@@ -469,7 +469,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_05_capitol_props_animated_capitol_neon_sign_sheet_png",
-    "url": "./assets/scenes/05_capitol/props_animated/capitol_neon_sign_sheet.png",
+    "url": "./__cursor/assets/scenes/05_capitol/props_animated/capitol_neon_sign_sheet.png",
     "animated": true,
     "frameWidth": 522,
     "frameHeight": 100,
@@ -477,7 +477,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_05_capitol_props_animated_capitol_vending_sheet_png",
-    "url": "./assets/scenes/05_capitol/props_animated/capitol_vending_sheet.png",
+    "url": "./__cursor/assets/scenes/05_capitol/props_animated/capitol_vending_sheet.png",
     "animated": true,
     "frameWidth": 133,
     "frameHeight": 200,
@@ -485,7 +485,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_05_capitol_props_animated_capitol_wall_sconce_sheet_png",
-    "url": "./assets/scenes/05_capitol/props_animated/capitol_wall_sconce_sheet.png",
+    "url": "./__cursor/assets/scenes/05_capitol/props_animated/capitol_wall_sconce_sheet.png",
     "animated": true,
     "frameWidth": 48,
     "frameHeight": 75,
@@ -493,7 +493,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_05_capitol_props_animated_capitol_pump_cabinet_sheet_png",
-    "url": "./assets/scenes/05_capitol/props_animated/capitol_pump_cabinet_sheet.png",
+    "url": "./__cursor/assets/scenes/05_capitol/props_animated/capitol_pump_cabinet_sheet.png",
     "animated": true,
     "frameWidth": 337,
     "frameHeight": 330,
@@ -501,7 +501,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_05_capitol_props_animated_capitol_pump_platform_sheet_png",
-    "url": "./assets/scenes/05_capitol/props_animated/capitol_pump_platform_sheet.png",
+    "url": "./__cursor/assets/scenes/05_capitol/props_animated/capitol_pump_platform_sheet.png",
     "animated": true,
     "frameWidth": 290,
     "frameHeight": 150,
@@ -509,7 +509,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_05_capitol_props_animated_capitol_arcades_top_left_pair_sheet_png",
-    "url": "./assets/scenes/05_capitol/props_animated/capitol_arcades_top_left_pair_sheet.png",
+    "url": "./__cursor/assets/scenes/05_capitol/props_animated/capitol_arcades_top_left_pair_sheet.png",
     "animated": true,
     "frameWidth": 444,
     "frameHeight": 409,
@@ -517,7 +517,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_05_capitol_props_animated_capitol_arcades_top_right_pair_sheet_png",
-    "url": "./assets/scenes/05_capitol/props_animated/capitol_arcades_top_right_pair_sheet.png",
+    "url": "./__cursor/assets/scenes/05_capitol/props_animated/capitol_arcades_top_right_pair_sheet.png",
     "animated": true,
     "frameWidth": 434,
     "frameHeight": 395,
@@ -525,7 +525,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_05_capitol_props_animated_capitol_arcades_left_wall_sheet_png",
-    "url": "./assets/scenes/05_capitol/props_animated/capitol_arcades_left_wall_sheet.png",
+    "url": "./__cursor/assets/scenes/05_capitol/props_animated/capitol_arcades_left_wall_sheet.png",
     "animated": true,
     "frameWidth": 177,
     "frameHeight": 479,
@@ -533,7 +533,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_05_capitol_props_animated_capitol_arcades_right_wall_sheet_png",
-    "url": "./assets/scenes/05_capitol/props_animated/capitol_arcades_right_wall_sheet.png",
+    "url": "./__cursor/assets/scenes/05_capitol/props_animated/capitol_arcades_right_wall_sheet.png",
     "animated": true,
     "frameWidth": 174,
     "frameHeight": 491,
@@ -541,7 +541,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_05_capitol_base_capitol_base_clean_png",
-    "url": "./assets/scenes/05_capitol/base/capitol_base_clean.png",
+    "url": "./__cursor/assets/scenes/05_capitol/base/capitol_base_clean.png",
     "animated": false,
     "frameWidth": 1536,
     "frameHeight": 1024,
@@ -549,7 +549,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_06_dreamworld_layers_bg_animated_dream_stars_twinkle_sheet_png",
-    "url": "./assets/scenes/06_dreamworld/layers_bg_animated/dream_stars_twinkle_sheet.png",
+    "url": "./__cursor/assets/scenes/06_dreamworld/layers_bg_animated/dream_stars_twinkle_sheet.png",
     "animated": true,
     "frameWidth": 303,
     "frameHeight": 220,
@@ -557,7 +557,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_06_dreamworld_layers_bg_animated_dream_neon_clouds_sheet_png",
-    "url": "./assets/scenes/06_dreamworld/layers_bg_animated/dream_neon_clouds_sheet.png",
+    "url": "./__cursor/assets/scenes/06_dreamworld/layers_bg_animated/dream_neon_clouds_sheet.png",
     "animated": true,
     "frameWidth": 424,
     "frameHeight": 200,
@@ -565,7 +565,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_06_dreamworld_layers_bg_animated_dream_water_shimmer_sheet_png",
-    "url": "./assets/scenes/06_dreamworld/layers_bg_animated/dream_water_shimmer_sheet.png",
+    "url": "./__cursor/assets/scenes/06_dreamworld/layers_bg_animated/dream_water_shimmer_sheet.png",
     "animated": true,
     "frameWidth": 317,
     "frameHeight": 200,
@@ -573,7 +573,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_06_dreamworld_props_animated_dream_lotus_fountain_sheet_png",
-    "url": "./assets/scenes/06_dreamworld/props_animated/dream_lotus_fountain_sheet.png",
+    "url": "./__cursor/assets/scenes/06_dreamworld/props_animated/dream_lotus_fountain_sheet.png",
     "animated": true,
     "frameWidth": 221,
     "frameHeight": 165,
@@ -581,7 +581,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_06_dreamworld_props_static_dream_therapy_chair_png",
-    "url": "./assets/scenes/06_dreamworld/props_static/dream_therapy_chair.png",
+    "url": "./__cursor/assets/scenes/06_dreamworld/props_static/dream_therapy_chair.png",
     "animated": false,
     "frameWidth": 561,
     "frameHeight": 595,
@@ -589,7 +589,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_06_dreamworld_props_static_dream_side_table_png",
-    "url": "./assets/scenes/06_dreamworld/props_static/dream_side_table.png",
+    "url": "./__cursor/assets/scenes/06_dreamworld/props_static/dream_side_table.png",
     "animated": false,
     "frameWidth": 547,
     "frameHeight": 437,
@@ -597,7 +597,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_06_dreamworld_props_static_dream_potted_plant_png",
-    "url": "./assets/scenes/06_dreamworld/props_static/dream_potted_plant.png",
+    "url": "./__cursor/assets/scenes/06_dreamworld/props_static/dream_potted_plant.png",
     "animated": false,
     "frameWidth": 512,
     "frameHeight": 601,
@@ -605,7 +605,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_06_dreamworld_props_animated_dream_profiles_mirror_sheet_png",
-    "url": "./assets/scenes/06_dreamworld/props_animated/dream_profiles_mirror_sheet.png",
+    "url": "./__cursor/assets/scenes/06_dreamworld/props_animated/dream_profiles_mirror_sheet.png",
     "animated": true,
     "frameWidth": 96,
     "frameHeight": 180,
@@ -613,7 +613,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_06_dreamworld_props_animated_dream_hourglass_sheet_png",
-    "url": "./assets/scenes/06_dreamworld/props_animated/dream_hourglass_sheet.png",
+    "url": "./__cursor/assets/scenes/06_dreamworld/props_animated/dream_hourglass_sheet.png",
     "animated": true,
     "frameWidth": 80,
     "frameHeight": 140,
@@ -621,7 +621,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_06_dreamworld_props_animated_dream_crystal_cluster_sheet_png",
-    "url": "./assets/scenes/06_dreamworld/props_animated/dream_crystal_cluster_sheet.png",
+    "url": "./__cursor/assets/scenes/06_dreamworld/props_animated/dream_crystal_cluster_sheet.png",
     "animated": true,
     "frameWidth": 155,
     "frameHeight": 125,
@@ -629,7 +629,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_06_dreamworld_props_animated_dream_tree_cyan_sheet_png",
-    "url": "./assets/scenes/06_dreamworld/props_animated/dream_tree_cyan_sheet.png",
+    "url": "./__cursor/assets/scenes/06_dreamworld/props_animated/dream_tree_cyan_sheet.png",
     "animated": true,
     "frameWidth": 379,
     "frameHeight": 395,
@@ -637,7 +637,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_06_dreamworld_props_animated_dream_tree_magenta_sheet_png",
-    "url": "./assets/scenes/06_dreamworld/props_animated/dream_tree_magenta_sheet.png",
+    "url": "./__cursor/assets/scenes/06_dreamworld/props_animated/dream_tree_magenta_sheet.png",
     "animated": true,
     "frameWidth": 371,
     "frameHeight": 370,
@@ -645,7 +645,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_06_dreamworld_props_animated_dream_brain_capsule_sheet_png",
-    "url": "./assets/scenes/06_dreamworld/props_animated/dream_brain_capsule_sheet.png",
+    "url": "./__cursor/assets/scenes/06_dreamworld/props_animated/dream_brain_capsule_sheet.png",
     "animated": true,
     "frameWidth": 126,
     "frameHeight": 195,
@@ -653,7 +653,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_06_dreamworld_props_animated_dream_third_eye_statue_sheet_png",
-    "url": "./assets/scenes/06_dreamworld/props_animated/dream_third_eye_statue_sheet.png",
+    "url": "./__cursor/assets/scenes/06_dreamworld/props_animated/dream_third_eye_statue_sheet.png",
     "animated": true,
     "frameWidth": 163,
     "frameHeight": 210,
@@ -661,7 +661,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_06_dreamworld_props_animated_dream_crystal_pillar_sheet_png",
-    "url": "./assets/scenes/06_dreamworld/props_animated/dream_crystal_pillar_sheet.png",
+    "url": "./__cursor/assets/scenes/06_dreamworld/props_animated/dream_crystal_pillar_sheet.png",
     "animated": true,
     "frameWidth": 64,
     "frameHeight": 115,
@@ -669,7 +669,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_06_dreamworld_props_animated_dream_hanging_lantern_sheet_png",
-    "url": "./assets/scenes/06_dreamworld/props_animated/dream_hanging_lantern_sheet.png",
+    "url": "./__cursor/assets/scenes/06_dreamworld/props_animated/dream_hanging_lantern_sheet.png",
     "animated": true,
     "frameWidth": 110,
     "frameHeight": 195,
@@ -677,7 +677,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_06_dreamworld_props_static_dream_bench_png",
-    "url": "./assets/scenes/06_dreamworld/props_static/dream_bench.png",
+    "url": "./__cursor/assets/scenes/06_dreamworld/props_static/dream_bench.png",
     "animated": false,
     "frameWidth": 712,
     "frameHeight": 504,
@@ -685,7 +685,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_06_dreamworld_props_animated_dream_portal_arch_sheet_png",
-    "url": "./assets/scenes/06_dreamworld/props_animated/dream_portal_arch_sheet.png",
+    "url": "./__cursor/assets/scenes/06_dreamworld/props_animated/dream_portal_arch_sheet.png",
     "animated": true,
     "frameWidth": 309,
     "frameHeight": 230,
@@ -693,7 +693,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_06_dreamworld_base_dreamworld_base_clean_png",
-    "url": "./assets/scenes/06_dreamworld/base/dreamworld_base_clean.png",
+    "url": "./__cursor/assets/scenes/06_dreamworld/base/dreamworld_base_clean.png",
     "animated": false,
     "frameWidth": 1536,
     "frameHeight": 1024,
@@ -701,7 +701,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_07_dreamworld_rave_layers_bg_animated_rave_lasers_sheet_png",
-    "url": "./assets/scenes/07_dreamworld_rave/layers_bg_animated/rave_lasers_sheet.png",
+    "url": "./__cursor/assets/scenes/07_dreamworld_rave/layers_bg_animated/rave_lasers_sheet.png",
     "animated": true,
     "frameWidth": 349,
     "frameHeight": 180,
@@ -709,7 +709,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_07_dreamworld_rave_layers_bg_animated_rave_dancefloor_sheet_png",
-    "url": "./assets/scenes/07_dreamworld_rave/layers_bg_animated/rave_dancefloor_sheet.png",
+    "url": "./__cursor/assets/scenes/07_dreamworld_rave/layers_bg_animated/rave_dancefloor_sheet.png",
     "animated": true,
     "frameWidth": 463,
     "frameHeight": 310,
@@ -717,7 +717,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_07_dreamworld_rave_props_static_rave_puff_purple_png",
-    "url": "./assets/scenes/07_dreamworld_rave/props_static/rave_puff_purple.png",
+    "url": "./__cursor/assets/scenes/07_dreamworld_rave/props_static/rave_puff_purple.png",
     "animated": false,
     "frameWidth": 736,
     "frameHeight": 563,
@@ -725,7 +725,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_07_dreamworld_rave_props_static_rave_puff_yellow_png",
-    "url": "./assets/scenes/07_dreamworld_rave/props_static/rave_puff_yellow.png",
+    "url": "./__cursor/assets/scenes/07_dreamworld_rave/props_static/rave_puff_yellow.png",
     "animated": false,
     "frameWidth": 711,
     "frameHeight": 519,
@@ -733,7 +733,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_07_dreamworld_rave_props_static_rave_puff_pink_png",
-    "url": "./assets/scenes/07_dreamworld_rave/props_static/rave_puff_pink.png",
+    "url": "./__cursor/assets/scenes/07_dreamworld_rave/props_static/rave_puff_pink.png",
     "animated": false,
     "frameWidth": 762,
     "frameHeight": 564,
@@ -741,7 +741,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_07_dreamworld_rave_props_static_rave_low_table_png",
-    "url": "./assets/scenes/07_dreamworld_rave/props_static/rave_low_table.png",
+    "url": "./__cursor/assets/scenes/07_dreamworld_rave/props_static/rave_low_table.png",
     "animated": false,
     "frameWidth": 741,
     "frameHeight": 372,
@@ -749,7 +749,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_07_dreamworld_rave_props_static_rave_mini_bookshelf_png",
-    "url": "./assets/scenes/07_dreamworld_rave/props_static/rave_mini_bookshelf.png",
+    "url": "./__cursor/assets/scenes/07_dreamworld_rave/props_static/rave_mini_bookshelf.png",
     "animated": false,
     "frameWidth": 501,
     "frameHeight": 869,
@@ -757,7 +757,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_07_dreamworld_rave_props_animated_rave_dj_stage_sheet_png",
-    "url": "./assets/scenes/07_dreamworld_rave/props_animated/rave_dj_stage_sheet.png",
+    "url": "./__cursor/assets/scenes/07_dreamworld_rave/props_animated/rave_dj_stage_sheet.png",
     "animated": true,
     "frameWidth": 500,
     "frameHeight": 270,
@@ -765,7 +765,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_07_dreamworld_rave_props_animated_rave_dax_dj_sheet_png",
-    "url": "./assets/scenes/07_dreamworld_rave/props_animated/rave_dax_dj_sheet.png",
+    "url": "./__cursor/assets/scenes/07_dreamworld_rave/props_animated/rave_dax_dj_sheet.png",
     "animated": true,
     "frameWidth": 134,
     "frameHeight": 128,
@@ -773,7 +773,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_07_dreamworld_rave_props_animated_rave_drink_bar_sheet_png",
-    "url": "./assets/scenes/07_dreamworld_rave/props_animated/rave_drink_bar_sheet.png",
+    "url": "./__cursor/assets/scenes/07_dreamworld_rave/props_animated/rave_drink_bar_sheet.png",
     "animated": true,
     "frameWidth": 232,
     "frameHeight": 230,
@@ -781,7 +781,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_07_dreamworld_rave_props_animated_rave_crystal_altar_sheet_png",
-    "url": "./assets/scenes/07_dreamworld_rave/props_animated/rave_crystal_altar_sheet.png",
+    "url": "./__cursor/assets/scenes/07_dreamworld_rave/props_animated/rave_crystal_altar_sheet.png",
     "animated": true,
     "frameWidth": 203,
     "frameHeight": 150,
@@ -789,7 +789,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_07_dreamworld_rave_props_animated_rave_tree_lanterns_sheet_png",
-    "url": "./assets/scenes/07_dreamworld_rave/props_animated/rave_tree_lanterns_sheet.png",
+    "url": "./__cursor/assets/scenes/07_dreamworld_rave/props_animated/rave_tree_lanterns_sheet.png",
     "animated": true,
     "frameWidth": 371,
     "frameHeight": 300,
@@ -797,7 +797,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_07_dreamworld_rave_props_animated_rave_lotus_pedestal_sheet_png",
-    "url": "./assets/scenes/07_dreamworld_rave/props_animated/rave_lotus_pedestal_sheet.png",
+    "url": "./__cursor/assets/scenes/07_dreamworld_rave/props_animated/rave_lotus_pedestal_sheet.png",
     "animated": true,
     "frameWidth": 77,
     "frameHeight": 115,
@@ -805,7 +805,7 @@ export const SCENE_TEXTURES: SceneTexture[] = [
   },
   {
     "key": "scene_07_dreamworld_rave_base_dreamworld_rave_base_clean_png",
-    "url": "./assets/scenes/07_dreamworld_rave/base/dreamworld_rave_base_clean.png",
+    "url": "./__cursor/assets/scenes/07_dreamworld_rave/base/dreamworld_rave_base_clean.png",
     "animated": false,
     "frameWidth": 1536,
     "frameHeight": 1024,

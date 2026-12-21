@@ -47,7 +47,10 @@ def resolve(scene_dir: Path, file: str) -> Path:
 
 
 def rel_url(path: Path) -> str:
-    return "./" + str(path.relative_to(ROOT / "public")).replace("\\", "/")
+    rel = path.relative_to(ROOT / "public").as_posix()
+    if rel.startswith("assets/scenes/"):
+        rel = "__cursor/" + rel
+    return "./" + rel
 
 
 def tex_key(path: Path) -> str:
