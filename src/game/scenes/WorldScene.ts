@@ -242,6 +242,7 @@ export class WorldScene extends Phaser.Scene {
     const layered = sceneFor(this.zone.id, this.rave);
     const mapScale = this.zone.mapScale ?? 1;
     layered?.placements.forEach((placement) => {
+      if (placement.name === "park_sandbox") return;
       placement.solids.forEach((solid) => {
         this.solids.push({
           x: solid.x * mapScale,
@@ -251,6 +252,10 @@ export class WorldScene extends Phaser.Scene {
         });
       });
     });
+    if (this.zone.id === "street") {
+      const box = this.sandboxBounds();
+      this.zone.spots.push({ id: "sandbox", x: box.x + box.w / 2, y: box.y + box.h / 2 });
+    }
     this.terrainMask = this.zone.terrain ? TERRAIN[this.zone.terrain] ?? null : null;
     this.terrainCells = this.terrainMask ? decodeTerrain(this.terrainMask) : null;
 
@@ -364,6 +369,10 @@ export class WorldScene extends Phaser.Scene {
     const scale = this.zone.mapScale ?? 1;
     this.add.image(0, 0, baseKey).setOrigin(0, 0).setScale(scale).setDepth(0);
     placements.forEach((placement) => {
+      if (placement.name === "park_sandbox") {
+        this.paintSandbox(placement, scale);
+        return;
+      }
       if (placement.role === "bg") {
         this.addSceneSprite(placement, scale, 2);
         return;
@@ -401,6 +410,28 @@ export class WorldScene extends Phaser.Scene {
         (placement.role === "tabletop" ? placement.baseline * scale + 2 : placement.baseline * scale);
       this.addSceneSprite(placement, scale, depth);
     });
+  }
+
+  /** Park sandbox is ground. Keep it small, walkable, and under every character. */
+  private sandboxBounds(): { x: number; y: number; w: number; h: number } {
+    const scale = this.zone.mapScale ?? 1;
+    const placement = sceneFor("street", false)?.placements.find((item) => item.name === "park_sandbox");
+    const shrink = 0.55;
+    const w = (placement?.w ?? 167) * shrink;
+    const h = (placement?.h ?? 92) * shrink;
+    const x = (placement?.x ?? 1198) + ((placement?.w ?? 167) - w) / 2;
+    const y = (placement?.y ?? 692) + ((placement?.h ?? 92) - h) / 2;
+    return { x: x * scale, y: y * scale, w: w * scale, h: h * scale };
+  }
+
+  private paintSandbox(placement: ScenePlacement, scale: number): void {
+    const box = this.sandboxBounds();
+    const sprite = this.addSceneSprite(
+      { ...placement, x: box.x / scale, y: box.y / scale, w: box.w / scale, h: box.h / scale },
+      scale,
+      6,
+    );
+    sprite?.setDepth(6);
   }
 
   private spawnPortal(placement: ScenePlacement, scale: number): void {
@@ -1303,6 +1334,10 @@ export class WorldScene extends Phaser.Scene {
       this.changeZone("apartment", APARTMENT_SPAWN.x, APARTMENT_SPAWN.y);
       return;
     }
+    if (id === "sandbox") {
+      await this.searchSandbox();
+      return;
+    }
     if (id === "shrine") {
       await this.say(dialogues.shrine[lang]);
       if (store.addItem("crystal")) {
@@ -1481,19 +1516,42 @@ export class WorldScene extends Phaser.Scene {
     }
     if (store.data.following && (this.zone.id === "street" || this.zone.id === "apartment" || this.zone.id === "mami" || this.zone.id === "brossnet" || this.zone.id === "capitol")) {
       if (!this.actors.some((actor) => actor.id === store.data.following)) {
-        this.spawnActor(store.data.following, store.data.following, this.player.x - 36, this.player.y + 10, "pet", 0);
+        const slot = this.followerSpawn(0);
+        this.spawnActor(store.data.following, store.data.following, slot.x, slot.y, "pet", 0);
       }
     }
     if (store.hasFlag("rescuerNamed") && !this.rave && this.zone.id !== "dream") {
       if (!this.actors.some((actor) => actor.id === "rescuer")) {
-        this.spawnActor("rescuer", "chica_rescatista", this.player.x + 42, this.player.y + 8, "npc", 0);
+        const slot = this.followerSpawn(store.data.following ? 1 : 0);
+        this.spawnActor("rescuer", "chica_rescatista", slot.x, slot.y, "npc", 0);
       }
     }
     if (store.hasFlag("rescued_chispita") && !store.hasFlag("returnedWithChispita") && this.zone.id !== "dream") {
       if (!this.actors.some((actor) => actor.id === "chispita")) {
-        this.spawnActor("chispita", "chispita", this.player.x - 48, this.player.y + 16, "pet", 0);
+        const slot = this.followerSpawn((store.data.following ? 1 : 0) + (store.hasFlag("rescuerNamed") ? 1 : 0));
+        this.spawnActor("chispita", "chispita", slot.x, slot.y, "pet", 0);
       }
     }
+  }
+
+  private followerIds(): string[] {
+    const ids: string[] = [];
+    if (store.data.following) ids.push(store.data.following);
+    if (store.hasFlag("rescuerNamed") && !this.rave && this.zone.id !== "dream") ids.push("rescuer");
+    if (store.hasFlag("rescued_chispita") && !store.hasFlag("returnedWithChispita") && this.zone.id !== "dream") ids.push("chispita");
+    return ids;
+  }
+
+  /** Followers stand 128px behind the player, with 64px between neighbors. */
+  private followerSpawn(index: number): { x: number; y: number } {
+    const ids = this.followerIds();
+    const count = Math.max(ids.length, index + 1);
+    const spread = (index - (count - 1) / 2) * 64;
+    const back = 128;
+    if (this.facing === "up") return { x: this.player.x + spread, y: this.player.y - back };
+    if (this.facing === "left") return { x: this.player.x - back, y: this.player.y + spread };
+    if (this.facing === "right") return { x: this.player.x + back, y: this.player.y + spread };
+    return { x: this.player.x + spread, y: this.player.y + back };
   }
 
   private updateStoryActor(actor: Actor, dt: number): void {
@@ -1519,17 +1577,20 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private followPlayer(actor: Actor, dt: number): void {
-    const dx = this.player.x - actor.sprite.x;
-    const dy = this.player.y - 18 - actor.sprite.y;
+    const ids = this.followerIds();
+    const index = Math.max(0, ids.indexOf(actor.id));
+    const slot = this.followerSpawn(index);
+    const dx = slot.x - actor.sprite.x;
+    const dy = slot.y - actor.sprite.y;
     const dist = Math.hypot(dx, dy);
     actor.sprite.setDepth(actor.sprite.y);
-    if (dist < 46) {
+    if (dist < 22) {
       actor.sprite.anims.stop();
       actor.sprite.setFrame(this.idleFrame(actor.sprite.texture.key, actor.facing));
       return;
     }
     const speed = (this.zone.speed ?? 92) * 0.92;
-    const step = Math.min(dist - 40, speed * dt);
+    const step = Math.min(dist - 16, speed * dt);
     actor.sprite.x += (dx / dist) * step;
     actor.sprite.y += (dy / dist) * step;
     actor.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : dy < 0 ? "up" : "down";
@@ -1768,6 +1829,42 @@ export class WorldScene extends Phaser.Scene {
       if (pet.id === "koda" && !store.hasFlag("rescued_nube")) return;
       this.spawnActor(pet.id, pet.id, pet.x, pet.y, "pet", wander);
     });
+  }
+
+  private async searchSandbox(): Promise<void> {
+    const lang = store.data.lang;
+    if (store.hasItem("key")) {
+      await this.say([
+        {
+          speaker: "system",
+          portrait: "player",
+          text: lang === "es" ? "La arena ya no esconde nada. La llave del arenero está contigo." : "The sand hides nothing now. The sandbox key is already with you.",
+        },
+      ]);
+      return;
+    }
+    if (!store.hasFlag("rescued_nube")) {
+      await this.say([
+        {
+          speaker: "saulo",
+          portrait: "saulo",
+          text:
+            lang === "es"
+              ? "Todavía no. Primero ayuda a Nube. Luego mira otra vez en mi arenero: ahí dejé la llave."
+              : "Not yet. Help Nube first. Then look again in my sandbox: that is where I left the key.",
+        },
+      ]);
+      return;
+    }
+    await this.say([
+      {
+        speaker: "system",
+        portrait: "player",
+        text: lang === "es" ? "Bajo la arena del arenero brilla una llave. Es la llave de Saulo." : "A key glints under the sandbox sand. It is Saulo's key.",
+      },
+    ]);
+    store.addItem("key");
+    bus.emit("toast", { title: t(lang, "toastItem"), body: itemCopy[lang].key.name });
   }
 
   private async talkSaulo(): Promise<void> {
