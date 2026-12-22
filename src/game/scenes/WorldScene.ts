@@ -75,6 +75,7 @@ export class WorldScene extends Phaser.Scene {
   private threshold = false;
   private storyBusy = false;
   private pumpArmed = true;
+  private trail: Array<{ x: number; y: number; t: number; facing: Dir }> = [];
   private leafTimers: Phaser.Time.TimerEvent[] = [];
   private portals: Array<{
     body: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image;
@@ -208,6 +209,7 @@ export class WorldScene extends Phaser.Scene {
     }
 
     this.player.setDepth(this.threshold ? 7000 : this.player.y);
+    this.recordTrail();
     this.actors.forEach((actor) => this.updateStoryActor(actor, dt));
     this.sortDepths();
     this.updatePortals();
@@ -276,6 +278,8 @@ export class WorldScene extends Phaser.Scene {
       .setScale(this.scaleFor("player"))
       .setDepth(spawn.y);
     this.ensureAnims("player");
+    this.facing = "down";
+    this.trail = [{ x: this.player.x, y: this.player.y, t: this.time.now, facing: "down" }];
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
     this.zoom = this.zone.zoom ?? 0.75;
     this.cameras.main.setZoom(this.zoom);
@@ -1542,16 +1546,83 @@ export class WorldScene extends Phaser.Scene {
     return ids;
   }
 
-  /** Followers stand 128px behind the player, with 64px between neighbors. */
+  /** First follower stays 180px back; each next follower is another 100px behind. */
+  private followerGap(index: number): number {
+    return 180 + index * 105;
+  }
+
+  private followerDelay(index: number): number {
+    return 700 + index * 250;
+  }
+
+  private clampPoint(point: { x: number; y: number }): { x: number; y: number } {
+    const { w, h } = zoneSize(this.zone);
+    return {
+      x: Phaser.Math.Clamp(point.x, 36, w - 36),
+      y: Phaser.Math.Clamp(point.y, 36, h - 20),
+    };
+  }
+
+  private behind(origin: { x: number; y: number }, gap: number, facing: Dir): { x: number; y: number } {
+    if (facing === "up") return { x: origin.x, y: origin.y + gap };
+    if (facing === "left") return { x: origin.x + gap, y: origin.y };
+    if (facing === "right") return { x: origin.x - gap, y: origin.y };
+    return { x: origin.x, y: origin.y - gap };
+  }
+
+  private recordTrail(): void {
+    const last = this.trail[this.trail.length - 1];
+    if (last && Math.hypot(this.player.x - last.x, this.player.y - last.y) < 2) return;
+    this.trail.push({ x: this.player.x, y: this.player.y, t: this.time.now, facing: this.facing });
+    const cutoff = this.time.now - 5000;
+    while (this.trail.length > 4 && this.trail[1].t < cutoff) this.trail.shift();
+  }
+
+  private trailPoint(ageMs: number): { x: number; y: number; facing: Dir } {
+    if (!this.trail.length) return { x: this.player.x, y: this.player.y, facing: this.facing };
+    const targetTime = this.time.now - ageMs;
+    if (this.trail[0].t >= targetTime) return { ...this.trail[0] };
+    for (let i = 1; i < this.trail.length; i += 1) {
+      const prev = this.trail[i - 1];
+      const next = this.trail[i];
+      if (next.t < targetTime) continue;
+      const span = next.t - prev.t || 1;
+      const u = (targetTime - prev.t) / span;
+      return {
+        x: prev.x + (next.x - prev.x) * u,
+        y: prev.y + (next.y - prev.y) * u,
+        facing: prev.facing,
+      };
+    }
+    return { ...this.trail[this.trail.length - 1] };
+  }
+
+  private followTarget(index: number): { x: number; y: number } {
+    const gap = this.followerGap(index);
+    const delayed = this.trailPoint(this.followerDelay(index));
+    const cutoff = this.time.now - this.followerDelay(index);
+    let traveled = 0;
+    let cursor = delayed;
+    for (let i = this.trail.length - 1; i > 0; i -= 1) {
+      if (this.trail[i].t > cutoff) continue;
+      const prev = this.trail[i - 1];
+      const seg = Math.hypot(cursor.x - prev.x, cursor.y - prev.y);
+      if (traveled + seg >= gap) {
+        const need = gap - traveled;
+        const u = seg === 0 ? 0 : need / seg;
+        return this.clampPoint({
+          x: cursor.x + (prev.x - cursor.x) * u,
+          y: cursor.y + (prev.y - cursor.y) * u,
+        });
+      }
+      traveled += seg;
+      cursor = { x: prev.x, y: prev.y, facing: prev.facing };
+    }
+    return this.clampPoint(this.behind(delayed, gap, delayed.facing));
+  }
+
   private followerSpawn(index: number): { x: number; y: number } {
-    const ids = this.followerIds();
-    const count = Math.max(ids.length, index + 1);
-    const spread = (index - (count - 1) / 2) * 64;
-    const back = 128;
-    if (this.facing === "up") return { x: this.player.x + spread, y: this.player.y - back };
-    if (this.facing === "left") return { x: this.player.x - back, y: this.player.y + spread };
-    if (this.facing === "right") return { x: this.player.x + back, y: this.player.y + spread };
-    return { x: this.player.x + spread, y: this.player.y + back };
+    return this.followTarget(index);
   }
 
   private updateStoryActor(actor: Actor, dt: number): void {
@@ -1579,18 +1650,18 @@ export class WorldScene extends Phaser.Scene {
   private followPlayer(actor: Actor, dt: number): void {
     const ids = this.followerIds();
     const index = Math.max(0, ids.indexOf(actor.id));
-    const slot = this.followerSpawn(index);
+    const slot = this.followTarget(index);
     const dx = slot.x - actor.sprite.x;
     const dy = slot.y - actor.sprite.y;
     const dist = Math.hypot(dx, dy);
     actor.sprite.setDepth(actor.sprite.y);
-    if (dist < 22) {
+    if (dist < 8) {
       actor.sprite.anims.stop();
       actor.sprite.setFrame(this.idleFrame(actor.sprite.texture.key, actor.facing));
       return;
     }
-    const speed = (this.zone.speed ?? 92) * 0.92;
-    const step = Math.min(dist - 16, speed * dt);
+    const speed = (this.zone.speed ?? 92) * 1.05;
+    const step = Math.min(dist, speed * dt);
     actor.sprite.x += (dx / dist) * step;
     actor.sprite.y += (dy / dist) * step;
     actor.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : dy < 0 ? "up" : "down";
