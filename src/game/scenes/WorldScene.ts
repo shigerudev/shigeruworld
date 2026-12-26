@@ -287,7 +287,10 @@ export class WorldScene extends Phaser.Scene {
 
     const wander = this.illustratedRoom() ? 64 * (this.zone.mapScale ?? 1) : 42;
     const openWander = this.zone.mapScale && this.zone.mapScale > 1 ? Math.round(wander * 0.72) : wander;
-    this.zone.npcs.forEach((npc) => this.spawnActor(npc.id, npc.char, npc.x, npc.y, "npc", openWander));
+    this.zone.npcs.forEach((npc) => {
+      if (npc.id === "saulo" && this.zone.id === "street" && store.hasFlag("sauloLaunched")) return;
+      this.spawnActor(npc.id, npc.char, npc.x, npc.y, "npc", openWander);
+    });
 
     this.threshold = false;
     this.pumpArmed = true;
@@ -1944,15 +1947,52 @@ export class WorldScene extends Phaser.Scene {
       await this.say(storyLines.sauloKey[lang]);
       store.addItem("key");
       bus.emit("toast", { title: t(lang, "toastItem"), body: itemCopy[lang].key.name });
+      await this.launchSaulo();
       return;
     }
     if (store.hasFlag("rescued_koda") && !store.hasFlag("dinnerAsked")) {
       store.setFlag("dinnerAsked");
       await this.say(storyLines.dinner[lang].slice(0, 2));
+      await this.launchSaulo();
       return;
     }
     await this.say(dialogues.saulo[lang]);
     this.grant("identity");
+    await this.launchSaulo();
+  }
+
+  private async launchSaulo(): Promise<void> {
+    if (this.zone.id !== "street" || this.rave || store.hasFlag("sauloLaunched")) return;
+    const actor = this.actors.find((item) => item.id === "saulo" && item.sprite.active);
+    if (!actor) return;
+    actor.paused = true;
+    store.setFlag("sauloLaunched");
+    store.setUiLock(true);
+    const sparks: Phaser.GameObjects.Arc[] = [];
+    for (let i = 0; i < 8; i += 1) {
+      const spark = this.add.circle(actor.sprite.x + (i - 3.5) * 6, actor.sprite.y - 4, 3, i % 2 ? 0xfcee0a : 0x7af7ff, 1);
+      spark.setDepth(actor.sprite.y + 1);
+      sparks.push(spark);
+      this.tweens.add({ targets: spark, y: spark.y - 18 - i * 2, alpha: 0, duration: 280, ease: "Cubic.easeOut" });
+    }
+    actor.sprite.setTint(0xfff4a8);
+    await new Promise((resolve) => this.time.delayedCall(320, resolve));
+    actor.sprite.clearTint();
+    const top = this.cameras.main.worldView.y - 220;
+    await new Promise<void>((resolve) => {
+      this.tweens.add({
+        targets: actor.sprite,
+        y: top,
+        duration: 980,
+        ease: "Cubic.easeIn",
+        onUpdate: () => actor.sprite.setDepth(9500),
+        onComplete: () => resolve(),
+      });
+    });
+    sparks.forEach((spark) => spark.destroy());
+    actor.sprite.destroy();
+    this.actors = this.actors.filter((item) => item.id !== "saulo");
+    store.setUiLock(false);
   }
 
   private async photoBeat(): Promise<void> {
