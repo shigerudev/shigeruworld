@@ -9,6 +9,7 @@ import { withNyxName } from "./state/store";
 import { Hud } from "./ui/Hud";
 import { DialogueBox } from "./ui/DialogueBox";
 import { ItemReveal } from "./ui/ItemReveal";
+import { ItemMenu } from "./ui/ItemMenu";
 import { ShigeruGear } from "./ui/ShigeruGear";
 import { HugoPC } from "./ui/HugoPC";
 import { TouchControls } from "./ui/TouchControls";
@@ -173,6 +174,7 @@ export default function App() {
           />
           <DialogueBox />
           <ItemReveal />
+          <ItemMenu />
           <StoryOverlays />
           {gear && <ShigeruGear onClose={closeGear} />}
           {pc && <HugoPC onClose={closePc} />}

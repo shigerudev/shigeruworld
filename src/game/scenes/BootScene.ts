@@ -37,7 +37,10 @@ export class BootScene extends Phaser.Scene {
     ];
     audio.forEach((key) => this.load.audio(key, `./assets/audio/${key}.ogg`));
     this.load.spritesheet("fx_fireworks", "./assets/fx/fireworks.png", { frameWidth: 96, frameHeight: 72 });
+    this.load.spritesheet("player_throw", "./assets/sprites_clean/player_throw_sheet.png", { frameWidth: 64, frameHeight: 64 });
+    this.load.spritesheet("tutuke_fetch", "./assets/sprites_clean/tutuke_fetch_sheet.png", { frameWidth: 64, frameHeight: 64 });
     this.load.image("apt_corner_plant", "./game/props/apt_corner_plant.png");
+    this.load.image("red_ball", "./game/props/red_ball.png");
   }
 
   create(): void {

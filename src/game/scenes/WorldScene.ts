@@ -1241,14 +1241,289 @@ export class WorldScene extends Phaser.Scene {
       return;
     }
     const lure = PET_LURE[id];
-    if (!lure || !store.hasItem(lure)) {
+    if (!lure) {
       await this.say([{ speaker: "system", portrait: id, text: `${petCopy[lang][id].hint} ${t(lang, "missingLure")}` }]);
       return;
     }
+    const chosen = await this.choosePetItem(id);
+    if (!chosen) return;
+    if (chosen !== lure) {
+      await this.rejectPetItem(id);
+      return;
+    }
+    if (!store.hasItem(lure)) {
+      await this.say([{ speaker: "system", portrait: id, text: `${petCopy[lang][id].hint} ${t(lang, "missingLure")}` }]);
+      return;
+    }
+    if (id === "tutuke") await this.playTutukeFetch();
+    else await this.acceptPetItem(id);
     store.setFollowing(id);
     this.playSfx("sfx_pet_rescue", 0.7);
     bus.emit("toast", { title: t(lang, "toastPet"), body: petCopy[lang][id].name });
     await this.say(storyLines.follow[lang]);
+  }
+
+  private choosePetItem(pet: PetId): Promise<ItemId | null> {
+    store.setUiLock(true);
+    return new Promise((resolve) => {
+      const off = bus.on("item-menu:done", (payload) => {
+        off();
+        store.setUiLock(false);
+        resolve((payload as ItemId | null) ?? null);
+      });
+      const lures: ItemId[] = ["bone", "churu", "dish", "laser"];
+      const items = [...store.data.items];
+      lures.forEach((item) => {
+        if (!items.includes(item)) items.push(item);
+      });
+      bus.emit("item-menu", { pet, items });
+    });
+  }
+
+  private async rejectPetItem(id: PetId): Promise<void> {
+    const lang = store.data.lang;
+    const lines: Record<PetId, { es: string; en: string }> = {
+      tutuke: { es: "¡Guau! Eso no es mi pelota. Me voy a otra parte del parque.", en: "Woof! That is not my ball. I am going somewhere else in the park." },
+      sajani: { es: "¡Guau! Esa no es la comida de doña Tala. Me voy a otra parte del parque.", en: "Woof! That is not doña Tala's food. I am going somewhere else in the park." },
+      isis: { es: "¡Miau! Ese no es el Churu de la tía Paola. Me voy a otra parte del parque.", en: "Meow! That is not Tía Paola's Churu. I am going somewhere else in the park." },
+      mew: { es: "¡Miau! Ese no es el láser de Orsy. Me voy a otra parte del parque.", en: "Meow! That is not Orsy's laser. I am going somewhere else in the park." },
+      chispita: { es: "", en: "" },
+      nube: { es: "", en: "" },
+      koda: { es: "", en: "" },
+      axolux: { es: "", en: "" },
+      noctis: { es: "", en: "" },
+      byte: { es: "", en: "" },
+    };
+    await this.say([{ speaker: id, portrait: id, text: lines[id][lang] }]);
+    await this.fleePet(id);
+  }
+
+  private async acceptPetItem(id: PetId): Promise<void> {
+    const lang = store.data.lang;
+    const lines: Record<PetId, { es: string; en: string }> = {
+      tutuke: { es: "¡Guau!", en: "Woof!" },
+      sajani: { es: "¡Guau! La comida de doña Tala. Ahora te sigo.", en: "Woof! Doña Tala's food. I will follow you now." },
+      isis: { es: "¡Miau! El Churu de la tía Paola. Ahora te sigo.", en: "Meow! Tía Paola's Churu. I will follow you now." },
+      mew: { es: "¡Miau! El láser de Orsy. Ahora te sigo.", en: "Meow! Orsy's laser. I will follow you now." },
+      chispita: { es: "", en: "" },
+      nube: { es: "", en: "" },
+      koda: { es: "", en: "" },
+      axolux: { es: "", en: "" },
+      noctis: { es: "", en: "" },
+      byte: { es: "", en: "" },
+    };
+    const cat = id === "mew" || id === "isis";
+    this.playSfx(cat ? "sfx_meow" : "sfx_bark", 0.7);
+    await this.say([{ speaker: id, portrait: id, text: lines[id][lang] }]);
+  }
+
+  private async fleePet(id: PetId): Promise<void> {
+    const actor = this.actors.find((item) => item.id === id);
+    if (!actor) return;
+    const spot = this.reachableFleeSpot(actor);
+    actor.paused = true;
+    await this.runActorTo(actor, spot.x, spot.y, 260);
+    if (Math.hypot(actor.sprite.x - spot.x, actor.sprite.y - spot.y) > 24 && !this.blocked(spot.x, spot.y, actor)) {
+      actor.sprite.x = spot.x;
+      actor.sprite.y = spot.y;
+      actor.sprite.setDepth(spot.y);
+    }
+    actor.homeX = actor.sprite.x;
+    actor.homeY = actor.sprite.y;
+    actor.paused = false;
+  }
+
+  private reachableFleeSpot(actor: Actor): { x: number; y: number } {
+    const park = this.zone.id === "street";
+    const collect = (minAway: number) => {
+      const { w, h } = zoneSize(this.zone);
+      const options: Array<{ x: number; y: number }> = [];
+      const minY = park ? 1500 : 80;
+      const maxY = park ? Math.min(h - 80, 2940) : h - 40;
+      const minX = park ? 180 : 80;
+      const maxX = park ? w - 180 : w - 40;
+      for (let y = minY; y < maxY; y += 72) {
+        for (let x = minX; x < maxX; x += 72) {
+          const away = Math.hypot(x - actor.sprite.x, y - actor.sprite.y);
+          if (away < minAway) continue;
+          if (Math.hypot(x - this.player.x, y - this.player.y) < 180) continue;
+          if (this.blocked(x, y, actor)) continue;
+          if (!this.playerCanStandNear(x, y)) continue;
+          options.push({ x, y });
+        }
+      }
+      return options;
+    };
+    const options = collect(520);
+    const pool = options.length > 0 ? options : collect(320);
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    if (pick) return pick;
+    const fallback = this.freeSpot(actor.homeX, actor.homeY, actor.sprite.texture.key, "pet");
+    return fallback;
+  }
+
+  private playerCanStandNear(x: number, y: number): boolean {
+    const offsets = [
+      [0, 36],
+      [36, 0],
+      [-36, 0],
+      [0, -36],
+      [48, 48],
+      [-48, 48],
+    ];
+    return offsets.some(([dx, dy]) => !this.blocked(x + dx, y + dy, null));
+  }
+
+  private runActorTo(actor: Actor, tx: number, ty: number, speed: number): Promise<void> {
+    return new Promise((resolve) => {
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        resolve();
+      };
+      const step = () => {
+        if (finished) return;
+        if (!actor.sprite.active) {
+          finish();
+          return;
+        }
+        const dx = tx - actor.sprite.x;
+        const dy = ty - actor.sprite.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 10) {
+          actor.sprite.anims.stop();
+          const idleKey = actor.sprite.texture.key === "tutuke_fetch" ? "tutuke" : actor.sprite.texture.key;
+          actor.sprite.setFrame(this.idleFrame(idleKey, actor.facing));
+          finish();
+          return;
+        }
+        actor.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : dy < 0 ? "up" : "down";
+        const travel = Math.min(speed / 60, dist);
+        const nx = actor.sprite.x + (dx / dist) * travel;
+        const ny = actor.sprite.y + (dy / dist) * travel;
+        if (!this.blocked(nx, ny, actor)) {
+          actor.sprite.x = nx;
+          actor.sprite.y = ny;
+        } else if (!this.blocked(nx, actor.sprite.y, actor)) {
+          actor.sprite.x = nx;
+        } else if (!this.blocked(actor.sprite.x, ny, actor)) {
+          actor.sprite.y = ny;
+        } else if (!this.blocked(tx, ty, actor)) {
+          actor.sprite.x = tx;
+          actor.sprite.y = ty;
+        } else {
+          finish();
+          return;
+        }
+        actor.sprite.anims.play(`${actor.sprite.texture.key}-${actor.facing}`, true);
+        actor.sprite.setDepth(actor.sprite.y);
+        this.time.delayedCall(16, step);
+      };
+      step();
+      this.time.delayedCall(4500, finish);
+    });
+  }
+
+  private ensureFetchAnims(): void {
+    DIRS.forEach((dir, dirIndex) => {
+      const throwKey = `player_throw-${dir}`;
+      if (!this.anims.exists(throwKey)) {
+        this.anims.create({
+          key: throwKey,
+          frames: [0, 1, 2, 3].map((frame) => ({ key: "player_throw", frame: dirIndex * 4 + frame })),
+          frameRate: 8,
+          repeat: 0,
+        });
+      }
+      const fetchKey = `tutuke_fetch-${dir}`;
+      if (!this.anims.exists(fetchKey)) {
+        const frames = this.directionFrames("tutuke", dir);
+        this.anims.create({
+          key: fetchKey,
+          frames: frames.map((frame) => ({ key: "tutuke_fetch", frame })),
+          frameRate: 8,
+          repeat: -1,
+        });
+      }
+    });
+  }
+
+  private faceToward(sprite: Phaser.GameObjects.Sprite, x: number, y: number): Dir {
+    const dx = x - sprite.x;
+    const dy = y - sprite.y;
+    return Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : dy < 0 ? "up" : "down";
+  }
+
+  private async playTutukeFetch(): Promise<void> {
+    const actor = this.actors.find((item) => item.id === "tutuke");
+    if (!actor) return;
+    const lang = store.data.lang;
+    this.ensureFetchAnims();
+    actor.paused = true;
+    this.facing = this.faceToward(this.player, actor.sprite.x, actor.sprite.y);
+    actor.facing = this.faceToward(actor.sprite, this.player.x, this.player.y);
+    await this.say([
+      {
+        speaker: "player",
+        portrait: "player",
+        text: lang === "es" ? "¡Tutuke, atrapa la pelota!" : "Tutuke, catch the ball!",
+      },
+    ]);
+
+    const playerScale = this.player.scaleX;
+    this.player.setTexture("player_throw", this.facing === "down" ? 0 : this.facing === "up" ? 4 : this.facing === "left" ? 8 : 12);
+    this.player.setScale(playerScale);
+    this.player.anims.play(`player_throw-${this.facing}`, true);
+    await this.waitMs(420);
+
+    const land = this.ballLanding(actor);
+    const ball = this.add.image(this.player.x, this.player.y - 36, "red_ball").setDepth(this.player.y + 20).setScale(this.illustratedRoom() ? 2.2 : 1);
+    await this.tweenTo(ball, land.x, land.y - 18, 520);
+    this.player.anims.stop();
+    this.player.setTexture("player", this.idleFrame("player", this.facing));
+    this.player.setScale(playerScale);
+
+    await this.runActorTo(actor, land.x, land.y, 200);
+    const petScale = actor.sprite.scaleX;
+    actor.sprite.setTexture("tutuke_fetch", this.idleFrame("tutuke", actor.facing));
+    actor.sprite.setScale(petScale);
+    ball.destroy();
+    await this.runActorTo(actor, this.player.x, this.player.y + 28, 180);
+    actor.sprite.anims.stop();
+    actor.sprite.setTexture("tutuke", this.idleFrame("tutuke", "down"));
+    actor.sprite.setScale(petScale);
+    actor.facing = "down";
+    this.playSfx("sfx_bark", 0.7);
+    await this.say([{ speaker: "tutuke", portrait: "tutuke", text: lang === "es" ? "¡Guau! Traje la pelota." : "Woof! I brought the ball back." }]);
+  }
+
+  private ballLanding(actor: Actor): { x: number; y: number } {
+    const dx = actor.sprite.x - this.player.x;
+    const dy = actor.sprite.y - this.player.y;
+    const dist = Math.hypot(dx, dy) || 1;
+    const x = actor.sprite.x + (dx / dist) * 70;
+    const y = actor.sprite.y + (dy / dist) * 70;
+    if (!this.blocked(x, y, actor)) return { x, y };
+    return { x: actor.sprite.x, y: actor.sprite.y };
+  }
+
+  private tweenTo(target: Phaser.GameObjects.Image, x: number, y: number, duration: number): Promise<void> {
+    return new Promise((resolve) => {
+      this.tweens.add({
+        targets: target,
+        x,
+        y,
+        duration,
+        ease: "Sine.easeOut",
+        onUpdate: () => target.setDepth(target.y + 40),
+        onComplete: () => resolve(),
+      });
+    });
+  }
+
+  private waitMs(duration: number): Promise<void> {
+    return new Promise((resolve) => this.time.delayedCall(duration, () => resolve()));
   }
 
   private async talk(id: string): Promise<void> {
@@ -1728,15 +2003,6 @@ export class WorldScene extends Phaser.Scene {
       this.followPlayer(actor, dt);
       return;
     }
-    if (this.zone.id === "street" && ACT1_PETS.includes(actor.id as PetId) && store.data.following !== actor.id) {
-      const lure = PET_LURE[actor.id as PetId];
-      const ready = Boolean(lure && store.hasItem(lure));
-      const dist = Phaser.Math.Distance.Between(this.player.x, this.player.y, actor.sprite.x, actor.sprite.y);
-      if (!ready && dist < 160) {
-        this.shyAway(actor, dt);
-        return;
-      }
-    }
     this.updateActor(actor, dt);
   }
 
@@ -1759,22 +2025,6 @@ export class WorldScene extends Phaser.Scene {
     actor.sprite.y += (dy / dist) * step;
     actor.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : dy < 0 ? "up" : "down";
     actor.sprite.anims.play(`${actor.sprite.texture.key}-${actor.facing}`, true);
-  }
-
-  private shyAway(actor: Actor, dt: number): void {
-    const dx = actor.sprite.x - this.player.x;
-    const dy = actor.sprite.y - this.player.y;
-    const dist = Math.hypot(dx, dy) || 1;
-    const step = 70 * dt;
-    const nx = actor.sprite.x + (dx / dist) * step;
-    const ny = actor.sprite.y + (dy / dist) * step;
-    if (!this.blocked(nx, ny, actor)) {
-      actor.sprite.x = nx;
-      actor.sprite.y = ny;
-    }
-    actor.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : dy < 0 ? "up" : "down";
-    actor.sprite.anims.play(`${actor.sprite.texture.key}-${actor.facing}`, true);
-    actor.sprite.setDepth(actor.sprite.y);
   }
 
   private async maybeStreetIntro(): Promise<void> {
