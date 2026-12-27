@@ -40,6 +40,8 @@ export function Hud({ zone, rave, onGear }: Props) {
           ? t(lang, "objectiveThreshold")
           : flags.returnedWithChispita
           ? t(lang, "objectiveRug")
+          : flags.seeHugoAgain
+            ? t(lang, "objectiveSeeHugo")
           : flags.rescuerNamed
             ? t(lang, "objectiveAct2")
             : flags.therapyDone

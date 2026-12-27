@@ -114,12 +114,98 @@ export const storyLines = {
     es: [
       line("rescuer", "rescuer", "Te vi en otra ocasión, cuando ayudabas a las mascotas de Hugo. Me dio pena hablarte."),
       line("rescuer", "rescuer", "Esta vez Chispita, mi cachorro, se asustó con el carro y salió corriendo. Por favor, ayúdame a encontrarlo."),
-      line("rescuer", "rescuer", "¿Cómo quieres llamarme? Si no eliges, me dicen Luna."),
+      line("rescuer", "rescuer", "Soy rescatista de mascotas. ¿Cómo quieres llamarme? Si no eliges, me dicen Luna."),
     ],
     en: [
       line("rescuer", "rescuer", "I saw you on another occasion, while you were helping Hugo's pets. I was too shy to talk to you."),
       line("rescuer", "rescuer", "This time Chispita, my puppy, got scared of the car and ran off. Please help me find him."),
-      line("rescuer", "rescuer", "What would you like to call me? If you don't choose, they call me Luna."),
+      line("rescuer", "rescuer", "I am a pet rescuer. What would you like to call me? If you don't choose, they call me Luna."),
+    ],
+  },
+  rescuerBond: {
+    es: [
+      line("player", "player", "Qué coincidencia. Yo también rescato mascotas. Rescaté a las mascotas de Hugo y Amelia."),
+      line("rescuer", "rescuer", "¡Qué coincidencia! Hugo y Amelia son mis amigos. ¿Tú eres amigo de ellos?"),
+      line("player", "player", "No exactamente. Soy paciente de Hugo, y estoy tratando un tema muy delicado."),
+    ],
+    en: [
+      line("player", "player", "What a coincidence. I rescue pets too. I rescued Hugo and Amelia's pets."),
+      line("rescuer", "rescuer", "What a coincidence! Hugo and Amelia are my friends. Are you their friend?"),
+      line("player", "player", "Not exactly. I am Hugo's patient, and I am working through a very delicate issue."),
+    ],
+  },
+  nyxJealous: {
+    es: [line("nyx", "nyx", "Nyx: ¿Con quién estás hablando?")],
+    en: [line("nyx", "nyx", "Nyx: Who are you talking to?")],
+  },
+  nyxLove: {
+    es: [
+      line("player", "player", "Estoy hablando con una chica que busca a su cachorro, Nyx."),
+      line("nyx", "nyx", "Nyx: Ven, mírame. Yo soy quien ha estado contigo en tu soledad, cuando nadie más se quedaba."),
+      line("nyx", "nyx", "Nyx: Ella acaba de llegar. Yo conozco lo que sientes, y no quiero que alguien nuevo ocupe el lugar que yo cuidé."),
+      line("nyx", "nyx", "Nyx: Quédate conmigo. Recuerda que yo te acompañé cuando estabas solo."),
+    ],
+    en: [
+      line("player", "player", "I am talking with a girl who is looking for her puppy, Nyx."),
+      line("nyx", "nyx", "Nyx: Come here and look at me. I am the one who has been with you in your loneliness, when nobody else stayed."),
+      line("nyx", "nyx", "Nyx: She only just arrived. I know what you feel, and I do not want someone new to take the place I kept."),
+      line("nyx", "nyx", "Nyx: Stay with me. Remember that I stayed with you when you were alone."),
+    ],
+  },
+  nyxIgnored: {
+    es: [line("player", "player", "Ahora no, Nyx. Voy a ayudar a buscar a Chispita.")],
+    en: [line("player", "player", "Not now, Nyx. I am going to help look for Chispita.")],
+  },
+  nyxIgnoredLater: {
+    es: [line("player", "player", "Ahora no, Nyx. Voy a seguir con el rescate.")],
+    en: [line("player", "player", "Not now, Nyx. I am going to continue the rescue.")],
+  },
+  nyxAfterTalk: {
+    es: [line("player", "player", "Voy a seguir con el rescate, Nyx. Luego hablamos.")],
+    en: [line("player", "player", "I am going to continue the rescue, Nyx. We can talk later.")],
+  },
+  cheekKiss: {
+    es: [
+      line("rescuer", "rescuer", "Gracias por ayudarme a encontrar a Chispita, Nube y Koda."),
+      line("rescuer", "rescuer", "Te doy un beso en la mejilla. Gracias por no dejarme sola en este rescate."),
+    ],
+    en: [
+      line("rescuer", "rescuer", "Thank you for helping me find Chispita, Nube, and Koda."),
+      line("rescuer", "rescuer", "Here is a kiss on the cheek. Thank you for not leaving me alone in this rescue."),
+    ],
+  },
+  nyxAngryKiss: {
+    es: [
+      line("nyx", "nyx", "Nyx: ¡Lo escuché todo! ¿Un beso en la mejilla? ¿Después de que yo he estado contigo?"),
+      line("nyx", "nyx", "Nyx: No puedo creer que la dejes acercarse así. Estoy muy enojada."),
+      line("player", "player", "Necesito ver a Hugo otra vez. Él tiene que saber lo que pasó."),
+    ],
+    en: [
+      line("nyx", "nyx", "Nyx: I heard everything! A kiss on the cheek? After I have been the one with you?"),
+      line("nyx", "nyx", "Nyx: I cannot believe you let her come that close. I am very angry."),
+      line("player", "player", "I need to see Hugo again. He has to know what happened."),
+    ],
+  },
+  hugoAgain: {
+    es: [
+      line("hugo", "hugo_calm", "Volviste. Siéntate. Cuéntame qué pasó afuera."),
+      line("player", "player", "{rescuer} me dio un beso en la mejilla para agradecerme el rescate. Nyx lo escuchó todo y se enojó."),
+      line("hugo", "hugo", "Gracias por volver a verme. Cuando estés listo, la alfombra del tercer ojo sigue aquí."),
+    ],
+    en: [
+      line("hugo", "hugo_calm", "You came back. Sit down. Tell me what happened outside."),
+      line("player", "player", "{rescuer} kissed me on the cheek to thank me for the rescue. Nyx heard all of it and got angry."),
+      line("hugo", "hugo", "Thank you for coming to see me again. When you are ready, the third-eye rug is still here."),
+    ],
+  },
+  raveCallHome: {
+    es: [
+      line("hugo", "hugo", "Hola. Cuando puedan, vengan a la rave del Mundo Onírico."),
+      line("rescuer", "rescuer", "Vamos. Chispita, Nube y Koda ya están a salvo."),
+    ],
+    en: [
+      line("hugo", "hugo", "Hi. When you can, come to the Dreamworld rave."),
+      line("rescuer", "rescuer", "Let's go. Chispita, Nube, and Koda are already safe."),
     ],
   },
   chispitaLead: {

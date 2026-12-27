@@ -48,6 +48,8 @@ export class BootScene extends Phaser.Scene {
     this.load.spritesheet("koda_cage", "./game/props/koda_cage.png", { frameWidth: 48, frameHeight: 72 });
     this.load.spritesheet("koda_cage_bird", "./assets/sprites_clean/koda_cage_sheet.png", { frameWidth: 64, frameHeight: 64 });
     this.load.spritesheet("chispita_scared", "./assets/sprites_clean/chispita_scared_sheet.png", { frameWidth: 64, frameHeight: 64 });
+    this.load.spritesheet("koda_fly", "./assets/sprites_clean/koda_fly_sheet.png", { frameWidth: 64, frameHeight: 64 });
+    this.load.spritesheet("cheek_kiss", "./assets/sprites_clean/cheek_kiss_sheet.png", { frameWidth: 128, frameHeight: 64 });
   }
 
   create(): void {
@@ -106,6 +108,8 @@ export class BootScene extends Phaser.Scene {
       ].forEach(nearest);
       FX_SHEETS.forEach((sheet) => nearest(sheet.key));
       nearest("fx_fireworks");
+      nearest("koda_fly");
+      nearest("cheek_kiss");
       nearest("apt_corner_plant");
       SCENE_TEXTURES.forEach((texture) => nearest(texture.key));
       this.scene.start("world");

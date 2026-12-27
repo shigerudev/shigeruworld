@@ -144,6 +144,9 @@ export class WorldScene extends Phaser.Scene {
     this.cameras.main.fadeIn(280, 11, 15, 20);
     void this.maybeStreetIntro();
     if (store.data.zone === "street" && this.fourPetsHome() && !store.hasFlag("rescuerNamed")) void this.meetRescuer();
+    else void this.continueRescuerStory().then(() => {
+      if (store.data.zone === "apartment" && store.hasFlag("seeHugoAgain") && !store.hasFlag("returnedWithChispita")) void this.returnToHugo();
+    });
     void this.maybeEscape();
     if (new URLSearchParams(window.location.search).get("smoke") === "1") {
       (window as Window & { __SHIGERU_DEBUG?: unknown }).__SHIGERU_DEBUG = {
@@ -695,7 +698,35 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private idleFrame(char: string, dir: Dir): number {
+    if (char === "koda_fly") return { down: 0, up: 3, left: 6, right: 9 }[dir];
     return this.directionFrames(char, dir)[0];
+  }
+
+  private ensureKodaFlyAnims(): void {
+    const bases = { down: 0, up: 3, left: 6, right: 9 };
+    DIRS.forEach((dir) => {
+      const key = `koda_fly-${dir}`;
+      if (this.anims.exists(key)) return;
+      const base = bases[dir];
+      this.anims.create({
+        key,
+        frames: [base, base + 1, base + 2].map((frame) => ({ key: "koda_fly", frame })),
+        frameRate: 8,
+        repeat: -1,
+      });
+    });
+  }
+
+  private parkPetFollows(id: string): boolean {
+    return (id === "chispita" || id === "nube" || id === "koda") && store.hasFlag(`rescued_${id}`) && !store.hasFlag("returnedWithChispita");
+  }
+
+  private allParkPetsRescued(): boolean {
+    return store.hasFlag("rescued_chispita") && store.hasFlag("rescued_nube") && store.hasFlag("rescued_koda");
+  }
+
+  private storyAlreadyPastRescue(): boolean {
+    return store.hasFlag("returnedWithChispita") || store.hasFlag("dreamEntered") || store.hasFlag("hypnosisDone") || store.data.finaleSeen;
   }
 
   private ensureAnims(char: string): void {
@@ -881,7 +912,7 @@ export class WorldScene extends Phaser.Scene {
   private isFollowingPet(actor: Actor): boolean {
     if (actor.kind !== "pet") return false;
     if (store.data.following === actor.id) return true;
-    return actor.id === "chispita" && store.hasFlag("rescued_chispita") && !store.hasFlag("returnedWithChispita");
+    return this.parkPetFollows(actor.id);
   }
 
   /** Pets and Luna walk in the player's pocket. They must not block movement or steal E from the person or pet in front of them. */
@@ -1961,11 +1992,12 @@ export class WorldScene extends Phaser.Scene {
         this.spawnActor("rescuer", "chica_rescatista", slot.x, slot.y, "npc", 0);
       }
     }
-    if (store.hasFlag("rescued_chispita") && !store.hasFlag("returnedWithChispita") && this.zone.id !== "dream") {
-      if (!this.actors.some((actor) => actor.id === "chispita")) {
-        const slot = this.followerSpawn((store.data.following ? 1 : 0) + (store.hasFlag("rescuerNamed") ? 1 : 0));
-        this.spawnActor("chispita", "chispita", slot.x, slot.y, "pet", 0);
-      }
+    if (this.zone.id !== "dream") {
+      (["chispita", "nube", "koda"] as const).forEach((id) => {
+        if (!this.parkPetFollows(id) || this.actors.some((actor) => actor.id === id)) return;
+        const slot = this.followerSpawn(this.followerIds().indexOf(id));
+        this.spawnActor(id, id, slot.x, slot.y, "pet", 0);
+      });
     }
   }
 
@@ -1973,7 +2005,11 @@ export class WorldScene extends Phaser.Scene {
     const ids: string[] = [];
     if (store.data.following) ids.push(store.data.following);
     if (store.hasFlag("rescuerNamed") && !this.rave && this.zone.id !== "dream") ids.push("rescuer");
-    if (store.hasFlag("rescued_chispita") && !store.hasFlag("returnedWithChispita") && this.zone.id !== "dream") ids.push("chispita");
+    if (this.zone.id !== "dream") {
+      (["chispita", "nube", "koda"] as const).forEach((id) => {
+        if (this.parkPetFollows(id)) ids.push(id);
+      });
+    }
     return ids;
   }
 
@@ -2059,9 +2095,7 @@ export class WorldScene extends Phaser.Scene {
   private updateStoryActor(actor: Actor, dt: number): void {
     if (!actor.sprite.active) return;
     const followingPet = store.data.following === actor.id;
-    const companion =
-      actor.id === "rescuer" && store.hasFlag("rescuerNamed") ||
-      actor.id === "chispita" && store.hasFlag("rescued_chispita") && !store.hasFlag("returnedWithChispita");
+    const companion = (actor.id === "rescuer" && store.hasFlag("rescuerNamed")) || this.parkPetFollows(actor.id);
     if (followingPet || companion) {
       this.followPlayer(actor, dt);
       return;
@@ -2079,6 +2113,15 @@ export class WorldScene extends Phaser.Scene {
     actor.sprite.setDepth(actor.sprite.y);
     if (dist < 8) {
       actor.sprite.anims.stop();
+      if (actor.id === "koda") {
+        this.ensureKodaFlyAnims();
+        if (actor.sprite.texture.key !== "koda_fly") {
+          actor.sprite.setTexture("koda_fly", this.idleFrame("koda_fly", actor.facing));
+          actor.sprite.setScale(this.scaleFor("koda"));
+        }
+        actor.sprite.anims.play(`koda_fly-${actor.facing}`, true);
+        return;
+      }
       actor.sprite.setFrame(this.idleFrame(actor.sprite.texture.key, actor.facing));
       return;
     }
@@ -2087,6 +2130,15 @@ export class WorldScene extends Phaser.Scene {
     actor.sprite.x += (dx / dist) * step;
     actor.sprite.y += (dy / dist) * step;
     actor.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : dy < 0 ? "up" : "down";
+    if (actor.id === "koda") {
+      this.ensureKodaFlyAnims();
+      if (actor.sprite.texture.key !== "koda_fly") {
+        actor.sprite.setTexture("koda_fly", this.idleFrame("koda_fly", actor.facing));
+        actor.sprite.setScale(this.scaleFor("koda"));
+      }
+      actor.sprite.anims.play(`koda_fly-${actor.facing}`, true);
+      return;
+    }
     actor.sprite.anims.play(`${actor.sprite.texture.key}-${actor.facing}`, true);
   }
 
@@ -2187,10 +2239,15 @@ export class WorldScene extends Phaser.Scene {
     if (zone === "street") {
       await this.maybeStreetIntro();
       if (this.fourPetsHome() && !store.hasFlag("rescuerNamed")) await this.meetRescuer();
+      else await this.continueRescuerStory();
     }
     if (zone === "mami" && store.hasFlag("dinnerAsked") && !store.hasFlag("dinnerDone")) {
       await this.say(storyLines.dinner[store.data.lang]);
       store.setFlag("dinnerDone");
+    }
+    if (zone === "apartment") {
+      await this.continueRescuerStory();
+      if (store.hasFlag("seeHugoAgain") && !store.hasFlag("returnedWithChispita")) await this.returnToHugo();
     }
     if (zone === "apartment" && store.hasFlag("raveInvited") && !store.hasFlag("returnedWithChispita")) {
       store.setFlag("returnedWithChispita");
@@ -2461,8 +2518,100 @@ export class WorldScene extends Phaser.Scene {
     const name = (RESCUER_NAMES as readonly string[]).includes(choice) ? (choice as RescuerName) : "Luna";
     store.setRescuerName(name);
     store.setFlag("rescuerNamed");
+    await this.talkAfterIntroduction();
     this.storyBusy = false;
     this.loadZone("street", this.player.x, this.player.y, false);
+  }
+
+  private storyText(lines: DialogueLine[]): DialogueLine[] {
+    const rescuer = store.data.rescuerName;
+    return lines.map((entry) => ({ ...entry, text: entry.text.replaceAll("{rescuer}", rescuer) }));
+  }
+
+  private async continueRescuerStory(): Promise<void> {
+    if (this.storyBusy || this.storyAlreadyPastRescue()) return;
+    if (this.zone.id !== "street" && this.zone.id !== "apartment") return;
+    if (store.hasFlag("rescuerNamed") && !store.hasFlag("nyxIgnored")) {
+      this.storyBusy = true;
+      await this.talkAfterIntroduction();
+      this.storyBusy = false;
+    }
+    if (this.allParkPetsRescued() && !store.hasFlag("cheekKissDone")) await this.thankWithKiss();
+  }
+
+  private async talkAfterIntroduction(): Promise<void> {
+    if (store.hasFlag("nyxIgnored")) return;
+    const lang = store.data.lang;
+    const ai = store.data.nyxName;
+    await this.say(this.storyText(storyLines.rescuerBond[lang]));
+    await this.say(this.storyText(storyLines.nyxJealous[lang]));
+    let talked = false;
+    while (true) {
+      const choice = await this.ask(
+        talked
+          ? lang === "es"
+            ? { talk: `Seguir hablando con ${ai}`, ignore: "Seguir con el rescate" }
+            : { talk: `Keep talking with ${ai}`, ignore: "Continue the rescue" }
+          : lang === "es"
+            ? { talk: `Hablar con ${ai}`, ignore: `Ignorar a ${ai}` }
+            : { talk: `Talk to ${ai}`, ignore: `Ignore ${ai}` },
+        "nyx",
+        "nyx",
+        lang === "es" ? `${ai}: ¿Vas a contestarme?` : `${ai}: Are you going to answer me?`,
+      );
+      if (choice === "ignore") break;
+      talked = true;
+      await this.say(this.storyText(storyLines.nyxLove[lang]));
+    }
+    const closing = talked
+      ? storyLines.nyxAfterTalk[lang]
+      : store.hasFlag("rescued_chispita")
+        ? storyLines.nyxIgnoredLater[lang]
+        : storyLines.nyxIgnored[lang];
+    await this.say(this.storyText(closing));
+    store.setFlag("nyxIgnored");
+  }
+
+  private async thankWithKiss(): Promise<void> {
+    if (store.hasFlag("cheekKissDone") || this.storyAlreadyPastRescue()) return;
+    this.storyBusy = true;
+    const lang = store.data.lang;
+    await this.say(this.storyText(storyLines.cheekKiss[lang]));
+    await this.playCheekKiss();
+    await this.say(this.storyText(storyLines.nyxAngryKiss[lang]));
+    store.setFlag("cheekKissDone");
+    store.setFlag("seeHugoAgain");
+    this.storyBusy = false;
+  }
+
+  private async playCheekKiss(): Promise<void> {
+    const girl = this.actors.find((actor) => actor.id === "rescuer");
+    const scale = this.scaleFor("player");
+    const girlOnLeft = Boolean(girl && girl.sprite.x < this.player.x);
+    const kiss = this.add
+      .sprite(this.player.x + (girlOnLeft ? -28 : 28) * scale, this.player.y, "cheek_kiss", 0)
+      .setOrigin(0.5, FEET_ORIGIN)
+      .setScale(scale)
+      .setFlipX(girlOnLeft)
+      .setDepth(this.player.y + 4);
+    this.player.setVisible(false);
+    girl?.sprite.setVisible(false);
+    for (let frame = 0; frame < 4; frame += 1) {
+      kiss.setFrame(frame);
+      await new Promise((resolve) => this.time.delayedCall(280, resolve));
+    }
+    kiss.destroy();
+    this.player.setVisible(true);
+    girl?.sprite.setVisible(true);
+  }
+
+  private async returnToHugo(): Promise<void> {
+    if (!store.hasFlag("seeHugoAgain") || store.hasFlag("returnedWithChispita")) return;
+    this.storyBusy = true;
+    store.setFlag("returnedWithChispita");
+    this.loadZone("apartment", this.player.x, this.player.y, false);
+    await this.say(this.storyText(storyLines.hugoAgain[store.data.lang]));
+    this.storyBusy = false;
   }
 
   /** Girl and Chispita walk in, a car honks, and Chispita runs into the park. */
@@ -2663,6 +2812,10 @@ export class WorldScene extends Phaser.Scene {
       await this.say([{ speaker: "system", portrait: "rescuer", text: lang === "es" ? "Primero encuentra a la chica que busca a Chispita." : "First find the girl looking for Chispita." }]);
       return;
     }
+    if (!store.hasFlag("nyxIgnored") && !this.storyAlreadyPastRescue()) {
+      await this.talkAfterIntroduction();
+      if (!store.hasFlag("nyxIgnored")) return;
+    }
     if (id === "nube" && !store.hasFlag("rescued_chispita")) return;
     if (id === "koda" && !store.hasFlag("rescued_nube")) {
       await this.say(storyLines.cageWaitNube[lang]);
@@ -2683,14 +2836,16 @@ export class WorldScene extends Phaser.Scene {
     store.setFlag(`rescued_${id}`);
     store.rescuePet(id);
     const actor = this.actors.find((item) => item.id === id);
-    if (actor && id !== "chispita") {
-      actor.sprite.destroy();
-      this.actors = this.actors.filter((item) => item.id !== id);
-    }
+    if (actor) actor.wander = 0;
     if (id === "koda") this.paintCagedBird();
+    if (!this.actors.some((item) => item.id === id)) {
+      const slot = this.followerSpawn(this.followerIds().length);
+      this.spawnActor(id, id, slot.x, slot.y, "pet", 0);
+    }
     this.playSfx("sfx_pet_rescue", 0.7);
     await this.say(id === "chispita" ? storyLines.chispitaDone[lang] : id === "nube" ? storyLines.nubeDone[lang] : storyLines.kodaDone[lang]);
     this.refreshStreetRescues();
+    if (this.allParkPetsRescued()) await this.thankWithKiss();
     await this.maybeInvite();
   }
 
@@ -2808,7 +2963,7 @@ export class WorldScene extends Phaser.Scene {
     this.storyBusy = true;
     store.setFlag("raveInvited");
     this.playSfx("sfx_shigerugear_ping", 0.6);
-    await this.say(storyLines.raveCall[store.data.lang]);
+    await this.say(store.hasFlag("returnedWithChispita") ? storyLines.raveCallHome[store.data.lang] : storyLines.raveCall[store.data.lang]);
     this.storyBusy = false;
   }
 
