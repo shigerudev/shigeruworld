@@ -864,10 +864,10 @@ export const SCENES: Record<string, SceneDef> = {
         "phase": 0,
         "solids": [
           {
-            "x": 474,
-            "y": 667,
-            "w": 383,
-            "h": 78
+            "x": 442,
+            "y": 478,
+            "w": 448,
+            "h": 294
           }
         ]
       },
@@ -2363,9 +2363,9 @@ export const SCENES: Record<string, SceneDef> = {
         "solids": [
           {
             "x": 1255,
-            "y": 505,
-            "w": 179,
-            "h": 291
+            "y": 547,
+            "w": 233,
+            "h": 248
           }
         ]
       },
@@ -2384,9 +2384,9 @@ export const SCENES: Record<string, SceneDef> = {
         "solids": [
           {
             "x": 1135,
-            "y": 591,
-            "w": 119,
-            "h": 209
+            "y": 633,
+            "w": 120,
+            "h": 166
           }
         ]
       },
@@ -2556,7 +2556,7 @@ export const SCENES: Record<string, SceneDef> = {
         "id": "capitol_lounge_table_0",
         "name": "capitol_lounge_table",
         "key": "scene_05_capitol_props_static_capitol_lounge_table_png",
-        "x": 252,
+        "x": 334,
         "y": 754,
         "w": 136,
         "h": 138,
@@ -2566,7 +2566,7 @@ export const SCENES: Record<string, SceneDef> = {
         "phase": 0,
         "solids": [
           {
-            "x": 258,
+            "x": 340,
             "y": 760,
             "w": 124,
             "h": 132
@@ -2738,7 +2738,7 @@ export const SCENES: Record<string, SceneDef> = {
         "id": "mami_coffee_mug_0",
         "name": "mami_coffee_mug",
         "key": "scene_01_mami_house_props_animated_mami_coffee_mug_sheet_png",
-        "x": 296,
+        "x": 378,
         "y": 740,
         "w": 46,
         "h": 62,

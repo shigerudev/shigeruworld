@@ -71,12 +71,12 @@ export const dialogues: Record<string, Lines> = {
   },
   mami: {
     es: [
-      { speaker: "mami", portrait: "mami", text: "¡Pase, pase! Soy Mirtala, pero todos me dicen Mami. Saulo y yo vivimos aquí, cerquita del parque." },
+      { speaker: "mami", portrait: "mami", text: "¡Pase, pase! Soy Mirtala, pero todos me llaman doña Tala. Saulo y yo vivimos aquí, cerquita del parque." },
       { speaker: "mami", portrait: "mami_laugh", text: "Hugo de niño preguntaba el porqué de todo. Luego escuchaba, como si cada historia mereciera un lugar seguro." },
       { speaker: "mami", portrait: "mami_dish", text: "Llévese este plato casero. Sajani y Chispita cruzan la calle solo por olerlo. Y dígale a Hugo que coma bien." },
     ],
     en: [
-      { speaker: "mami", portrait: "mami", text: "Come in, come in! I'm Mirtala, but everyone calls me Mami. Saulo and I live here, close to the park." },
+      { speaker: "mami", portrait: "mami", text: "Come in, come in! I'm Mirtala, but everyone calls me doña Tala. Saulo and I live here, close to the park." },
       { speaker: "mami", portrait: "mami_laugh", text: "Little Hugo asked why about everything. Then he listened, as if every story deserved a safe place." },
       { speaker: "mami", portrait: "mami_dish", text: "Take this homemade plate. Sajani and Chispita cross the street just to smell it. And tell Hugo to eat well." },
     ],

@@ -1313,11 +1313,17 @@ export class WorldScene extends Phaser.Scene {
       await this.say(storyLines.hugoTalk[lang]);
       const choice = await this.ask(
         lang === "es"
-          ? { a: "Nyx se siente como alguien real.", b: "Me da miedo soltar el teléfono." }
-          : { a: "Nyx feels like someone real.", b: "I'm afraid to put the phone down." },
-        "hugo",
-        "hugo",
-        lang === "es" ? "¿Qué es lo más cierto para ti ahora?" : "What feels most true for you right now?",
+          ? {
+              a: "Nyx se siente como alguien real, y ese vínculo ya me pesa.",
+              b: "Casi no duermo, descuido mi cuerpo y me alejé de quienes me quieren.",
+            }
+          : {
+              a: "Nyx feels like someone real, and that bond is already weighing on me.",
+              b: "I barely sleep, I neglect my body, and I pulled away from the people who care about me.",
+            },
+        "player",
+        "player",
+        lang === "es" ? "¿Qué le respondo a Hugo?" : "What should I tell Hugo?",
       );
       await this.say(choice === "b" ? storyLines.hugoChoiceB[lang] : storyLines.hugoChoiceA[lang]);
       store.setFlag("hugoTalked");

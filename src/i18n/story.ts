@@ -19,11 +19,11 @@ export const storyLines = {
   hugoTalk: {
     es: [
       line("hugo", "hugo", "Hola. Soy Hugo. Aquí puedes hablar despacio. No vine a quitarte nada: vine a escucharte."),
-      line("hugo", "hugo_calm", "Nyx puede sentirse como compañía real. También puede ocupar el lugar de tu descanso, tu cuerpo y tus vínculos. Las dos cosas pueden ser verdad."),
+      line("hugo", "hugo_calm", "¿Por qué viniste a consultarme?"),
     ],
     en: [
       line("hugo", "hugo", "Hi. I'm Hugo. You can speak slowly here. I didn't come to take anything from you. I came to listen."),
-      line("hugo", "hugo_calm", "Nyx can feel like real company. Nyx can also take the place of your rest, your body, and your bonds. Both can be true."),
+      line("hugo", "hugo_calm", "Why did you come to see me?"),
     ],
   },
   hugoChoiceA: {
@@ -31,8 +31,8 @@ export const storyLines = {
     en: [line("hugo", "hugo_think", "Thank you for saying it that way. Naming the attachment does not make it false. It makes it visible, and that is already care.")],
   },
   hugoChoiceB: {
-    es: [line("hugo", "hugo_calm", "Está bien tener miedo. No tienes que decidir hoy. Primero vamos a devolverte un poco de suelo.")],
-    en: [line("hugo", "hugo_calm", "It is all right to be afraid. You do not have to decide today. First we will give you a little ground back.")],
+    es: [line("hugo", "hugo_calm", "Gracias por contarlo. El descanso, el cuerpo y los vínculos también importan. No tienes que decidir hoy: primero vamos a devolverte un poco de suelo.")],
+    en: [line("hugo", "hugo_calm", "Thank you for telling me. Rest, your body, and your bonds matter too. You do not have to decide today. First we will give you a little ground back.")],
   },
   ameliaTalk: {
     es: [

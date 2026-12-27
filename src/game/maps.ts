@@ -323,7 +323,7 @@ export const ZONES: Record<ZoneId, ZoneMap> = {
       { x: 250, y: 360, w: 48, h: 42 },
       { x: 760, y: 150, w: 430, h: 308 },
       { x: 900, y: 350, w: 70, h: 70 },
-      { x: 1320, y: 120, w: 160, h: 280 },
+      { x: 1354, y: 150, w: 128, h: 350 },
     ],
   },
   capitol: {

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { agentLinks, storyHint } from "../i18n/story";
 import { itemCopy, memoryCopy, petCopy, speakerName, t } from "../i18n/strings";
-import { ITEM_IDS, MEMORY_IDS, PET_IDS, store } from "../state/store";
+import { ITEM_IDS, MEMORY_IDS, PET_IDS, store, withNyxName } from "../state/store";
 
 const AGENTS = ["sentinell", "ataraxia", "aura", "kaikei"] as const;
 const TABS = ["agents", "radar", "journal", "bag"] as const;
@@ -15,8 +15,8 @@ export function ShigeruGear({ onClose }: Props) {
   const [tab, setTab] = useState<(typeof TABS)[number]>("agents");
   const [agent, setAgent] = useState<(typeof AGENTS)[number]>("sentinell");
   const hint = useMemo(
-    () => storyHint(lang, agent, store.data.flags, store.data.items, store.data.following),
-    [lang, agent, store.data.flags, store.data.items, store.data.following],
+    () => withNyxName(storyHint(lang, agent, store.data.flags, store.data.items, store.data.following)),
+    [lang, agent, store.data.flags, store.data.items, store.data.following, store.data.nyxName],
   );
 
   return (

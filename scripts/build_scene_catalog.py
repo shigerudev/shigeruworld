@@ -176,9 +176,9 @@ def apply_surgical_fixes(scenes: dict) -> None:
     # Apartment reuses these ids, so only the Brossnet placements are updated.
     for item in scenes["brossnet"]["placements"]:
         if item["id"] == "apt_sofa_right":
-            item["solids"] = [{"x": 1255, "y": 505, "w": 179, "h": 291}]
+            item["solids"] = [{"x": 1255, "y": 547, "w": 233, "h": 248}]
         if item["id"] == "apt_coffee_table_right":
-            item["solids"] = [{"x": 1135, "y": 591, "w": 119, "h": 209}]
+            item["solids"] = [{"x": 1135, "y": 633, "w": 120, "h": 166}]
 
     mug = by_id["mami_coffee_mug_table"]
     mug["depth"] = 801
@@ -188,9 +188,10 @@ def apply_surgical_fixes(scenes: dict) -> None:
     sofa["solids"] = [{"x": 96, "y": 820, "w": 222, "h": 112}]
 
     table = by_id["capitol_lounge_table_0"]
-    table["solids"] = [{"x": 258, "y": 760, "w": 124, "h": 132}]
-
+    table["x"] = 334
+    table["solids"] = [{"x": 340, "y": 760, "w": 124, "h": 132}]
     capitol_mug = by_id["mami_coffee_mug_0"]
+    capitol_mug["x"] = 378
     capitol_mug["depth"] = 893
 
     vending = by_id["capitol_vending_0"]
