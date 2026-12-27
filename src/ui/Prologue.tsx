@@ -142,7 +142,7 @@ export function Prologue({ onDone }: Props) {
     const drawH = image.naturalHeight * scale;
     const offsetY = (rect.height - drawH) / 2;
     sleeper.style.left = `${115 * scale}px`;
-    sleeper.style.top = `${offsetY + 270 * scale}px`;
+    sleeper.style.top = `${offsetY + 200 * scale}px`;
     sleeper.style.width = `${140 * scale}px`;
     sleeper.style.height = `${186 * scale}px`;
   };
