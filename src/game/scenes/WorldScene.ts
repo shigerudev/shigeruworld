@@ -81,6 +81,8 @@ export class WorldScene extends Phaser.Scene {
   private trail: Array<{ x: number; y: number; t: number; facing: Dir }> = [];
   private shiftHeld = { left: false, right: false };
   private leafTimers: Phaser.Time.TimerEvent[] = [];
+  private dinnerBits: Phaser.GameObjects.GameObject[] = [];
+  private dinnerHidden: Array<Phaser.GameObjects.Sprite | Phaser.GameObjects.Image> = [];
   private portals: Array<{
     body: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image;
     upper: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image;
@@ -2947,12 +2949,110 @@ export class WorldScene extends Phaser.Scene {
   private async runDinner(): Promise<void> {
     if (!store.dateReady() || store.hasFlag("dinnerDone") || this.storyBusy) return;
     this.storyBusy = true;
-    const lines = store.hasFlag("sauloLaunched") ? storyLines.dinnerAway[store.data.lang] : storyLines.dinnerHome[store.data.lang];
+    const sauloAway = store.hasFlag("sauloLaunched");
+    this.showDinnerScene(sauloAway);
+    const lines = sauloAway ? storyLines.dinnerAway[store.data.lang] : storyLines.dinnerHome[store.data.lang];
     await this.say(lines);
+    if (sauloAway) this.seatAngryMami();
     await this.waitOverlay("dinner", "dinner:done");
+    this.clearDinnerScene();
     store.setFlag("dinnerDone");
     this.storyBusy = false;
     await this.maybeInvite();
+  }
+
+  private showDinnerScene(sauloAway: boolean): void {
+    this.clearDinnerScene();
+    this.ensureDinnerAnims();
+    this.children.list.forEach((child) => {
+      if (!(child instanceof Phaser.GameObjects.Image) && !(child instanceof Phaser.GameObjects.Sprite)) return;
+      if (child.texture.key === "scene_01_mami_house_props_static_mami_dining_table_png") {
+        child.setVisible(false);
+        this.dinnerHidden.push(child);
+      }
+    });
+    this.player.setVisible(false);
+    this.actors.forEach((actor) => {
+      actor.sprite.setVisible(false);
+      this.dinnerHidden.push(actor.sprite);
+    });
+
+    const table = this.add.image(438, 465, "dinner_table").setOrigin(0, 0).setDisplaySize(456, 316).setDepth(745);
+    this.dinnerBits.push(table);
+    if (sauloAway) {
+      const angry = this.add.image(612, 430, "dinner_mami_angry").setOrigin(0, 0).setDisplaySize(48, 80).setDepth(760);
+      angry.setName("dinner-angry-mami");
+      this.dinnerBits.push(angry);
+    } else {
+      this.dinnerBits.push(this.addDinnerEater("dinner_mami", 568, 436, 760));
+    }
+    this.dinnerBits.push(this.addDinnerEater("dinner_dax", 707, 436, 762));
+    if (!sauloAway) this.dinnerBits.push(this.addDinnerEater("dinner_saulo", 472, 558, 780));
+    this.dinnerBits.push(this.addDinnerEater("dinner_player", 570, 638, 820));
+    this.dinnerBits.push(this.addDinnerEater("dinner_girl", 713, 638, 822));
+    this.dinnerBits.push(this.add.image(548, 683, "dinner_chair_left").setOrigin(0, 0).setDisplaySize(88, 96).setDepth(860));
+    this.dinnerBits.push(this.add.image(690, 683, "dinner_chair_right").setOrigin(0, 0).setDisplaySize(88, 96).setDepth(862));
+    this.dinnerBits.push(this.addDinnerSteam(576, 580));
+    this.dinnerBits.push(this.addDinnerSteam(652, 588));
+    this.cameras.main.stopFollow();
+    this.cameras.main.centerOn(666, 600);
+  }
+
+  private seatAngryMami(): void {
+    const angry = this.dinnerBits.find((bit) => bit.name === "dinner-angry-mami");
+    angry?.destroy();
+    this.dinnerBits = this.dinnerBits.filter((bit) => bit !== angry);
+    this.dinnerBits.push(this.addDinnerEater("dinner_mami", 568, 436, 760));
+  }
+
+  private addDinnerEater(key: string, x: number, y: number, depth: number): Phaser.GameObjects.Sprite {
+    const sprite = this.add.sprite(x, y, key, 0).setOrigin(0, 0).setDepth(depth);
+    sprite.play(`${key}-eat`);
+    return sprite;
+  }
+
+  private addDinnerSteam(x: number, y: number): Phaser.GameObjects.Sprite {
+    const steam = this.add.sprite(x, y, "dinner_steam", 0).setOrigin(0.5, 1).setDepth(900);
+    steam.play("dinner-steam");
+    return steam;
+  }
+
+  private ensureDinnerAnims(): void {
+    (["dinner_mami", "dinner_dax", "dinner_saulo", "dinner_player", "dinner_girl"] as const).forEach((key) => {
+      const anim = `${key}-eat`;
+      if (this.anims.exists(anim)) return;
+      this.anims.create({
+        key: anim,
+        frames: this.anims.generateFrameNumbers(key, { start: 0, end: 3 }),
+        frameRate: 3,
+        repeat: -1,
+      });
+    });
+    if (!this.anims.exists("dinner-steam")) {
+      this.anims.create({
+        key: "dinner-steam",
+        frames: this.anims.generateFrameNumbers("dinner_steam", { start: 0, end: 3 }),
+        frameRate: 4,
+        repeat: -1,
+      });
+    }
+  }
+
+  private clearDinnerScene(): void {
+    this.dinnerBits.forEach((bit) => bit.destroy());
+    this.dinnerBits = [];
+    this.dinnerHidden.forEach((sprite) => {
+      if (sprite.active) sprite.setVisible(true);
+    });
+    this.dinnerHidden = [];
+    if (!this.player) return;
+    this.player.setVisible(true);
+    if (this.blocked(this.player.x, this.player.y, null)) {
+      this.player.setPosition(778, 900);
+      store.setPosition("mami", 778, 900);
+    }
+    this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
+    this.applyMaxZoomOut();
   }
 
   private async talkRescuer(): Promise<void> {

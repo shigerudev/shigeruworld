@@ -62,14 +62,7 @@ export function StoryOverlays() {
     return (
       <div className="story-polaroid" data-testid="brossnet-photo">
         <div className="polaroid-frame photo-cast">
-          <img className="photo-asset" src="./game/props/brossnet_photo.png" alt="" onError={(event) => { event.currentTarget.style.display = "none"; }} />
-          <div className="photo-fallback">
-            <img src="./game/portraits/nube.png" alt="" />
-            <img src="./game/portraits/player.png" alt="" />
-            <img src="./game/portraits/rescuer.png" alt="" />
-            <img src="./game/portraits/chispita.png" alt="" />
-            <img src="./game/portraits/koda.png" alt="" />
-          </div>
+          <img className="photo-asset" src="./game/props/brossnet_photo.png" alt="" />
           <p>{store.data.rescuerName}</p>
         </div>
         <button
@@ -85,18 +78,8 @@ export function StoryOverlays() {
     );
   }
   if (overlay.kind === "dinner") {
-    const sauloAway = store.hasFlag("sauloLaunched");
     return (
       <div className="story-dinner" data-testid="dinner-scene">
-        <img className="dinner-asset" src="./game/props/dinner_scene.png" alt="" onError={(event) => { event.currentTarget.style.display = "none"; }} />
-        <div className="dinner-cast">
-          <img src="./game/portraits/mami_dish.png" alt="" />
-          <img src="./game/portraits/dax.png" alt="" />
-          <img src="./game/portraits/player.png" alt="" />
-          <img src="./game/portraits/rescuer.png" alt="" />
-          {!sauloAway && <img src="./game/portraits/saulo.png" alt="" />}
-        </div>
-        <p>{sauloAway ? (lang === "es" ? "Saulo no está en la mesa." : "Saulo is not at the table.") : (lang === "es" ? "Saulo está en la cena." : "Saulo is at dinner.")}</p>
         <button
           className="btn primary"
           data-testid="dinner-continue"

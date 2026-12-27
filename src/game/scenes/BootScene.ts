@@ -52,6 +52,16 @@ export class BootScene extends Phaser.Scene {
     this.load.spritesheet("chispita_scared", "./assets/sprites_clean/chispita_scared_sheet.png", { frameWidth: 64, frameHeight: 64 });
     this.load.spritesheet("koda_fly", "./assets/sprites_clean/koda_fly_sheet.png", { frameWidth: 64, frameHeight: 64 });
     this.load.spritesheet("cheek_kiss", "./assets/sprites_clean/cheek_kiss_sheet.png", { frameWidth: 128, frameHeight: 64 });
+    this.load.image("dinner_table", "./game/dinner/table_food.png");
+    this.load.image("dinner_chair_left", "./game/dinner/chairs/chair_near_left.png");
+    this.load.image("dinner_chair_right", "./game/dinner/chairs/chair_near_right.png");
+    this.load.image("dinner_mami_angry", "./game/dinner/mami_angry/hands_on_hips.png");
+    this.load.spritesheet("dinner_mami", "./game/dinner/seated/mami.png", { frameWidth: 41, frameHeight: 84 });
+    this.load.spritesheet("dinner_dax", "./game/dinner/seated/dax.png", { frameWidth: 42, frameHeight: 84 });
+    this.load.spritesheet("dinner_saulo", "./game/dinner/seated/saulo.png", { frameWidth: 36, frameHeight: 70 });
+    this.load.spritesheet("dinner_player", "./game/dinner/seated/player.png", { frameWidth: 44, frameHeight: 84 });
+    this.load.spritesheet("dinner_girl", "./game/dinner/seated/girl.png", { frameWidth: 42, frameHeight: 84 });
+    this.load.spritesheet("dinner_steam", "./game/dinner/steam/steam_sheet.png", { frameWidth: 23, frameHeight: 26 });
   }
 
   create(): void {
@@ -116,6 +126,18 @@ export class BootScene extends Phaser.Scene {
       nearest("street_car");
       nearest("street_car_honk");
       nearest("street_car_beam");
+      [
+        "dinner_table",
+        "dinner_chair_left",
+        "dinner_chair_right",
+        "dinner_mami_angry",
+        "dinner_mami",
+        "dinner_dax",
+        "dinner_saulo",
+        "dinner_player",
+        "dinner_girl",
+        "dinner_steam",
+      ].forEach(nearest);
       SCENE_TEXTURES.forEach((texture) => nearest(texture.key));
       this.scene.start("world");
     });

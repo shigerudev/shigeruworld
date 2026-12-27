@@ -314,14 +314,14 @@ export const storyLines = {
   },
   dinnerAway: {
     es: [
-      line("mami", "mami", "¿Y Saulo? Le dije que no se fuera lejos. Cuando lo encuentre, le voy a pegar."),
+      line("mami", "mami_angry", "¿Y Saulo? Le dije que no se fuera lejos. Cuando lo encuentre, le voy a pegar."),
       line("dax", "dax", "Yo sé a dónde voló, mami."),
-      line("mami", "mami_dish", "Bueno. Siéntense. Hay pierna, arroz, ponche y ensalada. Coman."),
+      line("mami", "mami_angry", "Bueno. Siéntense. Hay pierna, arroz, ponche y ensalada. Coman."),
     ],
     en: [
-      line("mami", "mami", "Where is Saulo? I told him not to go far. When I find him, I am going to hit him."),
+      line("mami", "mami_angry", "Where is Saulo? I told him not to go far. When I find him, I am going to hit him."),
       line("dax", "dax", "I know where he flew, Mami."),
-      line("mami", "mami_dish", "All right. Sit down. There is roast pork, rice, punch, and salad. Eat."),
+      line("mami", "mami_angry", "All right. Sit down. There is roast pork, rice, punch, and salad. Eat."),
     ],
   },
   dinnerHome: {
