@@ -32,6 +32,8 @@ export class BootScene extends Phaser.Scene {
       "sfx_meow",
       "sfx_bark",
       "sfx_firework",
+      "sfx_firework_rocket",
+      "sfx_firework_boom",
     ];
     audio.forEach((key) => this.load.audio(key, `./assets/audio/${key}.ogg`));
     this.load.spritesheet("fx_fireworks", "./assets/fx/fireworks.png", { frameWidth: 96, frameHeight: 72 });

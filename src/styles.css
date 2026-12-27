@@ -470,6 +470,39 @@ canvas { image-rendering: pixelated; }
   gap: 4px;
   border-color: var(--magenta);
 }
+.item-reveal {
+  position: absolute;
+  inset: 0;
+  z-index: 16;
+  display: grid;
+  place-items: center;
+  background: rgba(5, 5, 5, 0.62);
+}
+.item-reveal-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 22px 28px 18px;
+  background: rgba(11, 15, 20, 0.94);
+  border: 2px solid var(--yellow);
+  min-width: min(320px, calc(100% - 32px));
+}
+.item-reveal-card img {
+  width: min(220px, 46vw);
+  height: min(220px, 46vw);
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.item-reveal-card strong {
+  color: var(--yellow);
+  font-size: 28px;
+  text-align: center;
+}
+.item-reveal-card span {
+  color: var(--cyan);
+  font-size: 14px;
+}
 .touch { display: none; }
 @media (max-width: 900px), (pointer: coarse) {
   .touch {

@@ -52,33 +52,39 @@ export const storyLines = {
     es: [line("amelia", "amelia_soft", "Claro. A veces solo hace falta un lugar donde el teléfono no sea la única voz.")],
     en: [line("amelia", "amelia_soft", "Of course. Sometimes you only need a place where the phone is not the only voice.")],
   },
-  escape: {
+  escapeHugo: {
     es: [
-      line("hugo", "hugo_think", "¡Esos fuegos artificiales! Los estallidos los asustaron."),
-      line("amelia", "amelia_soft", "¡Tutuke, Sajani, Isis y Mew salieron corriendo por la puerta!"),
+      line("hugo", "hugo_worried", "¡Esos fuegos artificiales! Los estallidos los asustaron."),
       line("hugo", "hugo_worried", "¡Tráemelos a todos!"),
-      line("amelia", "amelia_soft", "Por favor, ayúdame a traerlos a casa. Ve con distintas personas y consigue los objetos que ayudarán a atraer a las mascotas."),
-      line("amelia", "amelia_soft", "Toma esta pelota roja para atraer a Tutuke. Tráelos de uno en uno."),
     ],
     en: [
-      line("hugo", "hugo_think", "Those fireworks! The explosions frightened them."),
-      line("amelia", "amelia_soft", "Tutuke, Sajani, Isis, and Mew ran out through the door!"),
+      line("hugo", "hugo_worried", "Those fireworks! The explosions frightened them."),
       line("hugo", "hugo_worried", "Bring them all back!"),
-      line("amelia", "amelia_soft", "Please help me bring them home. Go to different people and get the items that will help attract the pets."),
-      line("amelia", "amelia_soft", "Take this red ball to attract Tutuke. Bring them back one at a time."),
+    ],
+  },
+  escapeAmelia: {
+    es: [
+      line("amelia", "amelia_worried", "¡Tutuke, Sajani, Isis y Mew salieron corriendo por la puerta!"),
+      line("amelia", "amelia_worried", "Por favor, ayúdame a traerlos a casa. Ve con distintas personas y consigue los objetos que ayudarán a atraer a las mascotas."),
+      line("amelia", "amelia_worried", "Toma esta pelota roja para atraer a Tutuke. Tráelos de uno en uno."),
+    ],
+    en: [
+      line("amelia", "amelia_worried", "Tutuke, Sajani, Isis, and Mew ran out through the door!"),
+      line("amelia", "amelia_worried", "Please help me bring them home. Go to different people and get the items that will help attract the pets."),
+      line("amelia", "amelia_worried", "Take this red ball to attract Tutuke. Bring them back one at a time."),
     ],
   },
   gear: {
-    es: [line("hugo", "hugo", "Toma el ShigeruGear. Sentinell, Ataraxia, Kaikei y Aura te van a orientar con su especialidad, no a decidir por ti.")],
-    en: [line("hugo", "hugo", "Take the ShigeruGear. Sentinell, Ataraxia, Kaikei, and Aura will guide you with their specialty. They will not decide for you.")],
+    es: [line("hugo", "hugo_worried", "Toma el ShigeruGear. Sentinell, Ataraxia, Kaikei y Aura te van a orientar con su especialidad, no a decidir por ti.")],
+    en: [line("hugo", "hugo_worried", "Take the ShigeruGear. Sentinell, Ataraxia, Kaikei, and Aura will guide you with their specialty. They will not decide for you.")],
   },
   hugoWorried: {
     es: [line("hugo", "hugo_worried", "Estoy preocupado. ¡Tráemelos a todos!")],
     en: [line("hugo", "hugo_worried", "I'm worried. Bring them all back!")],
   },
   ameliaConcern: {
-    es: [line("amelia", "amelia_soft", "Estoy preocupada. Por favor, ayúdame a traerlos a casa, de uno en uno.")],
-    en: [line("amelia", "amelia_soft", "I'm worried. Please help me bring them home, one at a time.")],
+    es: [line("amelia", "amelia_worried", "Estoy preocupada. Por favor, ayúdame a traerlos a casa, de uno en uno.")],
+    en: [line("amelia", "amelia_worried", "I'm worried. Please help me bring them home, one at a time.")],
   },
   follow: {
     es: [line("system", "player", "Ahora te sigue. Llévala de vuelta al apartamento de Hugo.")],
