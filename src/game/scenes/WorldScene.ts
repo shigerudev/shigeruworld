@@ -1256,6 +1256,7 @@ export class WorldScene extends Phaser.Scene {
       return;
     }
     if (id === "tutuke") await this.playTutukeFetch();
+    else if (id === "sajani") await this.playSajaniEat();
     else await this.acceptPetItem(id);
     store.setFollowing(id);
     this.playSfx("sfx_pet_rescue", 0.7);
@@ -1449,6 +1450,57 @@ export class WorldScene extends Phaser.Scene {
     const dx = x - sprite.x;
     const dy = y - sprite.y;
     return Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : dy < 0 ? "up" : "down";
+  }
+
+  private ensureSajaniEatAnims(): void {
+    (["left", "right"] as const).forEach((dir, dirIndex) => {
+      const key = `sajani_eat-${dir}`;
+      if (this.anims.exists(key)) return;
+      this.anims.create({
+        key,
+        frames: [0, 1, 2, 3].map((frame) => ({ key: "sajani_eat", frame: dirIndex * 4 + frame })),
+        frameRate: 6,
+        repeat: -1,
+      });
+    });
+  }
+
+  private async playSajaniEat(): Promise<void> {
+    const actor = this.actors.find((item) => item.id === "sajani");
+    if (!actor) return;
+    const lang = store.data.lang;
+    actor.paused = true;
+    actor.facing = this.faceToward(actor.sprite, this.player.x, this.player.y);
+    this.playSfx("sfx_bark", 0.7);
+    await this.say([
+      {
+        speaker: "sajani",
+        portrait: "sajani",
+        text: lang === "es" ? "¡La comida de la abuelita, mi favorita!" : "Grandma's food, my favorite!",
+      },
+    ]);
+
+    const scale = actor.sprite.scaleX;
+    const dir = actor.facing === "left" ? "left" : "right";
+    const plate = this.add
+      .sprite(actor.sprite.x + (dir === "left" ? -22 : 22), actor.sprite.y + 4, "sajani_plate", 0)
+      .setDepth(actor.sprite.y + 3)
+      .setScale(Math.max(scale * 1.35, 1.15));
+    this.ensureSajaniEatAnims();
+    actor.sprite.anims.stop();
+    actor.sprite.setTexture("sajani_eat", dir === "left" ? 0 : 4);
+    actor.sprite.setScale(scale);
+    actor.sprite.anims.play(`sajani_eat-${dir}`, true);
+    for (let frame = 1; frame <= 3; frame++) {
+      await this.waitMs(620);
+      plate.setFrame(frame);
+    }
+    await this.waitMs(480);
+    actor.sprite.anims.stop();
+    actor.sprite.setTexture("sajani", this.idleFrame("sajani", "down"));
+    actor.sprite.setScale(scale);
+    actor.facing = "down";
+    plate.destroy();
   }
 
   private async playTutukeFetch(): Promise<void> {
