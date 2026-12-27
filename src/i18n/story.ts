@@ -56,23 +56,29 @@ export const storyLines = {
     es: [
       line("hugo", "hugo_think", "¡Esos fuegos artificiales! Los estallidos los asustaron."),
       line("amelia", "amelia_soft", "¡Tutuke, Sajani, Isis y Mew salieron corriendo por la puerta!"),
-      line("hugo", "hugo", "¿Me ayudas a encontrarlos?"),
+      line("hugo", "hugo_worried", "¡Tráemelos a todos!"),
+      line("amelia", "amelia_soft", "Por favor, ayúdame a traerlos a casa. Ve con distintas personas y consigue los objetos que ayudarán a atraer a las mascotas."),
+      line("amelia", "amelia_soft", "Toma esta pelota roja para atraer a Tutuke. Tráelos de uno en uno."),
     ],
     en: [
       line("hugo", "hugo_think", "Those fireworks! The explosions frightened them."),
       line("amelia", "amelia_soft", "Tutuke, Sajani, Isis, and Mew ran out through the door!"),
-      line("hugo", "hugo", "Will you help me find them?"),
+      line("hugo", "hugo_worried", "Bring them all back!"),
+      line("amelia", "amelia_soft", "Please help me bring them home. Go to different people and get the items that will help attract the pets."),
+      line("amelia", "amelia_soft", "Take this red ball to attract Tutuke. Bring them back one at a time."),
     ],
   },
   gear: {
-    es: [
-      line("hugo", "hugo", "Toma el ShigeruGear. Sentinell, Ataraxia, Kaikei y Aura te van a orientar con su especialidad, no a decidir por ti."),
-      line("hugo", "hugo_calm", "Tráelos de uno en uno. Cuando una mascota confíe, te seguirá hasta aquí."),
-    ],
-    en: [
-      line("hugo", "hugo", "Take the ShigeruGear. Sentinell, Ataraxia, Kaikei, and Aura will guide you with their specialty. They will not decide for you."),
-      line("hugo", "hugo_calm", "Bring them home one by one. When a pet trusts you, they will follow you back here."),
-    ],
+    es: [line("hugo", "hugo", "Toma el ShigeruGear. Sentinell, Ataraxia, Kaikei y Aura te van a orientar con su especialidad, no a decidir por ti.")],
+    en: [line("hugo", "hugo", "Take the ShigeruGear. Sentinell, Ataraxia, Kaikei, and Aura will guide you with their specialty. They will not decide for you.")],
+  },
+  hugoWorried: {
+    es: [line("hugo", "hugo_worried", "Estoy preocupado. ¡Tráemelos a todos!")],
+    en: [line("hugo", "hugo_worried", "I'm worried. Bring them all back!")],
+  },
+  ameliaConcern: {
+    es: [line("amelia", "amelia_soft", "Estoy preocupada. Por favor, ayúdame a traerlos a casa, de uno en uno.")],
+    en: [line("amelia", "amelia_soft", "I'm worried. Please help me bring them home, one at a time.")],
   },
   follow: {
     es: [line("system", "player", "Ahora te sigue. Llévala de vuelta al apartamento de Hugo.")],
@@ -260,7 +266,7 @@ export function storyHint(lang: Lang, agent: string, flags: Record<string, boole
     return es ? "Lleva el láser al arbusto donde se esconde Mew. La jaula de Koda y el arenero de Saulo siguen en mi mapa." : "Take the laser to the bush where Mew is hiding. Koda's cage and Saulo's sandbox are still on my map.";
   }
   if (agent === "ataraxia") {
-    if (!flags.home_tutuke) return es ? "Tutuke busca juego y vínculo. El hueso del apartamento le dice que puede confiar." : "Tutuke wants play and connection. The bone in the apartment tells him he can trust you.";
+    if (!flags.home_tutuke) return es ? "Tutuke busca juego y vínculo. La pelota roja de Amelia le dice que puede confiar." : "Tutuke wants play and connection. Amelia's red ball tells him he can trust you.";
     if (!flags.rescued_chispita) return es ? "La chica rescatista y Chispita están asustados. Acércate sin prisa: el vínculo se lee en la calma." : "The rescuer girl and Chispita are frightened. Approach slowly: the bond shows up in calm.";
     return es ? "En el Mundo Onírico, Noctis es la Sombra, Byte es la Persona y Axolux es el Niño Interior." : "In the Dreamworld, Noctis is the Shadow, Byte is the Persona, and Axolux is the Inner Child.";
   }

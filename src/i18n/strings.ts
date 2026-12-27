@@ -263,7 +263,7 @@ export const memoryCopy: Record<Lang, Record<MemoryId, { title: string; body: st
 
 export const petCopy: Record<Lang, Record<PetId, { name: string; hint: string; lure: ItemId }>> = {
   es: {
-    tutuke: { name: "Tutuke", hint: "Perrito tan-y-blanco. Sigue el olor de un hueso.", lure: "bone" },
+    tutuke: { name: "Tutuke", hint: "Perrito tan-y-blanco. Sigue su pelota roja.", lure: "bone" },
     mew: { name: "Mew", hint: "Se esconde en un arbusto del parque. El láser de Brossnet la hace salir.", lure: "laser" },
     isis: { name: "Isis", hint: "Ragdoll crema. El Churu de Paola en Capitol la atrae.", lure: "churu" },
     sajani: { name: "Sajani", hint: "Perrita salchicha café. La comida casera de Mami la llama.", lure: "dish" },
@@ -275,7 +275,7 @@ export const petCopy: Record<Lang, Record<PetId, { name: string; hint: string; l
     byte: { name: "Byte", hint: "Gata holográfica de Java e IA. Sigue el núcleo USB.", lure: "usb" },
   },
   en: {
-    tutuke: { name: "Tutuke", hint: "Small tan-and-white dog. He follows the scent of a bone.", lure: "bone" },
+    tutuke: { name: "Tutuke", hint: "Small tan-and-white dog. He follows his red ball.", lure: "bone" },
     mew: { name: "Mew", hint: "She hides in a park bush. The Brossnet laser pointer coaxes her out.", lure: "laser" },
     isis: { name: "Isis", hint: "Cream Ragdoll. Paola's Churu at Capitol draws her close.", lure: "churu" },
     sajani: { name: "Sajani", hint: "Brown dachshund. Mami's homemade food calls her.", lure: "dish" },
@@ -290,7 +290,7 @@ export const petCopy: Record<Lang, Record<PetId, { name: string; hint: string; l
 
 export const itemCopy: Record<Lang, Record<ItemId, { name: string; body: string }>> = {
   es: {
-    bone: { name: "Hueso", body: "Un premio sencillo. Tutuke no puede resistirlo." },
+    bone: { name: "Pelota roja", body: "La pelota de Tutuke. Él vuelve cuando la reconoce." },
     laser: { name: "Puntero láser", body: "Un punto rojo. Orsy y Neih lo guardan en Brossnet para sacar a Mew del arbusto." },
     yarn: { name: "Ovillo", body: "Lana suave para Mew y Nube." },
     coffee: { name: "Café de Hugo", body: "La taza de siempre, todavía tibia de ideas." },
@@ -306,7 +306,7 @@ export const itemCopy: Record<Lang, Record<ItemId, { name: string; body: string 
     key: { name: "Llave del arenero", body: "Saulo la encontró bajo la arena. Abre la jaula de Koda." },
   },
   en: {
-    bone: { name: "Bone", body: "A simple treat. Tutuke cannot resist it." },
+    bone: { name: "Red ball", body: "Tutuke's ball. He comes back when he recognizes it." },
     laser: { name: "Laser pointer", body: "A red dot. Orsy and Neih keep it at Brossnet to coax Mew from the bush." },
     yarn: { name: "Yarn", body: "Soft wool for Mew and Nube." },
     coffee: { name: "Hugo's coffee", body: "The usual mug, still warm with ideas." },

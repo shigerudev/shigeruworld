@@ -143,6 +143,7 @@ export class WorldScene extends Phaser.Scene {
     this.loadZone(store.data.zone, store.data.x, store.data.y, false);
     this.cameras.main.fadeIn(280, 11, 15, 20);
     void this.maybeStreetIntro();
+    void this.maybeEscape();
     if (new URLSearchParams(window.location.search).get("smoke") === "1") {
       (window as Window & { __SHIGERU_DEBUG?: unknown }).__SHIGERU_DEBUG = {
         state: () => store.data,
@@ -347,6 +348,7 @@ export class WorldScene extends Phaser.Scene {
     this.playBgm(this.rave ? "bgm_dreamworld_rave" : this.zone.bgm);
     bus.emit("zone", { zone: id, rave: this.rave });
     if (fade) this.cameras.main.fadeIn(260, 11, 15, 20);
+    if (id === "apartment") void this.maybeEscape();
   }
 
   private ensureSceneAnim(key: string): string | null {
@@ -1364,16 +1366,19 @@ export class WorldScene extends Phaser.Scene {
       await this.maybeEscape();
       return;
     }
-    if (!store.data.hasGear && store.hasFlag("escaped")) {
+    if (!store.hasFlag("escaped")) {
+      await this.maybeEscape();
+      return;
+    }
+    if (!store.data.hasGear) {
       await this.handGear();
       return;
     }
-    if (store.hasFlag("escaped")) await this.giveBone("hugo");
     if (store.hasFlag("therapyDone")) {
       await this.say(dialogues.hugoMenuPhilosophy[lang]);
       return;
     }
-    await this.say(storyLines.gear[lang].slice(1));
+    await this.say(storyLines.hugoWorried[lang]);
   }
 
   private async useSpot(id: string): Promise<void> {
@@ -1904,11 +1909,26 @@ export class WorldScene extends Phaser.Scene {
     this.loadZone("apartment", this.player.x, this.player.y, false);
   }
 
-  private async maybeEscape(): Promise<void> {
-    if (!store.hasFlag("hugoTalked") || !store.hasFlag("ameliaTalked") || store.hasFlag("escaped")) return;
+  private escapeTask: Promise<void> | null = null;
+
+  private maybeEscape(): Promise<void> {
+    if (this.escapeTask) return this.escapeTask;
+    this.escapeTask = this.runEscape().finally(() => {
+      this.escapeTask = null;
+    });
+    return this.escapeTask;
+  }
+
+  private async runEscape(): Promise<void> {
+    if (this.zone.id !== "apartment" || !store.hasFlag("hugoTalked")) return;
+    if (store.hasFlag("escaped")) {
+      if (!store.hasItem("bone")) this.giveRedBall();
+      return;
+    }
     await this.playFireworks();
-    await this.say(storyLines.escape[store.data.lang]);
     store.setFlag("escaped");
+    await this.say(storyLines.escape[store.data.lang]);
+    this.giveRedBall();
     await this.handGear();
   }
 
@@ -1983,11 +2003,29 @@ export class WorldScene extends Phaser.Scene {
     store.setFlag("hugo");
     this.playSfx("sfx_shigerugear_ping", 0.6);
     bus.emit("toast", { title: t(store.data.lang, "toastGear"), body: "ShigeruGear" });
-    await this.giveBone("hugo");
   }
 
   private async talkAmelia(): Promise<void> {
     const lang = store.data.lang;
+    if (store.hasFlag("hugoTalked") && !store.hasFlag("escaped")) {
+      await this.maybeEscape();
+      return;
+    }
+    if (store.hasFlag("escaped")) {
+      if (!store.hasItem("bone")) {
+        await this.say([
+          {
+            speaker: "amelia",
+            portrait: "amelia_soft",
+            text: lang === "es" ? "Toma esta pelota roja para atraer a Tutuke. Tráelos de uno en uno." : "Take this red ball to attract Tutuke. Bring them back one at a time.",
+          },
+        ]);
+        this.giveRedBall();
+        return;
+      }
+      await this.say(storyLines.ameliaConcern[lang]);
+      return;
+    }
     if (!store.hasFlag("ameliaTalked")) {
       await this.say(storyLines.ameliaTalk[lang]);
       const choice = await this.ask(
@@ -1999,25 +2037,15 @@ export class WorldScene extends Phaser.Scene {
       await this.say(choice === "b" ? storyLines.ameliaChoiceB[lang] : storyLines.ameliaChoiceA[lang]);
       store.setFlag("ameliaTalked");
       this.grant("identity");
-      await this.maybeEscape();
       return;
     }
     await this.say(dialogues.amelia[lang]);
-    if (store.hasFlag("escaped")) await this.giveBone("amelia");
   }
 
-  private async giveBone(speaker: "hugo" | "amelia"): Promise<void> {
+  private giveRedBall(): void {
     if (!store.hasFlag("escaped") || store.hasItem("bone")) return;
-    const lang = store.data.lang;
-    await this.say([
-      {
-        speaker,
-        portrait: speaker === "amelia" ? "amelia_warm" : "hugo",
-        text: lang === "es" ? "Toma este hueso. Tutuke vuelve cuando lo reconoce." : "Take this bone. Tutuke comes back when he recognizes it.",
-      },
-    ]);
     store.addItem("bone");
-    bus.emit("toast", { title: t(lang, "toastItem"), body: itemCopy[lang].bone.name });
+    bus.emit("toast", { title: t(store.data.lang, "toastItem"), body: itemCopy[store.data.lang].bone.name });
   }
 
   private giveLaser(): void {
