@@ -549,7 +549,7 @@ canvas { image-rendering: pixelated; }
   padding: 52px 16px 20px;
 }
 .prologue.phone-open:has(.prologue-voices) .nyx-stage { padding-bottom: 188px; }
-.prologue .nyx-phone { width: min(320px, calc(100vw - 32px), calc((100dvh - 88px) * 1024 / 1536)); }
+.prologue .nyx-phone { width: min(340px, calc(100vw - 32px), calc((100dvh - 88px) * 1024 / 1536)); }
 .prologue.phone-open:has(.prologue-voices) .nyx-phone {
   width: min(350px, calc(100vw - 32px), calc((100dvh - 220px) * 1024 / 1536));
 }

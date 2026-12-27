@@ -13,6 +13,7 @@ export interface PrologueSave {
   sleep: PrologueSleep;
   worry: PrologueWorry;
   who: PrologueWho;
+  bonded: boolean;
 }
 
 export const MEMORY_IDS = [
@@ -133,6 +134,7 @@ function freshPrologue(): PrologueSave {
     sleep: "awake",
     worry: "work",
     who: "nobody",
+    bonded: false,
   };
 }
 
@@ -168,6 +170,7 @@ function readPrologue(parsed: Partial<SaveData>): PrologueSave {
       sleep: sleeps.includes(saved.sleep) ? saved.sleep : "awake",
       worry: worries.includes(saved.worry) ? saved.worry : "work",
       who: whos.includes(saved.who) ? saved.who : "nobody",
+      bonded: Boolean(saved.bonded),
     };
   }
   if (parsed.started && mainGameStarted(parsed)) return { ...fallback, done: true, name: cleanNyxName(parsed.nyxName) };

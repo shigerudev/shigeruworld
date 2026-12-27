@@ -36,6 +36,8 @@ type Step =
   | "daysFriend"
   | "daysChoice"
   | "months"
+  | "lovePlayer"
+  | "loveNyx"
   | "suspicion"
   | "agree"
   | "doubt"
@@ -52,14 +54,14 @@ type Step =
 
 const ORDER: Step[] = [
   "arrive", "offer", "install", "setup", "setupTone", "sleep", "sleepReply", "worry", "worryReply",
-  "who", "whoReply", "trust", "days", "daysFriend", "daysChoice", "months", "suspicion", "agree",
+  "who", "whoReply", "trust", "days", "daysFriend", "daysChoice", "months", "lovePlayer", "loveNyx", "suspicion", "agree",
   "doubt", "doubtReply", "outside", "outside2", "outside3", "realize", "refuse", "stillHere",
   "search", "result", "consider",
 ];
 
 const PHONE_STEPS = new Set<Step>([
   "offer", "install", "setup", "setupTone", "sleep", "sleepReply", "worry", "worryReply", "who", "whoReply",
-  "trust", "daysFriend", "daysChoice", "suspicion", "agree", "doubt", "doubtReply", "outside", "outside2",
+  "trust", "daysFriend", "daysChoice", "lovePlayer", "loveNyx", "suspicion", "agree", "doubt", "doubtReply", "outside", "outside2",
   "outside3", "refuse", "stillHere", "search", "result",
 ]);
 
@@ -80,15 +82,17 @@ function sceneStep(step: Step): string {
   return step;
 }
 
-function savedStep(value: string): Step {
-  return ORDER.includes(value as Step) ? value as Step : "arrive";
+function savedStep(value: string, bonded: boolean): Step {
+  const step = ORDER.includes(value as Step) ? value as Step : "arrive";
+  if (!bonded && ORDER.indexOf(step) > ORDER.indexOf("months") && step !== "lovePlayer" && step !== "loveNyx") return "lovePlayer";
+  return step;
 }
 
 export function Prologue({ onDone }: Props) {
   const lang = store.data.lang;
   const copy = prologueCopy(lang);
   const saved = store.data.prologue;
-  const [step, setStep] = useState<Step>(() => savedStep(saved.step));
+  const [step, setStep] = useState<Step>(() => savedStep(saved.step, saved.bonded));
   const [progress, setProgress] = useState(0);
   const [nameDraft, setNameDraft] = useState(saved.name || "Nyx");
   const [tone, setTone] = useState<NyxTone>(saved.tone);
@@ -139,6 +143,7 @@ export function Prologue({ onDone }: Props) {
       sleep: answers.sleep,
       worry: answers.worry,
       who: answers.who,
+      bonded: ORDER.indexOf(step) > ORDER.indexOf("loveNyx"),
     });
   }, [step, nameDraft, answers]);
 
@@ -255,6 +260,8 @@ export function Prologue({ onDone }: Props) {
         { id: "ignore", label: copy.ignoreFriend(name) },
       ],
     };
+    if (step === "lovePlayer") return { ask: copy.loveAsk(name) };
+    if (step === "loveNyx") return { ask: copy.loveReply(name) };
     if (step === "suspicion") return { ask: copy.suspicionAsk(name) };
     if (step === "agree") return { ask: monthsAgree(lang, name, answers) };
     if (step === "doubt") return { ask: copy.doubt(name) };
@@ -269,7 +276,7 @@ export function Prologue({ onDone }: Props) {
   }, [answers, copy, lang, name, step]);
 
   const phoneMessages: NyxMessage[] = chat
-    ? [{ from: step === "suspicion" || step === "doubt" ? "player" : "nyx", text: chat.ask }]
+    ? [{ from: step === "lovePlayer" || step === "suspicion" || step === "doubt" ? "player" : "nyx", text: chat.ask }]
     : [];
 
   return (
