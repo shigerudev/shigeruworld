@@ -1271,11 +1271,7 @@ export class WorldScene extends Phaser.Scene {
         store.setUiLock(false);
         resolve((payload as ItemId | null) ?? null);
       });
-      const lures: ItemId[] = ["bone", "churu", "dish", "laser"];
-      const items = [...store.data.items];
-      lures.forEach((item) => {
-        if (!items.includes(item)) items.push(item);
-      });
+      const items = store.data.items.filter((item, index, list) => list.indexOf(item) === index);
       bus.emit("item-menu", { pet, items });
     });
   }

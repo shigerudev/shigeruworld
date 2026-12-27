@@ -12,7 +12,18 @@ interface MenuPayload {
 export function ItemMenu() {
   const [menu, setMenu] = useState<MenuPayload | null>(null);
 
-  useEffect(() => bus.on("item-menu", (payload) => setMenu(payload as MenuPayload)), []);
+  useEffect(
+    () =>
+      bus.on("item-menu", (payload) => {
+        const next = payload as MenuPayload;
+        const owned = store.data.items;
+        setMenu({
+          pet: next.pet,
+          items: next.items.filter((item, index, list) => owned.includes(item) && list.indexOf(item) === index),
+        });
+      }),
+    [],
+  );
 
   useEffect(() => {
     if (!menu) return;
