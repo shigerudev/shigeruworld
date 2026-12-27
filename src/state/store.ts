@@ -63,8 +63,12 @@ export const ITEM_IDS = [
   "key",
 ] as const;
 
-export const RESCUER_NAMES = ["Luna", "Maya", "Cielo"] as const;
-export type RescuerName = (typeof RESCUER_NAMES)[number];
+export type RescuerName = string;
+
+export function cleanRescuerName(value: unknown): string {
+  if (typeof value !== "string") return "";
+  return value.replace(/\s+/g, " ").trim().slice(0, 12);
+}
 
 export type MemoryId = (typeof MEMORY_IDS)[number];
 export type PetId = (typeof PET_IDS)[number];
@@ -120,7 +124,7 @@ function freshSave(lang: Lang, muted: boolean): SaveData {
     started: false,
     finaleSeen: false,
     layout: 4,
-    rescuerName: "Luna",
+    rescuerName: "",
     following: null,
     nyxName: "Nyx",
     prologue: freshPrologue(),
@@ -209,7 +213,7 @@ function loadSave(): SaveData {
       items: parsed.items ?? [],
       flags: parsed.flags ?? {},
       layout: 4,
-      rescuerName: RESCUER_NAMES.includes(parsed.rescuerName as RescuerName) ? parsed.rescuerName : "Luna",
+      rescuerName: cleanRescuerName(parsed.rescuerName),
       following: parsed.following ?? null,
       nyxName: cleanNyxName(parsed.nyxName),
       prologue: readPrologue(parsed),
@@ -330,7 +334,10 @@ class GameStore {
   }
 
   setRescuerName(name: RescuerName): void {
-    this.data.rescuerName = name;
+    const cleaned = cleanRescuerName(name);
+    if (!cleaned) return;
+    this.data.rescuerName = cleaned;
+    this.data.flags.rescuerNamedByPlayer = true;
     this.notify();
   }
 

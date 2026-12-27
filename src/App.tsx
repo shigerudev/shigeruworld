@@ -14,6 +14,7 @@ import { ShigeruGear } from "./ui/ShigeruGear";
 import { HugoPC } from "./ui/HugoPC";
 import { TouchControls } from "./ui/TouchControls";
 import { StoryOverlays } from "./ui/StoryOverlays";
+import { RescuerName } from "./ui/RescuerName";
 import type { ZoneId } from "./state/store";
 import type Phaser from "phaser";
 
@@ -176,6 +177,7 @@ export default function App() {
           <ItemReveal />
           <ItemMenu />
           <StoryOverlays />
+          <RescuerName />
           {gear && <ShigeruGear onClose={closeGear} />}
           {pc && <HugoPC onClose={closePc} />}
           {finale && (

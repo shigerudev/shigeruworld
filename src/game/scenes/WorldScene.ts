@@ -1,7 +1,7 @@
 import Phaser from "phaser";
 import { bus } from "../bus";
 import { dialogues, type DialogueLine } from "../../i18n/dialogue";
-import { storyLines } from "../../i18n/story";
+import { rescuerNamedLine, storyLines } from "../../i18n/story";
 import { itemCopy, petCopy, t } from "../../i18n/strings";
 import {
   APARTMENT_SPAWN,
@@ -13,7 +13,7 @@ import {
 } from "../maps";
 import { TERRAIN, decodeTerrain, type TerrainMask } from "../terrain";
 import { actorScale, adultHeight, PET_CONTENT_H, type CleanSpriteManifest, type SpriteDir } from "../sprites";
-import { RESCUER_NAMES, store, type ItemId, type MemoryId, type PetId, type RescuerName, type ZoneId } from "../../state/store";
+import { store, type ItemId, type MemoryId, type PetId, type RescuerName, type ZoneId } from "../../state/store";
 import { FX_SHEETS } from "../ambient";
 import { SCENE_TEXTURES, sceneFor, type ScenePlacement } from "../sceneCatalog";
 
@@ -144,7 +144,7 @@ export class WorldScene extends Phaser.Scene {
     this.cameras.main.fadeIn(280, 11, 15, 20);
     void this.maybeStreetIntro();
     if (store.data.zone === "street" && this.fourPetsHome() && !store.hasFlag("rescuerNamed")) void this.meetRescuer();
-    else void this.continueRescuerStory().then(() => {
+    else void this.ensureRescuerName().then(() => this.continueRescuerStory()).then(() => {
       if (store.data.zone === "apartment" && store.hasFlag("seeHugoAgain") && !store.hasFlag("returnedWithChispita")) void this.returnToHugo();
     });
     void this.maybeEscape();
@@ -1988,8 +1988,10 @@ export class WorldScene extends Phaser.Scene {
     }
     if (store.hasFlag("rescuerNamed") && !this.rave && this.zone.id !== "dream") {
       if (!this.actors.some((actor) => actor.id === "rescuer")) {
-        const slot = this.followerSpawn(store.data.following ? 1 : 0);
+        const slot = this.followerSpawn(store.data.following ? 1 : 0, "rescuer");
         this.spawnActor("rescuer", "chica_rescatista", slot.x, slot.y, "npc", 0);
+        const girl = this.actors.find((actor) => actor.id === "rescuer");
+        girl?.sprite.setPosition(slot.x, slot.y);
       }
     }
     if (this.zone.id !== "dream") {
@@ -2016,6 +2018,15 @@ export class WorldScene extends Phaser.Scene {
   /** First follower stays 180px back; each next follower is another 100px behind. */
   private followerGap(index: number): number {
     return 180 + index * 105;
+  }
+
+  /** The rescuer is drawn at adult height, so her trail gap must clear that sprite. */
+  private rescuerGap(index: number): number {
+    return Math.max(this.followerGap(index), Math.round(adultHeight(this.illustratedRoom()) + 64));
+  }
+
+  private gapFor(id: string, index: number): number {
+    return id === "rescuer" ? this.rescuerGap(index) : this.followerGap(index);
   }
 
   private followerDelay(index: number): number {
@@ -2064,8 +2075,7 @@ export class WorldScene extends Phaser.Scene {
     return { ...this.trail[this.trail.length - 1] };
   }
 
-  private followTarget(index: number): { x: number; y: number } {
-    const gap = this.followerGap(index);
+  private followTarget(index: number, gap = this.followerGap(index)): { x: number; y: number } {
     const delayed = this.trailPoint(this.followerDelay(index));
     const cutoff = this.time.now - this.followerDelay(index);
     let traveled = 0;
@@ -2088,8 +2098,26 @@ export class WorldScene extends Phaser.Scene {
     return this.clampPoint(this.behind(delayed, gap, delayed.facing));
   }
 
-  private followerSpawn(index: number): { x: number; y: number } {
-    return this.followTarget(index);
+  private followerSpawn(index: number, id?: string): { x: number; y: number } {
+    const slot = this.followTarget(index, id ? this.gapFor(id, index) : this.followerGap(index));
+    return id === "rescuer" ? this.clearOfPlayer(slot, this.gapFor(id, index)) : slot;
+  }
+
+  private clearOfPlayer(slot: { x: number; y: number }, minGap: number): { x: number; y: number } {
+    const walked = this.trail.length > 1 && Math.hypot(this.player.x - this.trail[0].x, this.player.y - this.trail[0].y) > 24;
+    let point = slot;
+    if (!walked && slot.y < this.player.y - 8) {
+      point = { x: this.player.x - minGap, y: this.player.y };
+    }
+    const dx = point.x - this.player.x;
+    const dy = point.y - this.player.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist >= minGap) return this.clampPoint(point);
+    if (dist < 1) return this.clampPoint({ x: this.player.x - minGap, y: this.player.y });
+    return this.clampPoint({
+      x: this.player.x + (dx / dist) * minGap,
+      y: this.player.y + (dy / dist) * minGap,
+    });
   }
 
   private updateStoryActor(actor: Actor, dt: number): void {
@@ -2106,7 +2134,7 @@ export class WorldScene extends Phaser.Scene {
   private followPlayer(actor: Actor, dt: number): void {
     const ids = this.followerIds();
     const index = Math.max(0, ids.indexOf(actor.id));
-    const slot = this.followTarget(index);
+    const slot = actor.id === "rescuer" ? this.clearOfPlayer(this.followTarget(index, this.gapFor(actor.id, index)), this.gapFor(actor.id, index)) : this.followTarget(index, this.gapFor(actor.id, index));
     const dx = slot.x - actor.sprite.x;
     const dy = slot.y - actor.sprite.y;
     const dist = Math.hypot(dx, dy);
@@ -2239,13 +2267,17 @@ export class WorldScene extends Phaser.Scene {
     if (zone === "street") {
       await this.maybeStreetIntro();
       if (this.fourPetsHome() && !store.hasFlag("rescuerNamed")) await this.meetRescuer();
-      else await this.continueRescuerStory();
+      else {
+        await this.ensureRescuerName();
+        await this.continueRescuerStory();
+      }
     }
     if (zone === "mami" && store.hasFlag("dinnerAsked") && !store.hasFlag("dinnerDone")) {
       await this.say(storyLines.dinner[store.data.lang]);
       store.setFlag("dinnerDone");
     }
     if (zone === "apartment") {
+      await this.ensureRescuerName();
       await this.continueRescuerStory();
       if (store.hasFlag("seeHugoAgain") && !store.hasFlag("returnedWithChispita")) await this.returnToHugo();
     }
@@ -2509,18 +2541,59 @@ export class WorldScene extends Phaser.Scene {
     store.setFlag("rescuerMet");
     store.setUiLock(false);
     await this.say(storyLines.rescuerMeet[store.data.lang]);
-    const choice = await this.ask(
-      { Luna: "Luna", Maya: "Maya", Cielo: "Cielo" },
-      "rescuer",
-      "rescuer",
-      store.data.lang === "es" ? "¿Cómo quieres llamarme?" : "What would you like to call me?",
-    );
-    const name = (RESCUER_NAMES as readonly string[]).includes(choice) ? (choice as RescuerName) : "Luna";
+    const name = await this.askRescuerName();
     store.setRescuerName(name);
     store.setFlag("rescuerNamed");
+    await this.say([rescuerNamedLine(store.data.lang, store.data.rescuerName)]);
     await this.talkAfterIntroduction();
     this.storyBusy = false;
+    const facing = this.facing;
     this.loadZone("street", this.player.x, this.player.y, false);
+    this.facing = facing;
+    this.player.setFrame(this.idleFrame("player", facing));
+    this.trail = [{ x: this.player.x, y: this.player.y, t: this.time.now, facing }];
+    const girl = this.actors.find((actor) => actor.id === "rescuer");
+    if (girl) {
+      const slot = this.followerSpawn(store.data.following ? 1 : 0, "rescuer");
+      girl.sprite.setPosition(slot.x, slot.y);
+    }
+  }
+
+  private needsRescuerName(): boolean {
+    return (store.hasFlag("rescuerNamed") || store.hasFlag("rescuerMet")) && !store.hasFlag("rescuerNamedByPlayer");
+  }
+
+  private async ensureRescuerName(): Promise<void> {
+    if (!this.needsRescuerName() || this.storyBusy) return;
+    this.storyBusy = true;
+    await this.say([
+      {
+        speaker: "rescuer",
+        portrait: "rescuer",
+        text: store.data.lang === "es" ? "Hola, me llamo..." : "Hi, my name is...",
+      },
+    ]);
+    const name = await this.askRescuerName();
+    store.setRescuerName(name);
+    store.setFlag("rescuerNamed");
+    await this.say([rescuerNamedLine(store.data.lang, store.data.rescuerName)]);
+    this.storyBusy = false;
+  }
+
+  private async askRescuerName(): Promise<string> {
+    while (true) {
+      store.setUiLock(true);
+      const chosen = await new Promise<string>((resolve) => {
+        const off = bus.on("rescuer-name:done", (payload) => {
+          off();
+          store.setUiLock(false);
+          resolve(String(payload ?? ""));
+        });
+        bus.emit("rescuer-name");
+      });
+      const cleaned = chosen.replace(/\s+/g, " ").trim();
+      if (cleaned) return cleaned;
+    }
   }
 
   private storyText(lines: DialogueLine[]): DialogueLine[] {

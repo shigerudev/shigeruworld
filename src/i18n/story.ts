@@ -114,12 +114,12 @@ export const storyLines = {
     es: [
       line("rescuer", "rescuer", "Te vi en otra ocasión, cuando ayudabas a las mascotas de Hugo. Me dio pena hablarte."),
       line("rescuer", "rescuer", "Esta vez Chispita, mi cachorro, se asustó con el carro y salió corriendo. Por favor, ayúdame a encontrarlo."),
-      line("rescuer", "rescuer", "Soy rescatista de mascotas. ¿Cómo quieres llamarme? Si no eliges, me dicen Luna."),
+      line("rescuer", "rescuer", "Soy rescatista de mascotas. Hola, me llamo..."),
     ],
     en: [
       line("rescuer", "rescuer", "I saw you on another occasion, while you were helping Hugo's pets. I was too shy to talk to you."),
       line("rescuer", "rescuer", "This time Chispita, my puppy, got scared of the car and ran off. Please help me find him."),
-      line("rescuer", "rescuer", "I am a pet rescuer. What would you like to call me? If you don't choose, they call me Luna."),
+      line("rescuer", "rescuer", "I am a pet rescuer. Hi, my name is..."),
     ],
   },
   rescuerBond: {
@@ -361,6 +361,10 @@ export const storyLines = {
     en: [line("hugo", "hugo_calm", "Tonight everyone is here except Nyx. You can keep exploring, or begin again whenever you want.")],
   },
 } satisfies Record<string, Pair>;
+
+export function rescuerNamedLine(lang: Lang, name: string): DialogueLine {
+  return line("rescuer", "rescuer", lang === "es" ? `Hola, me llamo ${name}.` : `Hi, my name is ${name}.`);
+}
 
 export function rescuerLine(lang: Lang, name: RescuerName, es: string, en: string): DialogueLine {
   return line("rescuer", "rescuer", lang === "es" ? es.replaceAll("Luna", name) : en.replaceAll("Luna", name));
