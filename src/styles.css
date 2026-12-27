@@ -493,16 +493,29 @@ canvas { image-rendering: pixelated; }
   overflow: hidden;
   clip: rect(0 0 0 0);
 }
-.prologue .nyx-stage {
-  z-index: 4;
-  left: auto;
-  right: 10px;
-  width: min(340px, 42vw);
-  background: transparent;
-  justify-content: flex-end;
-  padding: 48px 0 168px;
+.prologue-dim {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: rgba(0, 0, 0, 0.62);
+  pointer-events: none;
 }
-.prologue .nyx-phone { width: min(100%, calc((100dvh - 230px) * 1024 / 1536)); }
+.prologue .nyx-stage {
+  z-index: 5;
+  inset: 0;
+  left: 0;
+  right: 0;
+  width: auto;
+  background: transparent;
+  justify-content: center;
+  align-items: center;
+  padding: 52px 16px 20px;
+}
+.prologue.phone-open:has(.prologue-voices) .nyx-stage { padding-bottom: 188px; }
+.prologue .nyx-phone { width: min(320px, calc(100vw - 32px), calc((100dvh - 88px) * 1024 / 1536)); }
+.prologue.phone-open:has(.prologue-voices) .nyx-phone {
+  width: min(300px, calc(100vw - 32px), calc((100dvh - 250px) * 1024 / 1536));
+}
 .prologue .nyx-phone-screen { overflow: auto; }
 .prologue .nyx-phone-portrait { max-height: 28%; }
 .prologue-voices {
@@ -633,9 +646,11 @@ canvas { image-rendering: pixelated; }
 .prologue-outside p:nth-child(2) { margin-left: 18px; }
 .prologue-outside p:nth-child(3) { margin-left: 36px; }
 @media (max-width: 700px) {
-  .prologue .nyx-stage {
-    width: min(128px, 34vw);
-    padding: 36px 0 220px;
+  .prologue .nyx-stage { padding: 48px 12px 16px; }
+  .prologue.phone-open:has(.prologue-voices) .nyx-stage { padding-bottom: 268px; }
+  .prologue .nyx-phone { width: min(250px, calc(100vw - 36px), calc((100dvh - 80px) * 1024 / 1536)); }
+  .prologue.phone-open:has(.prologue-voices) .nyx-phone {
+    width: min(210px, calc(100vw - 36px), calc((100dvh - 330px) * 1024 / 1536));
   }
   .prologue-voices { grid-template-columns: 1fr; }
   .prologue-narrator p, .prologue-thought p { font-size: 13px; }

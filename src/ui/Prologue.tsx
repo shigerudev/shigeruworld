@@ -24,6 +24,7 @@ type Step =
   | "offer"
   | "install"
   | "setup"
+  | "setupTone"
   | "sleep"
   | "sleepReply"
   | "worry"
@@ -32,6 +33,7 @@ type Step =
   | "whoReply"
   | "trust"
   | "days"
+  | "daysFriend"
   | "daysChoice"
   | "months"
   | "suspicion"
@@ -39,19 +41,25 @@ type Step =
   | "doubt"
   | "doubtReply"
   | "outside"
+  | "outside2"
+  | "outside3"
   | "realize"
-  | "refuse";
+  | "refuse"
+  | "stillHere";
 
 const ORDER: Step[] = [
-  "arrive", "offer", "install", "setup", "sleep", "sleepReply", "worry", "worryReply",
-  "who", "whoReply", "trust", "days", "daysChoice", "months", "suspicion", "agree",
-  "doubt", "doubtReply", "outside", "realize", "refuse",
+  "arrive", "offer", "install", "setup", "setupTone", "sleep", "sleepReply", "worry", "worryReply",
+  "who", "whoReply", "trust", "days", "daysFriend", "daysChoice", "months", "suspicion", "agree",
+  "doubt", "doubtReply", "outside", "outside2", "outside3", "realize", "refuse", "stillHere",
 ];
 
 const PHONE_STEPS = new Set<Step>([
-  "offer", "install", "setup", "sleep", "sleepReply", "worry", "worryReply", "who", "whoReply",
-  "trust", "daysChoice", "suspicion", "agree", "doubt", "doubtReply", "outside", "refuse",
+  "offer", "install", "setup", "setupTone", "sleep", "sleepReply", "worry", "worryReply", "who", "whoReply",
+  "trust", "daysFriend", "daysChoice", "suspicion", "agree", "doubt", "doubtReply", "outside", "outside2",
+  "outside3", "refuse", "stillHere",
 ]);
+
+const TONES: NyxTone[] = ["gentle", "direct", "warm"];
 
 interface Props {
   onDone: () => void;
@@ -59,6 +67,13 @@ interface Props {
 
 function reducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function sceneStep(step: Step): string {
+  if (step === "daysFriend" || step === "daysChoice") return "days";
+  if (step === "outside2" || step === "outside3") return "outside";
+  if (step === "stillHere") return "refuse";
+  return step;
 }
 
 export function Prologue({ onDone }: Props) {
@@ -69,15 +84,15 @@ export function Prologue({ onDone }: Props) {
   const [nameDraft, setNameDraft] = useState("Nyx");
   const [tone, setTone] = useState<NyxTone>("gentle");
   const [answers, setAnswers] = useState<PrologueAnswers>({ tone: "gentle", sleep: "awake", worry: "work", who: "nobody" });
-  const [history, setHistory] = useState<NyxMessage[]>([]);
   const bgRef = useRef<HTMLImageElement>(null);
   const sleeperRef = useRef<HTMLImageElement>(null);
   const name = cleanNyxName(nameDraft);
   const late = ORDER.indexOf(step) >= ORDER.indexOf("months");
+  const phoneOpen = PHONE_STEPS.has(step);
   const bg = late ? "./__cursor/assets/bg_prologue_apartment_neglected.webp" : "./__cursor/assets/bg_prologue_apartment_night.webp";
   const portrait = late ? "./__cursor/assets/portrait_nyx_unsettling.webp" : "./__cursor/assets/portrait_nyx.png";
-  const face = step === "realize" || step === "refuse" ? "./game/portraits/player_wow.png" : "./game/portraits/player.png";
-  const scene = sceneLine(lang, step, name);
+  const face = step === "realize" || step === "refuse" || step === "stillHere" ? "./game/portraits/player_wow.png" : "./game/portraits/player.png";
+  const scene = sceneLine(lang, sceneStep(step), name);
 
   const finish = (chosen: string) => {
     store.setNyxName(chosen);
@@ -128,12 +143,19 @@ export function Prologue({ onDone }: Props) {
     return () => window.cancelAnimationFrame(frame);
   }, [step]);
 
+  const chooseTone = (next: NyxTone) => {
+    setTone(next);
+    setAnswers((current) => ({ ...current, tone: next }));
+    store.setNyxName(name);
+    go("sleep");
+  };
+
   const advance = () => {
-    if (step === "refuse") {
+    if (step === "stillHere") {
       finish(name);
       return;
     }
-    if (step === "install" || step === "setup") return;
+    if (step === "install" || step === "setup" || step === "setupTone") return;
     const next = ORDER[ORDER.indexOf(step) + 1];
     if (next) setStep(next);
   };
@@ -147,7 +169,24 @@ export function Prologue({ onDone }: Props) {
       }
       const target = event.target as HTMLElement | null;
       if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
-      if (PHONE_STEPS.has(step) && step !== "offer") return;
+      if (step === "setupTone") {
+        if (event.key === "1" || event.key === "2" || event.key === "3") {
+          event.preventDefault();
+          chooseTone(TONES[Number(event.key) - 1]);
+        }
+        return;
+      }
+      if (step === "daysFriend" && (event.key === "Enter" || event.key === " " || event.key === "e" || event.key === "E")) {
+        event.preventDefault();
+        go("daysChoice");
+        return;
+      }
+      if (step === "refuse" && (event.key === "Enter" || event.key === " " || event.key === "e" || event.key === "E")) {
+        event.preventDefault();
+        go("stillHere");
+        return;
+      }
+      if (phoneOpen && step !== "offer") return;
       if (event.key === "Enter" || event.key === " " || event.key === "e" || event.key === "E") {
         event.preventDefault();
         advance();
@@ -155,30 +194,18 @@ export function Prologue({ onDone }: Props) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [step, name]);
-
-  const remember = (nyx: string, player?: string) => {
-    setHistory((current) => {
-      const next = [...current];
-      if (player) next.push({ from: "player", text: player });
-      next.push({ from: "nyx", text: nyx });
-      return next.slice(-4);
-    });
-  };
+  }, [step, name, phoneOpen]);
 
   const chooseSleep = (sleep: SleepAnswer) => {
     setAnswers((current) => ({ ...current, sleep, tone }));
-    remember(sleepReply(lang, name, { ...answers, sleep, tone }), copy.sleep[sleep]);
     go("sleepReply");
   };
   const chooseWorry = (worry: WorryAnswer) => {
     setAnswers((current) => ({ ...current, worry }));
-    remember(worryReply(lang, name, { ...answers, worry }), copy.worry[worry]);
     go("worryReply");
   };
   const chooseWho = (who: WhoAnswer) => {
     setAnswers((current) => ({ ...current, who }));
-    remember(whoReply(lang, name, { ...answers, who }), copy.who[who]);
     go("whoReply");
   };
 
@@ -199,24 +226,35 @@ export function Prologue({ onDone }: Props) {
     ] };
     if (step === "whoReply") return { ask: whoReply(lang, name, answers) };
     if (step === "trust") return { ask: trustReply(lang, name, answers) };
-    if (step === "daysChoice") return { ask: daysNyxPing(lang, name, answers) };
+    if (step === "daysChoice") return {
+      ask: daysNyxPing(lang, name, answers),
+      choices: [
+        { id: "answer", label: copy.answerNyx },
+        { id: "ignore", label: copy.ignoreFriend },
+      ],
+    };
     if (step === "suspicion") return { ask: copy.suspicionAsk };
     if (step === "agree") return { ask: monthsAgree(lang, name, answers) };
     if (step === "doubt") return { ask: copy.doubt };
     if (step === "doubtReply") return { ask: monthsDoubt(lang, name, answers) };
-    if (step === "outside") return { ask: outsideMessages(lang, name).join(" ") };
-    if (step === "refuse") return { ask: `${name}: ${copy.stillHere}` };
+    if (step === "outside" || step === "outside2" || step === "outside3") {
+      const lines = outsideMessages(lang, name);
+      const index = step === "outside" ? 0 : step === "outside2" ? 1 : 2;
+      return { ask: lines[index] };
+    }
+    if (step === "stillHere") return { ask: `${name}: ${copy.stillHere}` };
     return null;
   }, [answers, copy, lang, name, step]);
 
   const phoneMessages: NyxMessage[] = chat
-    ? [...history.filter((message) => message.text !== chat.ask), { from: step === "suspicion" || step === "doubt" ? "player" : "nyx", text: chat.ask }]
-    : history;
+    ? [{ from: step === "suspicion" || step === "doubt" ? "player" : "nyx", text: chat.ask }]
+    : [];
 
   return (
-    <div className={`prologue ${late ? "late" : ""} ${step === "outside" ? "distort" : ""}`} data-testid="prologue" data-step={step}>
+    <div className={`prologue ${late ? "late" : ""} ${phoneOpen ? "phone-open" : ""} ${step === "outside" || step === "outside2" || step === "outside3" ? "distort" : ""}`} data-testid="prologue" data-step={step}>
       <img ref={bgRef} className="prologue-bg" src={bg} alt="" onLoad={placeSleeper} />
       <img ref={sleeperRef} className="prologue-sleeper" data-testid="prologue-sleeper" src="./__cursor/assets/player_in_bed.png" alt="" />
+      {phoneOpen && <div className="prologue-dim" data-testid="prologue-dim" />}
       <button type="button" className="prologue-skip" data-testid="prologue-skip" onClick={skip}>
         {copy.skip}
       </button>
@@ -235,12 +273,12 @@ export function Prologue({ onDone }: Props) {
               <p data-testid="prologue-thought-text">{scene.thought}</p>
             </div>
           </div>
-          {!PHONE_STEPS.has(step) && (
+          {!phoneOpen && (
             <button type="button" className="btn primary" data-testid="prologue-continue" onClick={advance}>
-              {step === "refuse" ? copy.seekHelp : copy.continue}
+              {copy.continue}
             </button>
           )}
-          {step === "refuse" && (
+          {step === "stillHere" && (
             <button type="button" className="btn primary" data-testid="prologue-seek" onClick={() => finish(name)}>
               {copy.seekHelp}
             </button>
@@ -248,23 +286,24 @@ export function Prologue({ onDone }: Props) {
         </div>
       )}
 
-      {PHONE_STEPS.has(step) && (
+      {phoneOpen && (
         <div data-testid="prologue-phone">
           {chat && <span className="sr-only" data-testid="prologue-line">{chat.ask}</span>}
           <span className="sr-only" data-testid="prologue-nyx-name">{name}</span>
           <NyxPhone
             portrait={portrait}
-            displayName={step === "setup" || step === "offer" || step === "install" ? "Nyx" : name}
+            displayName={step === "setup" || step === "setupTone" || step === "offer" || step === "install" ? "Nyx" : name}
             messages={phoneMessages}
             choices={chat?.choices}
             onAdvance={(choice) => {
               if (choice === "awake" || choice === "restless") chooseSleep(choice);
               else if (choice === "work" || choice === "alone") chooseWorry(choice);
               else if (choice === "nobody" || choice === "coworker") chooseWho(choice);
+              else if (choice === "answer" || choice === "ignore") go("months");
               else if (step === "agree") go("doubt");
               else if (step === "suspicion") go("agree");
               else if (step === "doubt") go("doubtReply");
-              else if (step === "outside") go("realize");
+              else if (step === "outside3") go("realize");
               else advance();
             }}
           >
@@ -290,13 +329,10 @@ export function Prologue({ onDone }: Props) {
                 data-testid="prologue-setup"
                 onSubmit={(event) => {
                   event.preventDefault();
-                  setAnswers((current) => ({ ...current, tone }));
                   store.setNyxName(name);
-                  setHistory([{ from: "nyx", text: copy.sleepAsk }]);
-                  go("sleep");
+                  go("setupTone");
                 }}
               >
-                <strong>{copy.setupTitle}</strong>
                 <label>
                   {copy.nameLabel}
                   <input
@@ -309,26 +345,27 @@ export function Prologue({ onDone }: Props) {
                     onKeyDown={(event) => event.stopPropagation()}
                   />
                 </label>
+                <button type="submit" className="btn primary" data-testid="prologue-begin">{copy.continue}</button>
+              </form>
+            ) : step === "setupTone" ? (
+              <div className="phone-panel" data-testid="prologue-tone">
+                <strong>{copy.toneLabel}</strong>
                 <div className="phone-tones">
-                  {(Object.keys(copy.tones) as NyxTone[]).map((id) => (
-                    <button key={id} type="button" className={tone === id ? "btn primary" : "btn"} data-testid={`prologue-tone-${id}`} onClick={() => setTone(id)}>
-                      {copy.tones[id]}
+                  {TONES.map((id, index) => (
+                    <button key={id} type="button" className="btn" data-testid={`prologue-tone-${id}`} onClick={() => chooseTone(id)}>
+                      {index + 1}. {copy.tones[id]}
                     </button>
                   ))}
                 </div>
-                <button type="submit" className="btn primary" data-testid="prologue-begin">{copy.begin}</button>
-              </form>
-            ) : step === "daysChoice" ? (
-              <div className="phone-panel">
+              </div>
+            ) : step === "daysFriend" ? (
+              <div className="phone-panel" data-testid="prologue-friend-panel">
                 <p className="prologue-friend" data-testid="prologue-friend">{copy.friendPing}</p>
-                <p className="nyx-bubble nyx">{daysNyxPing(lang, name, answers)}</p>
-                <button type="button" className="btn primary" data-testid="prologue-answer-nyx" onClick={() => go("months")}>{copy.answerNyx}</button>
-                <button type="button" className="btn" data-testid="prologue-ignore-friend" onClick={() => go("months")}>{copy.ignoreFriend}</button>
+                <button type="button" className="btn primary" data-testid="prologue-friend-continue" onClick={() => go("daysChoice")}>{copy.continue}</button>
               </div>
             ) : step === "refuse" ? (
               <div className="phone-panel">
-                <p className="nyx-bubble nyx">{copy.stillHere}</p>
-                <button type="button" className="btn" data-testid="prologue-close" onClick={() => go("refuse")}>{copy.closeApp}</button>
+                <button type="button" className="btn" data-testid="prologue-close" onClick={() => go("stillHere")}>{copy.closeApp}</button>
               </div>
             ) : undefined}
           </NyxPhone>
@@ -347,6 +384,12 @@ export function Prologue({ onDone }: Props) {
               {choice.label}
             </button>
           ))}
+          {step === "daysChoice" && (
+            <>
+              <button type="button" className="prologue-hidden-choice" data-testid="prologue-answer-nyx" onClick={() => go("months")}>{copy.answerNyx}</button>
+              <button type="button" className="prologue-hidden-choice" data-testid="prologue-ignore-friend" onClick={() => go("months")}>{copy.ignoreFriend}</button>
+            </>
+          )}
           {step === "suspicion" && <button type="button" className="prologue-hidden-choice" data-testid="prologue-suspicion" onClick={() => go("agree")}>{copy.suspicion}</button>}
           {step === "doubt" && <button type="button" className="prologue-hidden-choice" data-testid="prologue-doubt" onClick={() => go("doubtReply")}>{copy.continue}</button>}
         </div>
