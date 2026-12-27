@@ -64,8 +64,14 @@ export const ITEM_IDS = [
 ] as const;
 
 export type RescuerName = string;
+export type PlayerName = string;
 
 export function cleanRescuerName(value: unknown): string {
+  if (typeof value !== "string") return "";
+  return value.replace(/\s+/g, " ").trim().slice(0, 12);
+}
+
+export function cleanPlayerName(value: unknown): string {
   if (typeof value !== "string") return "";
   return value.replace(/\s+/g, " ").trim().slice(0, 12);
 }
@@ -89,6 +95,8 @@ export interface SaveData {
   finaleSeen: boolean;
   layout: number;
   rescuerName: RescuerName;
+  playerName: PlayerName;
+  playerNamePending: boolean;
   following: PetId | null;
   nyxName: string;
   prologue: PrologueSave;
@@ -125,6 +133,8 @@ function freshSave(lang: Lang, muted: boolean): SaveData {
     finaleSeen: false,
     layout: 4,
     rescuerName: "",
+    playerName: "",
+    playerNamePending: false,
     following: null,
     nyxName: "Nyx",
     prologue: freshPrologue(),
@@ -193,6 +203,12 @@ export function nyxDisplayName(data: SaveData = store.data): string {
   return cleanNyxName(data.nyxName);
 }
 
+export function playerDisplayName(lang: Lang = store.data.lang, data: SaveData = store.data): string {
+  const named = cleanPlayerName(data.playerName);
+  if (named) return named;
+  return lang === "es" ? "Tú" : "You";
+}
+
 export function withNyxName(text: string, name = nyxDisplayName()): string {
   if (name === "Nyx") return text;
   return text.replaceAll("NYX", name.toLocaleUpperCase()).replaceAll("Nyx", name);
@@ -214,6 +230,8 @@ function loadSave(): SaveData {
       flags: parsed.flags ?? {},
       layout: 4,
       rescuerName: cleanRescuerName(parsed.rescuerName),
+      playerName: cleanPlayerName(parsed.playerName),
+      playerNamePending: Boolean(parsed.playerNamePending) && !cleanPlayerName(parsed.playerName),
       following: parsed.following ?? null,
       nyxName: cleanNyxName(parsed.nyxName),
       prologue: readPrologue(parsed),
@@ -283,6 +301,19 @@ class GameStore {
     const { lang, muted } = this.data;
     this.data = freshSave(lang, muted);
     this.data.started = true;
+    this.data.playerNamePending = true;
+    this.notify();
+  }
+
+  needsPlayerName(): boolean {
+    return this.data.playerNamePending && !cleanPlayerName(this.data.playerName);
+  }
+
+  setPlayerName(name: PlayerName): void {
+    const cleaned = cleanPlayerName(name);
+    if (!cleaned) return;
+    this.data.playerName = cleaned;
+    this.data.playerNamePending = false;
     this.notify();
   }
 

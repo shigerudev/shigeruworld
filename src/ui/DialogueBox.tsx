@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { bus } from "../game/bus";
 import { speakerName } from "../i18n/strings";
-import { store, withNyxName } from "../state/store";
+import { playerDisplayName, store, withNyxName } from "../state/store";
 import type { DialogueLine } from "../i18n/dialogue";
 import { NyxPhone } from "./NyxPhone";
 
@@ -75,7 +75,7 @@ export function DialogueBox() {
       <img className="portrait" src={`./game/portraits/${line.portrait}.png`} alt="" />
       <div className="dialogue-body">
         <div className="speaker">
-          {line.speaker === "rescuer" ? (store.hasFlag("rescuerNamedByPlayer") && store.data.rescuerName ? store.data.rescuerName : lang === "es" ? "Chica" : "Girl") : line.speaker === "nyx" ? store.data.nyxName : speakerName[lang][line.speaker] ?? line.speaker}
+          {line.speaker === "player" ? playerDisplayName(lang) : line.speaker === "rescuer" ? (store.hasFlag("rescuerNamedByPlayer") && store.data.rescuerName ? store.data.rescuerName : lang === "es" ? "Chica" : "Girl") : line.speaker === "nyx" ? store.data.nyxName : speakerName[lang][line.speaker] ?? line.speaker}
         </div>
         <p>{withNyxName(line.text)}</p>
         {last && payload.choices ? (

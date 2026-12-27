@@ -15,6 +15,7 @@ import { HugoPC } from "./ui/HugoPC";
 import { TouchControls } from "./ui/TouchControls";
 import { StoryOverlays } from "./ui/StoryOverlays";
 import { RescuerName } from "./ui/RescuerName";
+import { PlayerName } from "./ui/PlayerName";
 import type { ZoneId } from "./state/store";
 import type Phaser from "phaser";
 
@@ -26,6 +27,7 @@ interface Toast {
 export default function App() {
   const [, setTick] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [naming, setNaming] = useState(false);
   const [prologue, setPrologue] = useState(false);
   const [gear, setGear] = useState(false);
   const [pc, setPc] = useState(false);
@@ -56,12 +58,12 @@ export default function App() {
   useEffect(() => {
     const audio = titleAudio.current;
     if (!audio) return;
-    if (!playing && !prologue && !store.data.muted) {
+    if (!playing && !prologue && !naming && !store.data.muted) {
       void audio.play().catch(() => undefined);
     } else {
       audio.pause();
     }
-  }, [playing, prologue, store.data.muted, store.data.lang]);
+  }, [playing, prologue, naming, store.data.muted, store.data.lang]);
 
   useEffect(() => {
     const offs = [
@@ -137,13 +139,7 @@ export default function App() {
     if (!gear) store.setUiLock(false);
   };
 
-  const play = (fresh: boolean) => {
-    if (fresh) {
-      store.startNew();
-      setPrologue(true);
-      return;
-    }
-    store.continueGame();
+  const beginStory = () => {
     if (!store.prologueDone()) {
       setPrologue(true);
       return;
@@ -151,9 +147,31 @@ export default function App() {
     setPlaying(true);
   };
 
+  const play = (fresh: boolean) => {
+    if (fresh) {
+      store.startNew();
+      setNaming(true);
+      return;
+    }
+    store.continueGame();
+    if (store.needsPlayerName()) {
+      setNaming(true);
+      return;
+    }
+    beginStory();
+  };
+
   return (
     <div className="app">
-      {prologue ? (
+      {naming ? (
+        <PlayerName
+          onDone={(name) => {
+            store.setPlayerName(name);
+            setNaming(false);
+            beginStory();
+          }}
+        />
+      ) : prologue ? (
         <Prologue
           onDone={() => {
             setPrologue(false);

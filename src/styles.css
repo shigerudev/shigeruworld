@@ -125,7 +125,8 @@ canvas { image-rendering: pixelated; }
 .dialogue p { margin: 0; line-height: 1.45; }
 .advance { color: var(--yellow); float: right; }
 
-.rescuer-name {
+.rescuer-name,
+.player-name {
   position: absolute;
   inset: 0;
   z-index: 14;
@@ -137,38 +138,49 @@ canvas { image-rendering: pixelated; }
   background: rgba(5, 8, 14, 0.78);
   pointer-events: auto;
 }
-.rescuer-name-girl {
+.rescuer-name-girl,
+.player-name-hero {
   width: min(180px, 28vw);
   height: auto;
   image-rendering: pixelated;
   filter: drop-shadow(0 8px 0 rgba(0, 0, 0, 0.35));
 }
-.rescuer-name-panel {
+.rescuer-name-panel,
+.player-name-panel {
   width: min(420px, calc(100% - 24px));
   padding: 12px;
   background: rgba(11, 15, 20, 0.94);
   border: 2px solid var(--cyan);
 }
-.rescuer-name-prompt { margin: 0 0 6px; color: var(--cyan); }
-.rescuer-name-value {
+.rescuer-name-prompt,
+.player-name-prompt { margin: 0 0 6px; color: var(--cyan); }
+.rescuer-name-value,
+.player-name-value {
   margin: 0 0 10px;
   min-height: 28px;
   letter-spacing: 0.18em;
   color: var(--yellow);
   font-size: 22px;
 }
-.rescuer-name-grid {
+.rescuer-name-grid,
+.player-name-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   gap: 6px;
 }
-.rescuer-name-grid .btn { min-width: 0; padding: 6px 0; }
-.rescuer-name-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
-.rescuer-name-actions .btn:disabled { opacity: 0.45; }
+.rescuer-name-grid .btn,
+.player-name-grid .btn { min-width: 0; padding: 6px 0; }
+.rescuer-name-actions,
+.player-name-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+.rescuer-name-actions .btn:disabled,
+.player-name-actions .btn:disabled { opacity: 0.45; }
 @media (max-width: 720px) {
-  .rescuer-name { flex-direction: column; gap: 10px; }
-  .rescuer-name-girl { width: 96px; }
-  .rescuer-name-grid { grid-template-columns: repeat(6, 1fr); }
+  .rescuer-name,
+  .player-name { flex-direction: column; gap: 10px; }
+  .rescuer-name-girl,
+  .player-name-hero { width: 96px; }
+  .rescuer-name-grid,
+  .player-name-grid { grid-template-columns: repeat(6, 1fr); }
 }
 
 .overlay {

@@ -16,7 +16,7 @@ import {
   type WhoAnswer,
   type WorryAnswer,
 } from "../i18n/prologue";
-import { cleanNyxName, store } from "../state/store";
+import { cleanNyxName, playerDisplayName, store } from "../state/store";
 import { NyxPhone, type NyxMessage } from "./NyxPhone";
 
 type Step =
@@ -124,7 +124,9 @@ export function Prologue({ onDone }: Props) {
       ? "./game/portraits/player_wow.png"
       : "./game/portraits/player.png";
   const sleeper = ashamed ? "./game/props/player_in_bed_ashamed.png" : "./__cursor/assets/player_in_bed_lying_phone_hires.png";
-  const scene = sceneLine(lang, sceneStep(step), name);
+  const playerLabel = playerDisplayName(lang);
+  const sceneCopy = sceneLine(lang, sceneStep(step), name);
+  const scene = sceneCopy ? { ...sceneCopy, thoughtLabel: playerLabel } : null;
 
   const finish = (chosen: string) => {
     store.completePrologue(chosen);
@@ -361,7 +363,7 @@ export function Prologue({ onDone }: Props) {
           <NyxPhone
             portrait={portrait}
             playerPortrait="./game/portraits/player.png"
-            playerLabel={copy.playerSpeaker}
+            playerLabel={playerLabel}
             friendPortrait="./game/portraits/friend.svg"
             friendLabel={copy.friendName}
             channelLabel={friendStep ? copy.friendChannel : undefined}

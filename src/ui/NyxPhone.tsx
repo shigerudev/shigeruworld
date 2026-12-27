@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from "react";
-import { nyxDisplayName, store, withNyxName } from "../state/store";
+import { nyxDisplayName, playerDisplayName, store, withNyxName } from "../state/store";
 
 export interface NyxChoice {
   id: string;
@@ -38,7 +38,7 @@ export function NyxPhone({ messages, choices, onAdvance, portrait, playerPortrai
   const choosing = Boolean(choices && choices.length > 0);
   const lastFrom = messages[messages.length - 1]?.from;
   const speaking = lastFrom === "player" && playerPortrait ? "player" : lastFrom === "friend" && friendPortrait ? "friend" : "nyx";
-  const speakerName = speaking === "player" ? (playerLabel || (lang === "es" ? "Tú" : "You")) : speaking === "friend" ? (friendLabel || name) : name;
+  const speakerName = speaking === "player" ? (playerLabel || playerDisplayName(lang)) : speaking === "friend" ? (friendLabel || name) : name;
   const speakerPortrait = speaking === "player" ? playerPortrait : speaking === "friend" ? friendPortrait : (portrait ?? "./__cursor/assets/portrait_nyx.png");
 
   useEffect(() => {
