@@ -268,7 +268,7 @@ export const ZONES: Record<ZoneId, ZoneMap> = {
     items: [],
     spots: [],
     doors: [
-      { id: "toApartment", x: 196, y: 268, w: 58, h: 105, to: "apartment", spawnX: APARTMENT_SPAWN.x, spawnY: APARTMENT_SPAWN.y },
+      { id: "toApartment", x: 211, y: 268, w: 86, h: 105, to: "apartment", spawnX: APARTMENT_SPAWN.x, spawnY: APARTMENT_SPAWN.y },
       { id: "toMami", x: 546, y: 286, w: 76, h: 92, to: "mami", spawnX: MAMI_SPAWN.x, spawnY: MAMI_SPAWN.y },
       { id: "toBrossnet", x: 996, y: 292, w: 80, h: 86, to: "brossnet", spawnX: 768, spawnY: 900 },
       { id: "toCapitol", x: 1338, y: 292, w: 78, h: 86, to: "capitol", spawnX: 768, spawnY: 900 },
@@ -279,7 +279,7 @@ export const ZONES: Record<ZoneId, ZoneMap> = {
       { x: 1520, y: 0, w: 16, h: 1024 },
       { x: 0, y: 1008, w: 1536, h: 16 },
       { x: 36, y: 16, w: 160, h: 352 },
-      { x: 254, y: 16, w: 128, h: 352 },
+      { x: 306, y: 16, w: 76, h: 352 },
       { x: 392, y: 20, w: 154, h: 348 },
       { x: 622, y: 20, w: 150, h: 348 },
       { x: 776, y: 16, w: 220, h: 352 },
