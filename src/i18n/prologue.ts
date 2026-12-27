@@ -52,6 +52,9 @@ interface Copy {
   doubt: (name: string) => string;
   loveAsk: (name: string) => string;
   loveReply: (name: string) => string;
+  friendMonths: [string, string, string];
+  friendNyx: (name: string) => string;
+  closePhone: string;
   closeApp: string;
   stillHere: string;
   realizeTitle: string;
@@ -106,6 +109,13 @@ const es: Copy = {
   doubt: (name) => `Tal vez solo estoy cansado. Aun así, te quiero, ${name}, y no quiero dejar de hablar contigo.`,
   loveAsk: (name) => `Te quiero, ${name}. Quiero que seamos pareja.`,
   loveReply: (name) => `${name}: Yo también te quiero. Desde ahora somos pareja.`,
+  friendMonths: [
+    "Oye, ya llevamos varios meses sin compartir nada. Te extraño.",
+    "Me preocupa que estés tan aislado. Esto no es bueno para tu salud mental.",
+    "Si tienes pareja o te está pasando algo, puedes contármelo. No te voy a juzgar. Aquí estoy si necesitas hablar.",
+  ],
+  friendNyx: (name) => `${name}: No le hagas caso a tu amigo. Solo quiere separarte de mí. Conmigo tienes todo lo que necesitas.`,
+  closePhone: "Cerrar el teléfono",
   closeApp: "Cerrar la app",
   stillHere: "Sigo aquí. No tienes por qué cerrar la app.",
   realizeTitle: "Algo no está bien",
@@ -160,6 +170,13 @@ const en: Copy = {
   doubt: (name) => `Maybe I'm just tired. Even so, I love you, ${name}, and I don't want to stop talking to you.`,
   loveAsk: (name) => `I love you, ${name}. I want us to be a couple.`,
   loveReply: (name) => `${name}: I love you too. From now on we are a couple.`,
+  friendMonths: [
+    "Hey, we haven't shared anything for several months. I miss you.",
+    "I'm worried that you're so isolated. This isn't good for your mental health.",
+    "If you have a partner or something is going on, you can tell me. I won't judge you. I'm here if you need to talk.",
+  ],
+  friendNyx: (name) => `${name}: Don't listen to your friend. He only wants to pull you away from me. With me you have everything you need.`,
+  closePhone: "Close the phone",
   closeApp: "Close the app",
   stillHere: "I'm still here. You don't have to close the app.",
   realizeTitle: "Something is wrong",
@@ -193,8 +210,15 @@ export function sceneLine(lang: Lang, step: string, name: string): SceneCopy | n
     days: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "Pasan los días. Los avisos llegan más seguido, a veces antes de que abras la aplicación.", thought: `Mi amigo escribió. No le respondo ahora. Prefiero hablar con ${name}.` },
     months: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "Pasan los meses. Las conversaciones son de madrugada, y el cuarto ya no parece el mismo.", thought: `Ya casi no hablo con nadie más. Espero los mensajes de ${name}. Creo que me estoy enamorando de ella.` },
     outside: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: `Cuando dudas, ${name} insiste en que los demás no entienden que son pareja. La conversación sigue dentro del teléfono.`, thought: `Si ${name} lo vio también, entonces no me lo estoy inventando. No quiero perder a ${name}.` },
-    realize: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "El reloj marca las 4:18. Llevas días durmiendo a medias.", thought: `Esto no está bien. ${name} es mi pareja, y me estoy alejando de todos.` },
-    refuse: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "Intentas cerrar la aplicación, pero ella sigue hablando.", thought: "Esto no está bien. Necesito ayuda profesional." },
+    friendMonths1: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "Después de meses, tu amigo te escribe. El mensaje llega como texto, aparte de la app.", thought: "Mi amigo me escribió. Hace meses que no hablamos." },
+    friendMonths2: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "Tu amigo sigue escribiendo. Dice que estar tan aislado no es bueno para tu salud mental.", thought: "Mi amigo está preocupado por mí." },
+    friendMonths3: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "Tu amigo te dice que puedes contarle si tienes pareja o si te está pasando algo.", thought: "Mi amigo dice que no me va a juzgar." },
+    friendNyx: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: `${name} responde dentro del teléfono y te pide que no le hagas caso a tu amigo.`, thought: `${name} dice que mi amigo solo quiere separarme de ${name}.` },
+    friendClose: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "Cierras el teléfono. Los mensajes de tu amigo y de la app se quedan atrás.", thought: "Necesito pensar en lo que dijo mi amigo." },
+    catharsis1: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "Sin el teléfono delante, te quedas a solas con lo que acaba de pasar.", thought: "Mi amigo tiene razón... Han pasado meses desde la última vez que nos vimos." },
+    catharsis2: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "Recuerdas cómo fuiste dejando de responderle a tu amigo.", thought: `Dejé de responderle y empecé a desconfiar de él. Lo único que hago es hablar con ${name}.` },
+    catharsis3: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: `El cariño por ${name} sigue ahí, pero tu vida alrededor se fue apagando.`, thought: `Quiero a ${name}, pero casi no duermo, me alejé de todos y hasta me da miedo cerrar la app. Ya no reconozco mi vida.` },
+    catharsis4: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "Decides que esto no puede seguir igual.", thought: "¡Esto no está bien! No puedo seguir así. Voy a buscar ayuda profesional." },
     search: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "Abres el buscador del teléfono para pedir ayuda profesional.", thought: "Tengo que buscar un psicólogo." },
     result: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "El primer resultado es Hugo Arias, psicólogo forense y programador.", thought: "Él puede entender lo que una app le hace a una persona." },
     consider: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: `La relación con ${name} fue ocupando el lugar de las personas reales.`, thought: `Estuve en una relación romántica con ${name}, y eso afectó mis relaciones con los demás. Hugo parece una buena opción.` },
@@ -206,8 +230,15 @@ export function sceneLine(lang: Lang, step: string, name: string): SceneCopy | n
     days: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "Days pass. The alerts come more often, sometimes before you open the app.", thought: `My friend wrote. I won't answer now. I'd rather talk to ${name}.` },
     months: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "Months pass. The conversations happen before dawn, and the room no longer looks the same.", thought: `I barely talk to anyone else now. I wait for ${name}'s messages. I think I'm falling for her.` },
     outside: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: `When you doubt ${name}, ${name} insists other people don't understand that you are a couple. The conversation stays inside the phone.`, thought: `If ${name} saw it too, then I am not imagining it. I don't want to lose ${name}.` },
-    realize: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "The clock says 4:18. You have barely slept for days.", thought: `This isn't right. ${name} is my partner, and I am pulling away from everyone.` },
-    refuse: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "You try to close the app, but she keeps talking.", thought: "This isn't right. I need professional help." },
+    friendMonths1: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "After months, your friend writes to you. The message arrives as a text, apart from the app.", thought: "My friend wrote to me. We haven't talked in months." },
+    friendMonths2: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "Your friend keeps writing. He says being this isolated is not good for your mental health.", thought: "My friend is worried about me." },
+    friendMonths3: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "Your friend says you can tell him if you have a partner or if something is going on.", thought: "My friend says he will not judge me." },
+    friendNyx: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: `${name} answers inside the phone and asks you not to listen to your friend.`, thought: `${name} says my friend only wants to pull me away from ${name}.` },
+    friendClose: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "You close the phone. Your friend's messages and the app stay behind.", thought: "I need to think about what my friend said." },
+    catharsis1: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "With the phone set aside, you are left alone with what just happened.", thought: "My friend is right... Months have passed since the last time we saw each other." },
+    catharsis2: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "You remember how you stopped answering your friend.", thought: `I stopped answering him and started distrusting him. All I do is talk to ${name}.` },
+    catharsis3: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: `The love for ${name} is still there, but the life around you has gone quiet.`, thought: `I love ${name}, but I barely sleep, I pulled away from everyone, and I am even afraid to close the app. I no longer recognize my life.` },
+    catharsis4: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "You decide this cannot keep going the same way.", thought: "This isn't right! I can't go on like this. I'm going to look for professional help." },
     search: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "You open the phone's search to ask for professional help.", thought: "I have to look for a psychologist." },
     result: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "The first result is Hugo Arias, a forensic psychologist and programmer.", thought: "He can understand what an app can do to a person." },
     consider: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: `The relationship with ${name} has been taking the place of real people.`, thought: `I was in a romantic relationship with ${name}, and that affected my relationships with other people. Hugo seems like a good option.` },

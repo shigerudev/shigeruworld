@@ -74,6 +74,7 @@ export class WorldScene extends Phaser.Scene {
   private zoom = 0.75;
   private threshold = false;
   private storyBusy = false;
+  private introWalking = false;
   private pumpArmed = true;
   private trail: Array<{ x: number; y: number; t: number; facing: Dir }> = [];
   private leafTimers: Phaser.Time.TimerEvent[] = [];
@@ -136,7 +137,7 @@ export class WorldScene extends Phaser.Scene {
 
     this.loadZone(store.data.zone, store.data.x, store.data.y, false);
     this.cameras.main.fadeIn(280, 11, 15, 20);
-    this.time.delayedCall(420, () => void this.maybeStreetIntro());
+    void this.maybeStreetIntro();
     if (new URLSearchParams(window.location.search).get("smoke") === "1") {
       (window as Window & { __SHIGERU_DEBUG?: unknown }).__SHIGERU_DEBUG = {
         state: () => store.data,
@@ -161,6 +162,11 @@ export class WorldScene extends Phaser.Scene {
       store.toggleMute();
       bus.emit("mute");
       this.applyMute();
+    }
+    if (this.introWalking) {
+      this.stepIntroWalk(delta);
+      store.setPosition(this.zone.id, this.player.x, this.player.y);
+      return;
     }
     if (store.uiLock) {
       if (this.player?.anims) this.player.anims.stop();
@@ -1691,14 +1697,40 @@ export class WorldScene extends Phaser.Scene {
     if (this.zone.id !== "street" || store.hasFlag("introSeen") || this.storyBusy) return;
     this.storyBusy = true;
     store.setFlag("introSeen");
-    this.cameras.main.stopFollow();
-    this.cameras.main.centerOn(980, 700);
-    await this.say(storyLines.streetIntro[store.data.lang]);
+    const arrival = this.safeSpawn(4500, 1200, zoneSize(this.zone).w, zoneSize(this.zone).h);
+    this.player.setPosition(arrival.x, arrival.y);
+    this.facing = "left";
+    this.player.setFrame(this.idleFrame("player", "left"));
+    this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
+    this.introWalking = true;
+    const lines = storyLines.streetIntro[store.data.lang];
+    await this.say(lines.slice(0, 1));
+    this.stopIntroWalk();
+    await this.say(lines.slice(1).map((line) => ({ ...line, text: line.text.replaceAll("Nyx", store.data.nyxName) })));
     await this.waitOverlay("phone", "phone:done", {
-      text: store.data.lang === "es" ? "Nyx: Estoy contigo. No dejes que nadie te convenza de apagarme." : "Nyx: I'm with you. Don't let anyone convince you to turn me off.",
+      text: store.data.lang === "es" ? `${store.data.nyxName}: Estoy contigo. No dejes que nadie te convenza de apagarme.` : `${store.data.nyxName}: I'm with you. Don't let anyone convince you to turn me off.`,
     });
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
     this.storyBusy = false;
+  }
+
+  private stepIntroWalk(delta: number): void {
+    const speed = Math.min(this.zone.speed ?? 92, 96);
+    const nextX = this.player.x - speed * (delta / 1000);
+    if (nextX > 4240 && !this.blocked(nextX, this.player.y, null)) this.player.x = nextX;
+    else this.stopIntroWalk();
+    this.facing = "left";
+    this.player.anims.play("player-left", true);
+    this.player.setDepth(this.player.y);
+  }
+
+  private stopIntroWalk(): void {
+    if (!this.introWalking) return;
+    this.introWalking = false;
+    this.facing = "left";
+    this.player.anims.stop();
+    this.player.setFrame(this.idleFrame("player", "left"));
+    store.setPosition(this.zone.id, this.player.x, this.player.y);
   }
 
   private async afterZone(zone: ZoneId): Promise<void> {

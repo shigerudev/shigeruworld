@@ -7,7 +7,7 @@ export interface NyxChoice {
 }
 
 export interface NyxMessage {
-  from: "nyx" | "player";
+  from: "nyx" | "player" | "friend";
   text: string;
 }
 
@@ -18,6 +18,9 @@ interface Props {
   portrait?: string;
   playerPortrait?: string;
   playerLabel?: string;
+  friendPortrait?: string;
+  friendLabel?: string;
+  channelLabel?: string;
   displayName?: string;
   variant?: "nyx" | "sms";
   children?: ReactNode;
@@ -28,14 +31,15 @@ function bubbleText(text: string, name: string): string {
   return text.replace(new RegExp(`^${escaped}:\\s*`, "i"), "").replace(/^Nyx:\s*/i, "");
 }
 
-export function NyxPhone({ messages, choices, onAdvance, portrait, playerPortrait, playerLabel, displayName, variant = "nyx", children }: Props) {
+export function NyxPhone({ messages, choices, onAdvance, portrait, playerPortrait, playerLabel, friendPortrait, friendLabel, channelLabel, displayName, variant = "nyx", children }: Props) {
   const lang = store.data.lang;
   const name = displayName?.trim() || nyxDisplayName();
   const advanceLabel = lang === "es" ? "Seguir" : "Continue";
   const choosing = Boolean(choices && choices.length > 0);
-  const speaking = messages[messages.length - 1]?.from === "player" && playerPortrait ? "player" : "nyx";
-  const speakerName = speaking === "player" ? (playerLabel || (lang === "es" ? "Tú" : "You")) : name;
-  const speakerPortrait = speaking === "player" ? playerPortrait : (portrait ?? "./__cursor/assets/portrait_nyx.png");
+  const lastFrom = messages[messages.length - 1]?.from;
+  const speaking = lastFrom === "player" && playerPortrait ? "player" : lastFrom === "friend" && friendPortrait ? "friend" : "nyx";
+  const speakerName = speaking === "player" ? (playerLabel || (lang === "es" ? "Tú" : "You")) : speaking === "friend" ? (friendLabel || name) : name;
+  const speakerPortrait = speaking === "player" ? playerPortrait : speaking === "friend" ? friendPortrait : (portrait ?? "./__cursor/assets/portrait_nyx.png");
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -86,8 +90,9 @@ export function NyxPhone({ messages, choices, onAdvance, portrait, playerPortrai
         <div className="nyx-phone-screen">
           {children ?? (
             <>
+          {channelLabel && <p className="phone-sms-label" data-testid="prologue-friend-channel">{channelLabel}</p>}
           <img className="nyx-phone-portrait" data-testid="nyx-portrait" data-speaker={speaking} src={speakerPortrait} alt={speakerName} />
-          {playerPortrait && <p className="nyx-speaker" data-testid="nyx-speaker">{speakerName}</p>}
+          {(playerPortrait || friendPortrait) && <p className="nyx-speaker" data-testid="nyx-speaker">{speakerName}</p>}
           <div className="nyx-phone-chat" data-testid="nyx-chat">
             {messages.map((message, index) => (
               <p key={`${message.from}-${index}`} className={`nyx-bubble ${message.from}`} data-testid="nyx-bubble" data-speaker={message.from}>

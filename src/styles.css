@@ -363,6 +363,12 @@ canvas { image-rendering: pixelated; }
   color: #f8e9ff;
   border-bottom-left-radius: 4px;
 }
+.nyx-bubble.friend {
+  align-self: flex-start;
+  background: #123044;
+  border: 1px solid #7ec8ff;
+  color: #e7fbff;
+}
 .nyx-bubble.player {
   align-self: flex-end;
   background: #06343c;
