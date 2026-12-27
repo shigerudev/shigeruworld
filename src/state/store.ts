@@ -58,6 +58,8 @@ export const ITEM_IDS = [
   "trophy",
   "crystal",
   "churu",
+  "dish2",
+  "churu2",
   "key",
 ] as const;
 

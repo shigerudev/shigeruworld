@@ -332,6 +332,8 @@
     "item_trophy": "game/icons/item_trophy.png",
     "item_crystal": "game/icons/item_crystal.png",
     "item_churu": "game/icons/item_churu.png",
+    "item_dish2": "game/icons/item_dish2.png",
+    "item_churu2": "game/icons/item_churu2.png",
     "item_key": "game/icons/item_key.png"
   },
   "ui": {

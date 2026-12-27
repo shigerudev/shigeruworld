@@ -248,16 +248,16 @@ export function agentHint(lang: Lang, agent: string, missing: string[], items: s
       en: "Isis walks slowly along the sidewalk. The laser pointer is beside Hugo's PC.",
     },
     chispita: {
-      es: "Chispita juega cerca del parque infantil. También viene con el plato de Mami.",
-      en: "Chispita plays near the playground. Mami's dish works for her too.",
+      es: "Chispita, el cachorro de la chica, está en el parque. Pide otro plato a doña Tala.",
+      en: "Chispita, the girl's puppy, is in the park. Ask doña Tala for another plate.",
     },
     nube: {
-      es: "Nube está cerca del taller de Orsy. Usa el mismo ovillo que Mew.",
-      en: "Nube is near Orsy's workshop. Use the same yarn Mew likes.",
+      es: "Nube, la otra gatita, está en el parque. Pide otro Churu a la tía Paola.",
+      en: "Nube, the other kitten, is in the park. Ask Tía Paola for another Churu.",
     },
     koda: {
-      es: "Koda se posa junto a los árboles altos. Pídele el vinilo a Dax.",
-      en: "Koda perches by the tall trees. Ask Dax for the vinyl.",
+      es: "Koda está en la jaula colgada del árbol. Después de las cuatro mascotas, busca la llave en el arenero de Saulo.",
+      en: "Koda is in the cage hanging from the tree. After the four pets, look for the key in Saulo's sandbox.",
     },
     axolux: {
       es: "Axolux nada en el Mundo Onírico. El cristal aparece en el santuario de empatía.",

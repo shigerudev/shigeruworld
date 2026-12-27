@@ -112,25 +112,61 @@ export const storyLines = {
   },
   rescuerMeet: {
     es: [
-      line("rescuer", "rescuer", "Perdón… estoy buscando a mi cachorro, Chispita. Se me escapó y no dejo de llorar."),
+      line("rescuer", "rescuer", "Te vi en otra ocasión, cuando ayudabas a las mascotas de Hugo. Me dio pena hablarte."),
+      line("rescuer", "rescuer", "Esta vez Chispita, mi cachorro, se asustó con el carro y salió corriendo. Por favor, ayúdame a encontrarlo."),
       line("rescuer", "rescuer", "¿Cómo quieres llamarme? Si no eliges, me dicen Luna."),
     ],
     en: [
-      line("rescuer", "rescuer", "Sorry… I'm looking for my puppy, Chispita. He slipped away and I can't stop crying."),
+      line("rescuer", "rescuer", "I saw you on another occasion, while you were helping Hugo's pets. I was too shy to talk to you."),
+      line("rescuer", "rescuer", "This time Chispita, my puppy, got scared of the car and ran off. Please help me find him."),
       line("rescuer", "rescuer", "What would you like to call me? If you don't choose, they call me Luna."),
     ],
   },
   chispitaLead: {
-    es: [line("rescuer", "rescuer", "Lo oigo. Chispita está entre la gente del parque. Ven, vamos despacio.")],
-    en: [line("rescuer", "rescuer", "I hear him. Chispita is among the people in the park. Come on, slowly.")],
+    es: [line("rescuer", "rescuer", "Chispita está en el parque. Doña Tala puede darte otro plato de comida para atraerlo.")],
+    en: [line("rescuer", "rescuer", "Chispita is in the park. Doña Tala can give you another plate of food to attract him.")],
   },
   chispitaDone: {
     es: [line("rescuer", "rescuer", "Ya está. Gracias por no asustarlo. Me tiemblan las manos, pero ya respira.")],
     en: [line("rescuer", "rescuer", "There. Thank you for not frightening him. My hands are shaking, but he is breathing again.")],
   },
   nubeLead: {
-    es: [line("rescuer", "rescuer", "Nube está en esa cornisa baja. Si la llamo bajito, tal vez baje.")],
-    en: [line("rescuer", "rescuer", "Nube is on that low ledge. If I call softly, she might come down.")],
+    es: [line("rescuer", "rescuer", "Nube, la otra gatita, está cerca. Tía Paola puede darte otro Churu para atraerla.")],
+    en: [line("rescuer", "rescuer", "Nube, the other kitten, is nearby. Tía Paola can give you another Churu to attract her.")],
+  },
+  daxBird: {
+    es: [
+      line("dax", "dax", "Alguien encerró a Koda, el ave del parque, en esa jaula del árbol. No sé por qué."),
+      line("dax", "dax_listen", "He estado buscando la llave y no la he encontrado."),
+    ],
+    en: [
+      line("dax", "dax", "Someone locked Koda, the park bird, in that cage on the tree. I don't know why."),
+      line("dax", "dax_listen", "I have been looking for the key and I have not found it."),
+    ],
+  },
+  talaPlate: {
+    es: [line("mami", "mami_dish", "Llévese este otro plato. Es para atraer a Chispita, el cachorro de la chica.")],
+    en: [line("mami", "mami_dish", "Take this other plate. It is to attract Chispita, the girl's puppy.")],
+  },
+  paolaChuru: {
+    es: [line("pao", "pao_cheer", "Toma otro Churu. Es para Nube, la gatita que busca la chica.")],
+    en: [line("pao", "pao_cheer", "Take another Churu. It is for Nube, the kitten the girl is looking for.")],
+  },
+  sandboxBuried: {
+    es: [line("system", "saulo", "Saulo enterró la llave aquí, bajo la arena del arenero.")],
+    en: [line("system", "saulo", "Saulo buried the key here, under the sandbox sand.")],
+  },
+  sandboxQuiet: {
+    es: [line("system", "player", "El arenero de Saulo. La arena está quieta.")],
+    en: [line("system", "player", "Saulo's sandbox. The sand is still.")],
+  },
+  cageLocked: {
+    es: [line("system", "koda", "Koda está dentro de la jaula colgada del árbol. La puerta está cerrada con llave.")],
+    en: [line("system", "koda", "Koda is inside the cage hanging from the tree. The door is locked.")],
+  },
+  cageWaitNube: {
+    es: [line("rescuer", "rescuer", "Primero encontremos a Nube. Luego abrimos la jaula de Koda.")],
+    en: [line("rescuer", "rescuer", "First let's find Nube. Then we can open Koda's cage.")],
   },
   nubeDone: {
     es: [line("rescuer", "rescuer", "Bajó. A veces el rescate es solo una voz conocida.")],
@@ -268,12 +304,12 @@ export function storyHint(lang: Lang, agent: string, flags: Record<string, boole
   if (agent === "sentinell") {
     if (!flags.escaped) return es ? "Sentinell espera a que Hugo te entregue el Gear." : "Sentinell is waiting for Hugo to hand you the Gear.";
     if (following === "mew" || flags.home_mew) return es ? "Mew ya salió del arbusto. Acompáñala al apartamento." : "Mew left the bush. Walk her back to the apartment.";
-    if (!items.includes("laser")) return es ? "Mew se esconde en un arbusto del parque. El puntero láser está en Brossnet, con Orsy y Neih. También marco la jaula de Koda en el árbol y un rastro metálico en el arenero de Saulo." : "Mew is hiding in a park bush. The laser pointer is at Brossnet, with Orsy and Neih. I also mark Koda's cage in the tree and a metallic trace in Saulo's sandbox.";
-    return es ? "Lleva el láser al arbusto donde se esconde Mew. La jaula de Koda y el arenero de Saulo siguen en mi mapa." : "Take the laser to the bush where Mew is hiding. Koda's cage and Saulo's sandbox are still on my map.";
+    if (!items.includes("laser")) return es ? "Mew se esconde en un arbusto del parque. El puntero láser está en Brossnet, con Orsy y Neih." : "Mew is hiding in a park bush. The laser pointer is at Brossnet, with Orsy and Neih.";
+    return es ? "Lleva el láser al arbusto donde se esconde Mew." : "Take the laser to the bush where Mew is hiding.";
   }
   if (agent === "ataraxia") {
     if (!flags.home_tutuke) return es ? "Tutuke busca juego y vínculo. La pelota roja de Amelia le dice que puede confiar." : "Tutuke wants play and connection. Amelia's red ball tells him he can trust you.";
-    if (!flags.rescued_chispita) return es ? "La chica rescatista y Chispita están asustados. Acércate sin prisa: el vínculo se lee en la calma." : "The rescuer girl and Chispita are frightened. Approach slowly: the bond shows up in calm.";
+    if (!flags.rescued_chispita) return es ? "La chica busca a Chispita. Doña Tala puede dar otro plato de comida para atraerlo." : "The girl is looking for Chispita. Doña Tala can give another plate of food to attract him.";
     return es ? "En el Mundo Onírico, Noctis es la Sombra, Byte es la Persona y Axolux es el Niño Interior." : "In the Dreamworld, Noctis is the Shadow, Byte is the Persona, and Axolux is the Inner Child.";
   }
   if (agent === "kaikei") {
