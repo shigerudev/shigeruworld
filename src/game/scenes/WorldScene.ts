@@ -136,7 +136,7 @@ export class WorldScene extends Phaser.Scene {
       bus.on("reload-zone", () => this.loadZone(store.data.zone, store.data.x, store.data.y, false)),
       bus.on("zoom", (payload) => this.nudgeZoom(Number(payload) || 0)),
     );
-    const onResize = () => this.applyStreetCamera();
+    const onResize = () => this.applyMaxZoomOut();
     this.scale.on("resize", onResize);
     this.unsubscribers.push(() => this.scale.off("resize", onResize));
 
@@ -293,10 +293,7 @@ export class WorldScene extends Phaser.Scene {
     this.facing = "down";
     this.trail = [{ x: this.player.x, y: this.player.y, t: this.time.now, facing: "down" }];
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
-    this.zoom = this.zone.zoom ?? 0.75;
-    this.cameras.main.setZoom(this.zoom);
-    this.applyStreetCamera();
-    bus.emit("zoom-level", this.zoom);
+    this.applyMaxZoomOut();
 
     const wander = this.illustratedRoom() ? 64 * (this.zone.mapScale ?? 1) : 42;
     const openWander = this.zone.mapScale && this.zone.mapScale > 1 ? Math.round(wander * 0.72) : wander;
@@ -1030,15 +1027,17 @@ export class WorldScene extends Phaser.Scene {
     return ZOOM_STEPS.filter((step) => step + 0.001 >= floor);
   }
 
-  private nudgeZoom(direction: number): void {
-    if (!direction) return;
-    const steps = this.zoomSteps();
-    const current = steps.findIndex((step) => Math.abs(step - this.zoom) < 0.01);
-    const index = Phaser.Math.Clamp((current < 0 ? 1 : current) + Math.sign(direction), 0, steps.length - 1);
-    this.zoom = steps[index];
+  /** Keep every scene at its existing maximum zoom-out, including saved games and transitions. */
+  private applyMaxZoomOut(): void {
+    if (!this.zone) return;
+    this.zoom = this.zoomSteps()[0] ?? 0.5;
     this.cameras.main.setZoom(this.zoom);
     this.applyStreetCamera();
     bus.emit("zoom-level", this.zoom);
+  }
+
+  private nudgeZoom(_direction: number): void {
+    this.applyMaxZoomOut();
   }
 
   /** On short landscape screens the HUD covers the facade, so the street camera looks a little higher. */

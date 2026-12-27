@@ -73,13 +73,7 @@ export function Hud({ zone, rave, onGear }: Props) {
         <button className="btn" onClick={() => store.toggleMute()}>
           {store.data.muted ? t(lang, "unmute") : t(lang, "mute")}
         </button>
-        <button className="btn zoom-btn" onClick={() => bus.emit("zoom", -1)} aria-label={`${t(lang, "hudZoom")} -`}>
-          −
-        </button>
         <span>{Math.round(zoom * 100)}%</span>
-        <button className="btn zoom-btn" onClick={() => bus.emit("zoom", 1)} aria-label={`${t(lang, "hudZoom")} +`}>
-          +
-        </button>
       </div>
     </div>
   );
