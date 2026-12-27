@@ -173,6 +173,13 @@ def apply_surgical_fixes(scenes: dict) -> None:
     laptop = by_id["brossnet_center_laptop"]
     laptop["depth"] = 711
 
+    # Apartment reuses these ids, so only the Brossnet placements are updated.
+    for item in scenes["brossnet"]["placements"]:
+        if item["id"] == "apt_sofa_right":
+            item["solids"] = [{"x": 1255, "y": 505, "w": 179, "h": 291}]
+        if item["id"] == "apt_coffee_table_right":
+            item["solids"] = [{"x": 1135, "y": 591, "w": 119, "h": 209}]
+
     mug = by_id["mami_coffee_mug_table"]
     mug["depth"] = 801
 

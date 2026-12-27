@@ -2333,10 +2333,10 @@ export const SCENES: Record<string, SceneDef> = {
         "phase": 0,
         "solids": [
           {
-            "x": 1269,
-            "y": 718,
-            "w": 153,
-            "h": 78
+            "x": 1255,
+            "y": 505,
+            "w": 179,
+            "h": 291
           }
         ]
       },
@@ -2354,10 +2354,10 @@ export const SCENES: Record<string, SceneDef> = {
         "phase": 0,
         "solids": [
           {
-            "x": 1144,
-            "y": 736,
-            "w": 102,
-            "h": 64
+            "x": 1135,
+            "y": 591,
+            "w": 119,
+            "h": 209
           }
         ]
       },
