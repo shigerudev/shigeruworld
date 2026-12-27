@@ -76,14 +76,19 @@ function sceneStep(step: Step): string {
   return step;
 }
 
+function savedStep(value: string): Step {
+  return ORDER.includes(value as Step) ? value as Step : "arrive";
+}
+
 export function Prologue({ onDone }: Props) {
   const lang = store.data.lang;
   const copy = prologueCopy(lang);
-  const [step, setStep] = useState<Step>("arrive");
+  const saved = store.data.prologue;
+  const [step, setStep] = useState<Step>(() => savedStep(saved.step));
   const [progress, setProgress] = useState(0);
-  const [nameDraft, setNameDraft] = useState("Nyx");
-  const [tone, setTone] = useState<NyxTone>("gentle");
-  const [answers, setAnswers] = useState<PrologueAnswers>({ tone: "gentle", sleep: "awake", worry: "work", who: "nobody" });
+  const [nameDraft, setNameDraft] = useState(saved.name || "Nyx");
+  const [tone, setTone] = useState<NyxTone>(saved.tone);
+  const [answers, setAnswers] = useState<PrologueAnswers>({ tone: saved.tone, sleep: saved.sleep, worry: saved.worry, who: saved.who });
   const bgRef = useRef<HTMLImageElement>(null);
   const sleeperRef = useRef<HTMLImageElement>(null);
   const name = cleanNyxName(nameDraft);
@@ -95,7 +100,7 @@ export function Prologue({ onDone }: Props) {
   const scene = sceneLine(lang, sceneStep(step), name);
 
   const finish = (chosen: string) => {
-    store.setNyxName(chosen);
+    store.completePrologue(chosen);
     onDone();
   };
   const skip = () => finish("Nyx");
@@ -120,6 +125,18 @@ export function Prologue({ onDone }: Props) {
     window.addEventListener("resize", placeSleeper);
     return () => window.removeEventListener("resize", placeSleeper);
   }, [bg]);
+
+  useEffect(() => {
+    store.savePrologue({
+      done: false,
+      step,
+      name: nameDraft,
+      tone: answers.tone,
+      sleep: answers.sleep,
+      worry: answers.worry,
+      who: answers.who,
+    });
+  }, [step, nameDraft, answers]);
 
   useEffect(() => {
     if (step !== "install") return;
@@ -293,7 +310,8 @@ export function Prologue({ onDone }: Props) {
           <span className="sr-only" data-testid="prologue-nyx-name">{name}</span>
           <NyxPhone
             portrait={portrait}
-            displayName={step === "setup" || step === "setupTone" || step === "offer" || step === "install" ? "Nyx" : name}
+            displayName={step === "daysFriend" ? copy.friendName : step === "setup" || step === "setupTone" || step === "offer" || step === "install" ? "Nyx" : name}
+            variant={step === "daysFriend" ? "sms" : "nyx"}
             messages={phoneMessages}
             choices={chat?.choices}
             onAdvance={(choice) => {
@@ -361,7 +379,8 @@ export function Prologue({ onDone }: Props) {
               </div>
             ) : step === "daysFriend" ? (
               <div className="phone-panel" data-testid="prologue-friend-panel">
-                <p className="prologue-friend" data-testid="prologue-friend">{copy.friendPing}</p>
+                <p className="phone-sms-label" data-testid="prologue-friend-channel">{copy.friendChannel}</p>
+                <p className="phone-sms-bubble prologue-friend" data-testid="prologue-friend">{copy.friendPing}</p>
                 <button type="button" className="btn primary" data-testid="prologue-friend-continue" onClick={() => go("daysChoice")}>{copy.continue}</button>
               </div>
             ) : step === "refuse" ? (

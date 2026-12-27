@@ -232,6 +232,27 @@ canvas { image-rendering: pixelated; }
   filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.5));
 }
 .nyx-phone.buzz { animation: nyx-buzz 0.42s linear 2; }
+.nyx-phone.sms .nyx-phone-header { color: #d7f6ff; }
+.nyx-phone.sms .nyx-status { background: #7ec8ff; box-shadow: 0 0 6px #7ec8ff; }
+.phone-sms-label {
+  margin: 0;
+  color: #9ad7ff;
+  font-family: Orbitron, sans-serif;
+  font-size: clamp(10px, 2.8cqw, 12px);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.phone-sms-bubble {
+  margin: 0;
+  width: 100%;
+  padding: 8px;
+  border-radius: 12px;
+  border-bottom-left-radius: 4px;
+  background: #123044;
+  border: 1px solid #7ec8ff;
+  color: #e7fbff;
+  line-height: 1.35;
+}
 @keyframes nyx-buzz {
   0%, 100% { transform: translate3d(0, 0, 0); }
   18% { transform: translate3d(-4px, 0, 0) rotate(-0.5deg); }
@@ -625,7 +646,7 @@ canvas { image-rendering: pixelated; }
   width: min(560px, calc(100% - 24px));
 }
 .prologue-phone { bottom: 118px; }
-.prologue-friend { color: #9ad7ff; }
+.prologue-friend { color: #e7fbff; }
 .prologue-clock { font-family: Orbitron, sans-serif; font-size: 28px; color: #fcee0a; }
 .prologue-notes { display: flex; gap: 8px; }
 .prologue-notes span {

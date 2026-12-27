@@ -17,6 +17,7 @@ interface Props {
   onAdvance: (choice?: string) => void;
   portrait?: string;
   displayName?: string;
+  variant?: "nyx" | "sms";
   children?: ReactNode;
 }
 
@@ -25,7 +26,7 @@ function bubbleText(text: string, name: string): string {
   return text.replace(new RegExp(`^${escaped}:\\s*`, "i"), "").replace(/^Nyx:\s*/i, "");
 }
 
-export function NyxPhone({ messages, choices, onAdvance, portrait, displayName, children }: Props) {
+export function NyxPhone({ messages, choices, onAdvance, portrait, displayName, variant = "nyx", children }: Props) {
   const lang = store.data.lang;
   const name = displayName?.trim() || nyxDisplayName();
   const advanceLabel = lang === "es" ? "Seguir" : "Continue";
@@ -66,7 +67,7 @@ export function NyxPhone({ messages, choices, onAdvance, portrait, displayName, 
       }}
     >
       <div
-        className="nyx-phone buzz"
+        className={`nyx-phone buzz ${variant === "sms" ? "sms" : ""}`}
         onClick={(event) => {
           event.stopPropagation();
           if (!choosing && !children) onAdvance();

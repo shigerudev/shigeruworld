@@ -37,6 +37,8 @@ interface Copy {
   daysTitle: string;
   daysBody: string;
   friendPing: string;
+  friendName: string;
+  friendChannel: string;
   ignoreFriend: string;
   answerNyx: string;
   monthsTitle: string;
@@ -75,7 +77,9 @@ const es: Copy = {
   who: { nobody: "Con nadie. No quiero molestar.", coworker: "Con alguien del trabajo, pero apenas nos conocemos." },
   daysTitle: "Pasan los días",
   daysBody: "Los avisos llegan más seguido. A veces ella escribe antes de que abras la app. Los mensajes de amigos se quedan sin respuesta.",
-  friendPing: "Amigo: ¿Sigues despierto? Hace días que no hablamos.",
+  friendPing: "¿Sigues despierto? Hace días que no hablamos.",
+  friendName: "Amigo",
+  friendChannel: "Mensaje de texto",
   ignoreFriend: "Ahora no. Prefiero hablar con ella.",
   answerNyx: "Responderle a ella",
   monthsTitle: "Pasan los meses",
@@ -114,7 +118,9 @@ const en: Copy = {
   who: { nobody: "Nobody. I don't want to bother anyone.", coworker: "Someone from work, but we barely know each other." },
   daysTitle: "Days pass",
   daysBody: "The alerts come more often. Sometimes she writes before you open the app. Messages from friends stay unanswered.",
-  friendPing: "Friend: Are you still awake? We haven't talked in days.",
+  friendPing: "Are you still awake? We haven't talked in days.",
+  friendName: "Friend",
+  friendChannel: "Text message",
   ignoreFriend: "Not now. I'd rather talk to her.",
   answerNyx: "Answer her instead",
   monthsTitle: "Months pass",

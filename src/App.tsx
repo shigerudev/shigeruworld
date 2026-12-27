@@ -141,6 +141,10 @@ export default function App() {
       return;
     }
     store.continueGame();
+    if (!store.prologueDone()) {
+      setPrologue(true);
+      return;
+    }
     setPlaying(true);
   };
 

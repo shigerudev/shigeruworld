@@ -1,5 +1,19 @@
 export type Lang = "es" | "en";
 export type ZoneId = "apartment" | "mami" | "street" | "dream" | "brossnet" | "capitol";
+export type PrologueTone = "gentle" | "direct" | "warm";
+export type PrologueSleep = "awake" | "restless";
+export type PrologueWorry = "work" | "alone";
+export type PrologueWho = "nobody" | "coworker";
+
+export interface PrologueSave {
+  done: boolean;
+  step: string;
+  name: string;
+  tone: PrologueTone;
+  sleep: PrologueSleep;
+  worry: PrologueWorry;
+  who: PrologueWho;
+}
 
 export const MEMORY_IDS = [
   "identity",
@@ -70,6 +84,7 @@ export interface SaveData {
   rescuerName: RescuerName;
   following: PetId | null;
   nyxName: string;
+  prologue: PrologueSave;
 }
 
 const SAVE_KEY = "shigeru-world-save-v1";
@@ -105,7 +120,58 @@ function freshSave(lang: Lang, muted: boolean): SaveData {
     rescuerName: "Luna",
     following: null,
     nyxName: "Nyx",
+    prologue: freshPrologue(),
   };
+}
+
+function freshPrologue(): PrologueSave {
+  return {
+    done: false,
+    step: "arrive",
+    name: "Nyx",
+    tone: "gentle",
+    sleep: "awake",
+    worry: "work",
+    who: "nobody",
+  };
+}
+
+function mainGameStarted(parsed: Partial<SaveData>): boolean {
+  const flags = parsed.flags ?? {};
+  return Boolean(
+    flags.introSeen ||
+    Object.keys(flags).length > 0 ||
+    (parsed.items ?? []).length > 0 ||
+    (parsed.pets ?? []).length > 0 ||
+    (parsed.memories ?? []).length > 0 ||
+    parsed.hasGear ||
+    parsed.finaleSeen ||
+    (parsed.zone && parsed.zone !== "street") ||
+    (typeof parsed.x === "number" && parsed.x !== 672) ||
+    (typeof parsed.y === "number" && parsed.y !== 1120),
+  );
+}
+
+function readPrologue(parsed: Partial<SaveData>): PrologueSave {
+  const fallback = freshPrologue();
+  const saved = parsed.prologue;
+  if (saved && typeof saved === "object") {
+    const tones: PrologueTone[] = ["gentle", "direct", "warm"];
+    const sleeps: PrologueSleep[] = ["awake", "restless"];
+    const worries: PrologueWorry[] = ["work", "alone"];
+    const whos: PrologueWho[] = ["nobody", "coworker"];
+    return {
+      done: Boolean(saved.done),
+      step: typeof saved.step === "string" && saved.step ? saved.step : "arrive",
+      name: cleanNyxName(saved.name ?? parsed.nyxName),
+      tone: tones.includes(saved.tone) ? saved.tone : "gentle",
+      sleep: sleeps.includes(saved.sleep) ? saved.sleep : "awake",
+      worry: worries.includes(saved.worry) ? saved.worry : "work",
+      who: whos.includes(saved.who) ? saved.who : "nobody",
+    };
+  }
+  if (parsed.started && mainGameStarted(parsed)) return { ...fallback, done: true, name: cleanNyxName(parsed.nyxName) };
+  return { ...fallback, name: cleanNyxName(parsed.nyxName) };
 }
 
 export function cleanNyxName(value: unknown): string {
@@ -141,6 +207,7 @@ function loadSave(): SaveData {
       rescuerName: RESCUER_NAMES.includes(parsed.rescuerName as RescuerName) ? parsed.rescuerName : "Luna",
       following: parsed.following ?? null,
       nyxName: cleanNyxName(parsed.nyxName),
+      prologue: readPrologue(parsed),
     };
     if (parsed.layout !== 2 && parsed.layout !== 3 && parsed.layout !== 4 && migrated.zone === "apartment") {
       migrated.x = 768;
@@ -264,6 +331,27 @@ class GameStore {
 
   setNyxName(name: string): void {
     this.data.nyxName = cleanNyxName(name);
+    this.notify();
+  }
+
+  prologueDone(): boolean {
+    return this.data.prologue.done;
+  }
+
+  savePrologue(progress: PrologueSave): void {
+    this.data.prologue = {
+      ...progress,
+      name: cleanNyxName(progress.name),
+      done: false,
+    };
+    this.data.nyxName = this.data.prologue.name;
+    this.persist();
+  }
+
+  completePrologue(name: string): void {
+    const chosen = cleanNyxName(name);
+    this.data.nyxName = chosen;
+    this.data.prologue = { ...this.data.prologue, done: true, name: chosen };
     this.notify();
   }
 
