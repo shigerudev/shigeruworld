@@ -125,6 +125,14 @@ export const SCENE_TEXTURES: SceneTexture[] = [
     "fps": 4
   },
   {
+    "key": "scene_01_mami_house_props_animated_prop_gameboy_sheet_png",
+    "url": "./__cursor/assets/scenes/01_mami_house/props_animated/prop_gameboy_sheet.png",
+    "animated": true,
+    "frameWidth": 123,
+    "frameHeight": 136,
+    "fps": 5
+  },
+  {
     "key": "scene_01_mami_house_base_mami_house_base_night_png",
     "url": "./__cursor/assets/scenes/01_mami_house/base/mami_house_base_night.png",
     "animated": false,
@@ -965,6 +973,27 @@ export const SCENES: Record<string, SceneDef> = {
             "y": 871,
             "w": 49,
             "h": 32
+          }
+        ]
+      },
+      {
+        "id": "prop_gameboy_existing",
+        "name": "prop_gameboy_existing",
+        "key": "scene_01_mami_house_props_animated_prop_gameboy_sheet_png",
+        "x": 1218,
+        "y": 830,
+        "w": 56,
+        "h": 62,
+        "baseline": 896,
+        "role": "ysort",
+        "flip": false,
+        "phase": 0,
+        "solids": [
+          {
+            "x": 1224,
+            "y": 848,
+            "w": 44,
+            "h": 48
           }
         ]
       },
@@ -2055,7 +2084,7 @@ export const SCENES: Record<string, SceneDef> = {
         "id": "neon_ciberpsicologia_exterior",
         "name": "neon_ciberpsicologia_exterior",
         "key": "scene_02_apartment_prop_neon_ciberpsicologia_png",
-        "x": 48,
+        "x": 155,
         "y": 230,
         "w": 176,
         "h": 38,
@@ -2069,7 +2098,7 @@ export const SCENES: Record<string, SceneDef> = {
         "id": "neon_comedor_mami",
         "name": "neon_comedor_mami",
         "key": "scene_01_mami_house_prop_neon_comedor_mami_png",
-        "x": 424,
+        "x": 510,
         "y": 236,
         "w": 158,
         "h": 35,

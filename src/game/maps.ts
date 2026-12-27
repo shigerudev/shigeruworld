@@ -232,7 +232,7 @@ export const ZONES: Record<ZoneId, ZoneMap> = {
       { x: 1396, y: 404, w: 92, h: 236 },
       { x: 64, y: 548, w: 188, h: 264 },
       { x: 48, y: 792, w: 128, h: 168 },
-      { x: 1400, y: 872, w: 80, h: 60 },
+      { x: 1378, y: 748, w: 108, h: 156 },
     ],
   },
   street: {

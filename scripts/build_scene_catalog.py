@@ -259,8 +259,6 @@ def build() -> None:
             )
         )
     for prop in manifest["props_animated"]:
-        if "gameboy" in prop["name"]:
-            continue
         p = prop["placement"]
         placements.append(
             placement(
