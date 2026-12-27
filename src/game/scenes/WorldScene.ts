@@ -1215,7 +1215,8 @@ export class WorldScene extends Phaser.Scene {
     await this.say([{ speaker: "player", portrait: "player", text: lang === "es" ? `¡${name}!` : `${name}!` }]);
     this.playSfx(cat ? "sfx_meow" : "sfx_bark", 0.7);
     await this.say([{ speaker: id, portrait: id, text: lang === "es" ? (cat ? "¡Miau!" : "¡Guau!") : cat ? "Meow!" : "Woof!" }]);
-    await this.say([{ speaker: "amelia", portrait: this.petsStillMissing() ? "amelia_worried" : "amelia_warm", text: likes[id][lang] }]);
+    const returnedHome = !store.hasFlag("escaped") || store.hasFlag(`home_${id}`) || store.data.pets.includes(id);
+    await this.say([{ speaker: "amelia", portrait: returnedHome ? "amelia_laugh" : "amelia_worried", text: likes[id][lang] }]);
   }
 
   private async tryRescue(id: PetId): Promise<void> {
