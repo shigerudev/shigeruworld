@@ -190,7 +190,13 @@ def apply_surgical_fixes(scenes: dict) -> None:
     vending["solids"] = [{"x": 78, "y": 128, "w": 126, "h": 180}]
 
     invaders = by_id["capitol_arcades_top_left_pair"]
-    invaders["solids"] = [{"x": 344, "y": 170, "w": 90, "h": 166}]
+    invaders["solids"] = [{"x": 346, "y": 168, "w": 184, "h": 172}]
+    top_right = by_id["capitol_arcades_top_right_pair"]
+    top_right["solids"] = [{"x": 1004, "y": 166, "w": 190, "h": 172}]
+    left_wall = by_id["capitol_arcades_left_wall"]
+    left_wall["solids"] = [{"x": 46, "y": 292, "w": 106, "h": 424}]
+    right_wall = by_id["capitol_arcades_right_wall"]
+    right_wall["solids"] = [{"x": 1370, "y": 270, "w": 106, "h": 434}]
 
 
 def role_for(name: str, z_layer: str | None, layer: str | None) -> str:

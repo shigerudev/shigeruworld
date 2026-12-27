@@ -2734,10 +2734,10 @@ export const SCENES: Record<string, SceneDef> = {
         "phase": 0,
         "solids": [
           {
-            "x": 344,
-            "y": 170,
-            "w": 90,
-            "h": 166
+            "x": 346,
+            "y": 168,
+            "w": 184,
+            "h": 172
           }
         ]
       },
@@ -2753,7 +2753,14 @@ export const SCENES: Record<string, SceneDef> = {
         "role": "wall",
         "flip": false,
         "phase": 0,
-        "solids": []
+        "solids": [
+          {
+            "x": 1004,
+            "y": 166,
+            "w": 190,
+            "h": 172
+          }
+        ]
       },
       {
         "id": "capitol_arcades_left_wall",
@@ -2767,7 +2774,14 @@ export const SCENES: Record<string, SceneDef> = {
         "role": "wall",
         "flip": false,
         "phase": 0,
-        "solids": []
+        "solids": [
+          {
+            "x": 46,
+            "y": 292,
+            "w": 106,
+            "h": 424
+          }
+        ]
       },
       {
         "id": "capitol_arcades_right_wall",
@@ -2781,7 +2795,14 @@ export const SCENES: Record<string, SceneDef> = {
         "role": "wall",
         "flip": false,
         "phase": 0,
-        "solids": []
+        "solids": [
+          {
+            "x": 1370,
+            "y": 270,
+            "w": 106,
+            "h": 434
+          }
+        ]
       }
     ],
     "trees": []
