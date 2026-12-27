@@ -49,7 +49,7 @@ const PET_LURE: Partial<Record<PetId, ItemId>> = {
 };
 const ACT1_PETS: PetId[] = ["tutuke", "sajani", "isis", "mew"];
 const ARCHETYPES: PetId[] = ["noctis", "byte", "axolux"];
-const ZOOM_STEPS = [0.5, 0.75, 1, 1.25];
+const ZOOM_STEPS = [0.35, 0.5, 0.75, 1, 1.25];
 
 export class WorldScene extends Phaser.Scene {
   private player!: Phaser.GameObjects.Sprite;
@@ -136,6 +136,9 @@ export class WorldScene extends Phaser.Scene {
       bus.on("reload-zone", () => this.loadZone(store.data.zone, store.data.x, store.data.y, false)),
       bus.on("zoom", (payload) => this.nudgeZoom(Number(payload) || 0)),
     );
+    const onResize = () => this.applyStreetCamera();
+    this.scale.on("resize", onResize);
+    this.unsubscribers.push(() => this.scale.off("resize", onResize));
 
     this.loadZone(store.data.zone, store.data.x, store.data.y, false);
     this.cameras.main.fadeIn(280, 11, 15, 20);
@@ -291,6 +294,7 @@ export class WorldScene extends Phaser.Scene {
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
     this.zoom = this.zone.zoom ?? 0.75;
     this.cameras.main.setZoom(this.zoom);
+    this.applyStreetCamera();
     bus.emit("zoom-level", this.zoom);
 
     const wander = this.illustratedRoom() ? 64 * (this.zone.mapScale ?? 1) : 42;
@@ -397,7 +401,8 @@ export class WorldScene extends Phaser.Scene {
         return;
       }
       if (placement.role === "wall") {
-        this.addSceneSprite(placement, scale, 8);
+        const sign = this.addSceneSprite(placement, scale, 8);
+        if (placement.name === "neon_shigeru_dev") this.armSiteSign(sign);
         return;
       }
       if (placement.role === "stage") {
@@ -1013,13 +1018,47 @@ export class WorldScene extends Phaser.Scene {
     sprite.setOrigin(0.5, FEET_ORIGIN - (step % 2 === 1 ? 0.04 : 0));
   }
 
+  private zoomSteps(): number[] {
+    const { w, h } = zoneSize(this.zone);
+    const fitsWideView = w >= this.scale.width / ZOOM_STEPS[0] && h >= this.scale.height / ZOOM_STEPS[0];
+    const floor = fitsWideView ? ZOOM_STEPS[0] : 0.5;
+    return ZOOM_STEPS.filter((step) => step + 0.001 >= floor);
+  }
+
   private nudgeZoom(direction: number): void {
     if (!direction) return;
-    const current = ZOOM_STEPS.findIndex((step) => Math.abs(step - this.zoom) < 0.01);
-    const index = Phaser.Math.Clamp((current < 0 ? 1 : current) + Math.sign(direction), 0, ZOOM_STEPS.length - 1);
-    this.zoom = ZOOM_STEPS[index];
+    const steps = this.zoomSteps();
+    const current = steps.findIndex((step) => Math.abs(step - this.zoom) < 0.01);
+    const index = Phaser.Math.Clamp((current < 0 ? 1 : current) + Math.sign(direction), 0, steps.length - 1);
+    this.zoom = steps[index];
     this.cameras.main.setZoom(this.zoom);
+    this.applyStreetCamera();
     bus.emit("zoom-level", this.zoom);
+  }
+
+  /** On short landscape screens the HUD covers the facade, so the street camera looks a little higher. */
+  private applyStreetCamera(): void {
+    this.cameras.main.setFollowOffset(0, this.streetSignOffset());
+  }
+
+  private streetSignOffset(): number {
+    if (this.zone?.id !== "street") return 0;
+    const canvas = this.game.canvas.getBoundingClientRect();
+    if (canvas.height <= 0 || canvas.height >= 500) return 0;
+    let hudBottom = 0;
+    document.querySelectorAll(".hud-left, .hud-right").forEach((node) => {
+      hudBottom = Math.max(hudBottom, node.getBoundingClientRect().bottom);
+    });
+    if (hudBottom <= canvas.top + 8) return 0;
+    return Math.round(170 / this.zoom);
+  }
+
+  private armSiteSign(sign: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image | null): void {
+    if (!sign) return;
+    sign.setInteractive({ useHandCursor: true });
+    sign.on("pointerup", () => {
+      window.open("https://shigeru.dev", "_blank", "noopener,noreferrer");
+    });
   }
 
   private ensureFxAnims(): void {
@@ -1718,6 +1757,7 @@ export class WorldScene extends Phaser.Scene {
       text: store.data.lang === "es" ? `${store.data.nyxName}: Estoy contigo. No dejes que nadie te convenza de apagarme.` : `${store.data.nyxName}: I'm with you. Don't let anyone convince you to turn me off.`,
     });
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
+    this.applyStreetCamera();
     store.setUiLock(false);
     this.storyBusy = false;
   }
