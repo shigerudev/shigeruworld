@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, type ReactNode } from "react";
 import { nyxDisplayName, store, withNyxName } from "../state/store";
 
 export interface NyxChoice {
@@ -16,6 +16,8 @@ interface Props {
   choices?: NyxChoice[];
   onAdvance: (choice?: string) => void;
   portrait?: string;
+  displayName?: string;
+  children?: ReactNode;
 }
 
 function bubbleText(text: string, name: string): string {
@@ -23,14 +25,17 @@ function bubbleText(text: string, name: string): string {
   return text.replace(new RegExp(`^${escaped}:\\s*`, "i"), "").replace(/^Nyx:\s*/i, "");
 }
 
-export function NyxPhone({ messages, choices, onAdvance, portrait }: Props) {
+export function NyxPhone({ messages, choices, onAdvance, portrait, displayName, children }: Props) {
   const lang = store.data.lang;
-  const name = nyxDisplayName();
+  const name = displayName?.trim() || nyxDisplayName();
   const advanceLabel = lang === "es" ? "Seguir" : "Continue";
   const choosing = Boolean(choices && choices.length > 0);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
+      if (children) return;
       if (choosing && choices) {
         if (event.key === "1" || event.key === "2") {
           event.preventDefault();
@@ -48,7 +53,7 @@ export function NyxPhone({ messages, choices, onAdvance, portrait }: Props) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [choosing, choices, onAdvance]);
+  }, [choosing, choices, onAdvance, children]);
 
   return (
     <div
@@ -57,14 +62,14 @@ export function NyxPhone({ messages, choices, onAdvance, portrait }: Props) {
       role="dialog"
       aria-label={name}
       onClick={() => {
-        if (!choosing) onAdvance();
+        if (!choosing && !children) onAdvance();
       }}
     >
       <div
         className="nyx-phone buzz"
         onClick={(event) => {
           event.stopPropagation();
-          if (!choosing) onAdvance();
+          if (!choosing && !children) onAdvance();
         }}
       >
         <img className="nyx-phone-frame" data-testid="nyx-phone-frame" src="./__cursor/assets/ui_nyx_phone.png" alt="" />
@@ -73,6 +78,8 @@ export function NyxPhone({ messages, choices, onAdvance, portrait }: Props) {
           <strong>{name.toLocaleUpperCase()}</strong>
         </div>
         <div className="nyx-phone-screen">
+          {children ?? (
+            <>
           <img className="nyx-phone-portrait" data-testid="nyx-portrait" src={portrait ?? "./__cursor/assets/portrait_nyx.png"} alt={name} />
           <div className="nyx-phone-chat" data-testid="nyx-chat">
             {messages.map((message, index) => (
@@ -109,6 +116,8 @@ export function NyxPhone({ messages, choices, onAdvance, portrait }: Props) {
             >
               {advanceLabel} ▼
             </button>
+          )}
+            </>
           )}
         </div>
       </div>

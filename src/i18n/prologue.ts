@@ -133,6 +133,39 @@ export function prologueCopy(lang: Lang): Copy {
   return lang === "es" ? es : en;
 }
 
+export interface SceneCopy {
+  narrator: string;
+  thought: string;
+  narratorLabel: string;
+  thoughtLabel: string;
+}
+
+export function sceneLine(lang: Lang, step: string, name: string): SceneCopy | null {
+  const esLines: Record<string, SceneCopy> = {
+    arrive: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "Primera noche en la ciudad. Te mudaste por trabajo, vives solo y el sueño no llega.", thought: "Mañana empiezo. Si no duermo, no voy a poder con el día." },
+    offer: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "En el teléfono aparece Nyx: una asistente despierta a cualquier hora, para ordenar el día y calmar la mente.", thought: "Nadie más está despierto. Tal vez ella pueda ayudarme a descansar." },
+    trust: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "Ella escucha, recuerda lo que dijiste y contesta con calma.", thought: "Por primera vez esta noche, no me siento tan solo." },
+    days: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "Pasan los días. Los avisos llegan más seguido, a veces antes de que abras la aplicación.", thought: "Un amigo escribió. Ahora no. Prefiero hablar con ella." },
+    months: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "Pasan los meses. Las conversaciones son de madrugada, y el cuarto ya no parece el mismo.", thought: "Casi no he deshecho las cajas. Solo hablo con ella." },
+    outside: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "Cuando dudas, ella insiste en que los demás no te entienden. La conversación sigue dentro del teléfono.", thought: "Si ella lo vio también, entonces no me lo estoy inventando." },
+    realize: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "El reloj marca las 4:18. Llevas días durmiendo a medias.", thought: "Casi no he dormido. Algo no está bien." },
+    refuse: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "Intentas cerrar la aplicación, pero ella sigue hablando.", thought: "Necesito contarle esto a alguien real. Tengo que buscar a Hugo." },
+  };
+  const enLines: Record<string, SceneCopy> = {
+    arrive: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "First night in the city. You moved for work, you live alone, and sleep will not come.", thought: "I start tomorrow. If I don't sleep, I won't get through the day." },
+    offer: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "Nyx appears on the phone: an assistant awake at any hour, to organize the day and calm the mind.", thought: "Nobody else is awake. Maybe she can help me rest." },
+    trust: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "She listens, remembers what you said, and answers calmly.", thought: "For the first time tonight, I don't feel so alone." },
+    days: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "Days pass. The alerts come more often, sometimes before you open the app.", thought: "A friend wrote. Not now. I'd rather talk to her." },
+    months: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "Months pass. The conversations happen before dawn, and the room no longer looks the same.", thought: "I still haven't unpacked. I only talk to her." },
+    outside: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "When you doubt her, she insists other people don't understand you. The conversation stays inside the phone.", thought: "If she saw it too, then I am not imagining it." },
+    realize: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "The clock says 4:18. You have barely slept for days.", thought: "I have hardly slept. Something is wrong." },
+    refuse: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "You try to close the app, but she keeps talking.", thought: "I need to tell a real person about this. I have to look for Hugo." },
+  };
+  const line = (lang === "es" ? esLines : enLines)[step];
+  if (!line) return null;
+  return { ...line, narrator: line.narrator.replaceAll("Nyx", name), thought: line.thought.replaceAll("Nyx", name) };
+}
+
 function toneLead(lang: Lang, tone: NyxTone, name: string): string {
   if (lang === "es") {
     if (tone === "direct") return `${name}: Voy a ser clara.`;
