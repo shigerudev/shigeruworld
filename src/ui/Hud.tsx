@@ -43,7 +43,7 @@ export function Hud({ zone, rave, onGear }: Props) {
           : flags.rescuerNamed
             ? t(lang, "objectiveAct2")
             : flags.therapyDone
-              ? t(lang, "objectiveRescuer")
+              ? t(lang, zone === "street" ? "objectiveRescuerStreet" : "objectiveRescuer")
               : store.data.hasGear
                 ? t(lang, "objectivePetsHome")
                 : flags.escaped

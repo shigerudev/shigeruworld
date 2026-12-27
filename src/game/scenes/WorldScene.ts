@@ -2468,19 +2468,21 @@ export class WorldScene extends Phaser.Scene {
   /** Girl and Chispita walk in, a car honks, and Chispita runs into the park. */
   private async playChispitaArrival(): Promise<void> {
     const sidewalkY = this.player.y;
-    const startX = this.player.x + 260;
+    const girlX = this.player.x + 230;
+    const pupX = girlX + 168;
+    const startX = this.player.x + 470;
     this.spawnActor("rescuer", "chica_rescatista", startX, sidewalkY, "npc", 0);
-    this.spawnActor("chispita", "chispita", startX + 46, sidewalkY + 8, "pet", 0);
+    this.spawnActor("chispita", "chispita", startX + 168, sidewalkY + 6, "pet", 0);
     const girl = this.actors.find((actor) => actor.id === "rescuer");
     const pup = this.actors.find((actor) => actor.id === "chispita");
     if (!girl || !pup) return;
     girl.paused = true;
     pup.paused = true;
     this.cameras.main.stopFollow();
-    this.cameras.main.centerOn(this.player.x + 80, sidewalkY + 120);
+    this.cameras.main.centerOn(this.player.x + 90, sidewalkY + 150);
     await Promise.all([
-      this.walkSceneActor(girl, this.player.x + 78, sidewalkY, 150),
-      this.walkSceneActor(pup, this.player.x + 118, sidewalkY + 10, 150),
+      this.walkSceneActor(girl, girlX, sidewalkY, 150),
+      this.walkSceneActor(pup, pupX, sidewalkY + 6, 150),
     ]);
     girl.sprite.setFrame(this.idleFrame("chica_rescatista", "left"));
     pup.sprite.setFrame(this.idleFrame("chispita", "left"));
@@ -2530,12 +2532,12 @@ export class WorldScene extends Phaser.Scene {
           repeat: -1,
         });
       }
-      const car = this.add.sprite(this.player.x - 520, roadY, "street_car", 0).setDepth(roadY + 2).setScale(2.3);
+      const car = this.add.sprite(this.player.x - 980, roadY, "street_car", 0).setDepth(roadY + 2).setScale(3);
       car.play("street-car");
       let honked = false;
       this.tweens.add({
         targets: car,
-        x: this.player.x + 640,
+        x: this.player.x + 980,
         duration: 2200,
         ease: "Linear",
         onUpdate: () => {
