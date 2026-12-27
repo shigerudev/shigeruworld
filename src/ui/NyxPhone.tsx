@@ -16,6 +16,8 @@ interface Props {
   choices?: NyxChoice[];
   onAdvance: (choice?: string) => void;
   portrait?: string;
+  playerPortrait?: string;
+  playerLabel?: string;
   displayName?: string;
   variant?: "nyx" | "sms";
   children?: ReactNode;
@@ -26,11 +28,14 @@ function bubbleText(text: string, name: string): string {
   return text.replace(new RegExp(`^${escaped}:\\s*`, "i"), "").replace(/^Nyx:\s*/i, "");
 }
 
-export function NyxPhone({ messages, choices, onAdvance, portrait, displayName, variant = "nyx", children }: Props) {
+export function NyxPhone({ messages, choices, onAdvance, portrait, playerPortrait, playerLabel, displayName, variant = "nyx", children }: Props) {
   const lang = store.data.lang;
   const name = displayName?.trim() || nyxDisplayName();
   const advanceLabel = lang === "es" ? "Seguir" : "Continue";
   const choosing = Boolean(choices && choices.length > 0);
+  const speaking = messages[messages.length - 1]?.from === "player" && playerPortrait ? "player" : "nyx";
+  const speakerName = speaking === "player" ? (playerLabel || (lang === "es" ? "Tú" : "You")) : name;
+  const speakerPortrait = speaking === "player" ? playerPortrait : (portrait ?? "./__cursor/assets/portrait_nyx.png");
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -81,10 +86,11 @@ export function NyxPhone({ messages, choices, onAdvance, portrait, displayName, 
         <div className="nyx-phone-screen">
           {children ?? (
             <>
-          <img className="nyx-phone-portrait" data-testid="nyx-portrait" src={portrait ?? "./__cursor/assets/portrait_nyx.png"} alt={name} />
+          <img className="nyx-phone-portrait" data-testid="nyx-portrait" data-speaker={speaking} src={speakerPortrait} alt={speakerName} />
+          {playerPortrait && <p className="nyx-speaker" data-testid="nyx-speaker">{speakerName}</p>}
           <div className="nyx-phone-chat" data-testid="nyx-chat">
             {messages.map((message, index) => (
-              <p key={`${message.from}-${index}`} className={`nyx-bubble ${message.from}`} data-testid="nyx-bubble">
+              <p key={`${message.from}-${index}`} className={`nyx-bubble ${message.from}`} data-testid="nyx-bubble" data-speaker={message.from}>
                 {bubbleText(withNyxName(message.text, name), name)}
               </p>
             ))}

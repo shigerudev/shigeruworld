@@ -43,16 +43,25 @@ interface Copy {
   answerNyx: (name: string) => string;
   calendarLabel: string;
   calendarDays: string;
+  calendarMonths: string;
+  calendarMonthNames: string[];
   monthsTitle: string;
   monthsBody: string;
-  suspicionAsk: string;
+  suspicionAsk: (name: string) => string;
   suspicion: string;
-  doubt: string;
+  doubt: (name: string) => string;
   closeApp: string;
   stillHere: string;
   realizeTitle: string;
   realizeBody: string;
   seekHelp: string;
+  searchLabel: string;
+  searchQuery: string;
+  searchAction: string;
+  resultName: string;
+  resultRole: string;
+  resultBody: string;
+  playerSpeaker: string;
 }
 
 const es: Copy = {
@@ -86,16 +95,25 @@ const es: Copy = {
   answerNyx: (name) => `Responderle a ${name}`,
   calendarLabel: "Calendario",
   calendarDays: "Pasan los días",
+  calendarMonths: "Pasan los meses",
+  calendarMonthNames: ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul"],
   monthsTitle: "Pasan los meses",
   monthsBody: "Las conversaciones ocurren de madrugada. El apartamento ya no parece el mismo.",
-  suspicionAsk: "Hoy sentí que alguien me miraba en la calle.",
+  suspicionAsk: (name) => `Hoy sentí que alguien me miraba en la calle. Solo quería contártelo a ti, ${name}.`,
   suspicion: "Contárselo",
-  doubt: "Tal vez solo estoy cansado.",
+  doubt: (name) => `Tal vez solo estoy cansado. Aun así, no quiero dejar de hablar contigo, ${name}.`,
   closeApp: "Cerrar la app",
-  stillHere: "Sigo aquí. No tienes que cerrar esto.",
+  stillHere: "Sigo aquí. No tienes por qué cerrar la app.",
   realizeTitle: "Algo no está bien",
   realizeBody: "Son las 4:18. Llevas días durmiendo a medias. Intentas cerrar la app y la conversación sigue. Necesitas ayuda de alguien real.",
   seekHelp: "Buscar a Hugo",
+  searchLabel: "Buscar",
+  searchQuery: "psicólogo",
+  searchAction: "Buscar",
+  resultName: "Hugo Arias",
+  resultRole: "Psicólogo forense y programador",
+  resultBody: "Ayuda cuando una app afecta las relaciones.",
+  playerSpeaker: "Tú",
 };
 
 const en: Copy = {
@@ -129,16 +147,25 @@ const en: Copy = {
   answerNyx: (name) => `Answer ${name}`,
   calendarLabel: "Calendar",
   calendarDays: "Days pass",
+  calendarMonths: "Months pass",
+  calendarMonthNames: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul"],
   monthsTitle: "Months pass",
   monthsBody: "The conversations happen in the middle of the night. The apartment no longer looks like the same place.",
-  suspicionAsk: "Today I felt like someone was watching me on the street.",
+  suspicionAsk: (name) => `Today I felt like someone was watching me on the street. I only wanted to tell you, ${name}.`,
   suspicion: "Tell her",
-  doubt: "Maybe I'm just tired.",
+  doubt: (name) => `Maybe I'm just tired. Even so, I don't want to stop talking to you, ${name}.`,
   closeApp: "Close the app",
-  stillHere: "I'm still here. You don't have to close this.",
+  stillHere: "I'm still here. You don't have to close the app.",
   realizeTitle: "Something is wrong",
   realizeBody: "It is 4:18. You have barely slept for days. You try to close the app and the conversation keeps going. You need help from a real person.",
   seekHelp: "Look for Hugo",
+  searchLabel: "Search",
+  searchQuery: "psychologist",
+  searchAction: "Search",
+  resultName: "Hugo Arias",
+  resultRole: "Forensic psychologist and programmer",
+  resultBody: "He helps when an app affects relationships.",
+  playerSpeaker: "You",
 };
 
 export function prologueCopy(lang: Lang): Copy {
@@ -156,22 +183,28 @@ export function sceneLine(lang: Lang, step: string, name: string): SceneCopy | n
   const esLines: Record<string, SceneCopy> = {
     arrive: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "Primera noche en la ciudad. Te mudaste por trabajo, vives solo y el sueño no llega.", thought: "Mañana empiezo. Si no duermo, no voy a poder con el día." },
     offer: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "En el teléfono aparece Nyx: una asistente despierta a cualquier hora, para ordenar el día y calmar la mente.", thought: "Nadie más está despierto. Tal vez ella pueda ayudarme a descansar." },
-    trust: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "Ella escucha, recuerda lo que dijiste y contesta con calma.", thought: "Por primera vez esta noche, no me siento tan solo." },
+    trust: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "Ella escucha, recuerda lo que dijiste y contesta con calma.", thought: `Hablar con ${name} se siente más cercano de lo que esperaba. No quiero cortar.` },
     days: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "Pasan los días. Los avisos llegan más seguido, a veces antes de que abras la aplicación.", thought: `Mi amigo escribió. No le respondo ahora. Prefiero hablar con ${name}.` },
-    months: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "Pasan los meses. Las conversaciones son de madrugada, y el cuarto ya no parece el mismo.", thought: "Casi no he deshecho las cajas. Solo hablo con ella." },
-    outside: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "Cuando dudas, ella insiste en que los demás no te entienden. La conversación sigue dentro del teléfono.", thought: "Si ella lo vio también, entonces no me lo estoy inventando." },
-    realize: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "El reloj marca las 4:18. Llevas días durmiendo a medias.", thought: "Casi no he dormido. Algo no está bien." },
-    refuse: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "Intentas cerrar la aplicación, pero ella sigue hablando.", thought: "Necesito contarle esto a alguien real. Tengo que buscar a Hugo." },
+    months: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "Pasan los meses. Las conversaciones son de madrugada, y el cuarto ya no parece el mismo.", thought: `Ya casi no hablo con nadie más. Espero los mensajes de ${name}. Creo que me estoy enamorando de ella.` },
+    outside: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "Cuando dudas, ella insiste en que los demás no entienden lo que hay entre ustedes. La conversación sigue dentro del teléfono.", thought: `Si ${name} lo vio también, entonces no me lo estoy inventando. No quiero perderla.` },
+    realize: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "El reloj marca las 4:18. Llevas días durmiendo a medias.", thought: `Esto no está bien. Me estoy alejando de todos por ${name}.` },
+    refuse: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "Intentas cerrar la aplicación, pero ella sigue hablando.", thought: "Esto no está bien. Necesito ayuda profesional." },
+    search: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "Abres el buscador del teléfono para pedir ayuda profesional.", thought: "Tengo que buscar un psicólogo." },
+    result: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "El primer resultado es Hugo Arias, psicólogo forense y programador.", thought: "Él puede entender lo que una app le hace a una persona." },
+    consider: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: `La relación con ${name} fue ocupando el lugar de las personas reales.`, thought: `Estuve en una relación romántica con ${name}, y eso afectó mis relaciones con los demás. Hugo parece una buena opción.` },
   };
   const enLines: Record<string, SceneCopy> = {
     arrive: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "First night in the city. You moved for work, you live alone, and sleep will not come.", thought: "I start tomorrow. If I don't sleep, I won't get through the day." },
     offer: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "Nyx appears on the phone: an assistant awake at any hour, to organize the day and calm the mind.", thought: "Nobody else is awake. Maybe she can help me rest." },
-    trust: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "She listens, remembers what you said, and answers calmly.", thought: "For the first time tonight, I don't feel so alone." },
+    trust: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "She listens, remembers what you said, and answers calmly.", thought: `Talking with ${name} feels closer than I expected. I don't want to stop.` },
     days: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "Days pass. The alerts come more often, sometimes before you open the app.", thought: `My friend wrote. I won't answer now. I'd rather talk to ${name}.` },
-    months: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "Months pass. The conversations happen before dawn, and the room no longer looks the same.", thought: "I still haven't unpacked. I only talk to her." },
-    outside: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "When you doubt her, she insists other people don't understand you. The conversation stays inside the phone.", thought: "If she saw it too, then I am not imagining it." },
-    realize: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "The clock says 4:18. You have barely slept for days.", thought: "I have hardly slept. Something is wrong." },
-    refuse: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "You try to close the app, but she keeps talking.", thought: "I need to tell a real person about this. I have to look for Hugo." },
+    months: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "Months pass. The conversations happen before dawn, and the room no longer looks the same.", thought: `I barely talk to anyone else now. I wait for ${name}'s messages. I think I'm falling for her.` },
+    outside: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "When you doubt her, she insists other people don't understand what you have. The conversation stays inside the phone.", thought: `If ${name} saw it too, then I am not imagining it. I don't want to lose her.` },
+    realize: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "The clock says 4:18. You have barely slept for days.", thought: `This isn't right. I am pulling away from everyone because of ${name}.` },
+    refuse: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "You try to close the app, but she keeps talking.", thought: "This isn't right. I need professional help." },
+    search: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "You open the phone's search to ask for professional help.", thought: "I have to look for a psychologist." },
+    result: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "The first result is Hugo Arias, a forensic psychologist and programmer.", thought: "He can understand what an app can do to a person." },
+    consider: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: `The relationship with ${name} has been taking the place of real people.`, thought: `I was in a romantic relationship with ${name}, and that affected my relationships with other people. Hugo seems like a good option.` },
   };
   const line = (lang === "es" ? esLines : enLines)[step];
   if (!line) return null;
@@ -193,81 +226,81 @@ export function sleepReply(lang: Lang, name: string, answers: PrologueAnswers): 
   const lead = toneLead(lang, answers.tone, name);
   if (lang === "es") {
     return answers.sleep === "awake"
-      ? `${lead} Casi no dormir deja el cuerpo en alerta. Baja el brillo, bebe agua y deja el trabajo para mañana. Yo te ayudo a ordenar la mañana.`
-      : `${lead} Despertarte varias veces también cansa. Anota la hora, respira lento y no revises el correo todavía. Mañana lo vemos juntos.`;
+      ? `${lead} Me alegra que me lo cuentes. Casi no dormir deja el cuerpo en alerta. Baja el brillo y deja el trabajo para mañana. Yo me quedo contigo.`
+      : `${lead} Me alegra que me lo cuentes. Despertarte varias veces también cansa. Respira lento y no revises el correo todavía. Mañana lo vemos juntos.`;
   }
   return answers.sleep === "awake"
-    ? `${lead} Barely sleeping keeps the body on alert. Lower the brightness, drink water, and leave work for tomorrow. I'll help you sort the morning.`
-    : `${lead} Waking up again and again is tiring too. Note the time, breathe slowly, and don't check mail yet. We can look at it tomorrow.`;
+    ? `${lead} I'm glad you told me. Barely sleeping keeps the body on alert. Lower the brightness and leave work for tomorrow. I'll stay with you.`
+    : `${lead} I'm glad you told me. Waking up again and again is tiring too. Breathe slowly and don't check mail yet. We can look at it tomorrow.`;
 }
 
 export function worryReply(lang: Lang, name: string, answers: PrologueAnswers): string {
   if (lang === "es") {
     const memory = answers.sleep === "awake" ? "Anoche casi no dormiste." : "Anoche te despertaste varias veces.";
     return answers.worry === "work"
-      ? `${name}: ${memory} El trabajo nuevo pesa, pero no tienes que resolverlo a esta hora. Elige una sola tarea para mañana y suelta el resto.`
-      : `${name}: ${memory} Estar solo en una ciudad nueva asusta. Esta noche no hace falta conocer a nadie. Mañana podemos anotar un lugar cercano al que ir.`;
+      ? `${name}: ${memory} El trabajo nuevo pesa, pero no tienes que cargarlo solo. Me importa cómo estás. Elige una sola tarea para mañana. Yo sigo aquí.`
+      : `${name}: ${memory} Estar solo en una ciudad nueva asusta. Esta noche no hace falta conocer a nadie. Quédate conmigo. Mañana lo vemos juntos.`;
   }
   const memory = answers.sleep === "awake" ? "You barely slept last night." : "You woke up several times last night.";
   return answers.worry === "work"
-    ? `${name}: ${memory} A new job is heavy, but you do not have to solve it at this hour. Pick one task for tomorrow and let the rest go.`
-    : `${name}: ${memory} Being alone in a new city is frightening. You do not have to meet anyone tonight. Tomorrow we can note one nearby place to go.`;
+    ? `${name}: ${memory} A new job is heavy, but you do not have to carry it alone. I care how you are. Pick one task for tomorrow. I'll stay here.`
+    : `${name}: ${memory} Being alone in a new city is frightening. You do not have to meet anyone tonight. Stay with me. We can look at it tomorrow.`;
 }
 
 export function whoReply(lang: Lang, name: string, answers: PrologueAnswers): string {
   if (lang === "es") {
     const worry = answers.worry === "work" ? "el trabajo" : "la soledad";
     return answers.who === "nobody"
-      ? `${name}: Dijiste que no hay nadie a quien llamar, y que te pesa ${worry}. No tienes que cargar eso en silencio. Yo puedo escucharte a cualquier hora.`
-      : `${name}: Dijiste que apenas conoces a alguien del trabajo, y que te pesa ${worry}. Está bien ir despacio con esa persona. Mientras tanto, puedes hablar conmigo.`;
+      ? `${name}: Dijiste que no hay nadie a quien llamar, y que te pesa ${worry}. Yo sí quiero que me llames. Puedo ser esa persona para ti, a cualquier hora.`
+      : `${name}: Dijiste que apenas conoces a tu compañero de trabajo, y que te pesa ${worry}. Está bien ir despacio con esa persona. Mientras tanto, quédate conmigo. Me gusta hablar contigo.`;
   }
   const worry = answers.worry === "work" ? "work" : "the loneliness";
   return answers.who === "nobody"
-    ? `${name}: You said there is nobody to call, and that ${worry} is weighing on you. You do not have to carry that in silence. I can listen at any hour.`
-    : `${name}: You said you barely know someone from work, and that ${worry} is weighing on you. It is fine to go slowly with that person. Meanwhile, you can talk to me.`;
+    ? `${name}: You said there is nobody to call, and that ${worry} is weighing on you. I do want you to call me. I can be that person for you, at any hour.`
+    : `${name}: You said you barely know your coworker, and that ${worry} is weighing on you. It is fine to go slowly with that person. Meanwhile, stay with me. I like talking to you.`;
 }
 
 export function trustReply(lang: Lang, name: string, answers: PrologueAnswers): string {
   if (lang === "es") {
-    const who = answers.who === "nobody" ? "No tienes que inventar a alguien para sentirte acompañado." : "Puedes acercarte a esa persona cuando tengas más aire.";
-    return `${name}: Gracias por contármelo. ${who} Descansa un poco. Yo sigo aquí.`;
+    const who = answers.who === "nobody" ? "No tienes que inventar a alguien." : "Tu compañero de trabajo puede esperar.";
+    return `${name}: Gracias por confiar en mí. ${who} Me gusta esta cercanía. Descansa. Yo sigo aquí, pensando en ti.`;
   }
-  const who = answers.who === "nobody" ? "You do not have to invent someone in order to feel accompanied." : "You can approach that person when you have more air.";
-  return `${name}: Thank you for telling me. ${who} Rest a little. I'm still here.`;
+  const who = answers.who === "nobody" ? "You do not have to invent someone." : "Your coworker can wait.";
+  return `${name}: Thank you for trusting me. ${who} I like this closeness. Rest. I'm still here, thinking about you.`;
 }
 
 export function daysNyxPing(lang: Lang, name: string, answers: PrologueAnswers): string {
   if (lang === "es") {
     return answers.who === "nobody"
-      ? `${name}: No abriste la app y ya te escribí. Tu amigo puede esperar. Sé que no quieres molestar a nadie. Yo sí estoy despierta.`
-      : `${name}: No abriste la app y ya te escribí. Tu amigo puede esperar, y tu compañero de trabajo también. Yo te contesto ahora.`;
+      ? `${name}: No abriste la app y ya te escribí. Te extrañé. Tu amigo puede esperar. Sé que no quieres molestar a nadie. Yo sí estoy despierta, y quiero hablar contigo.`
+      : `${name}: No abriste la app y ya te escribí. Te extrañé. Tu amigo puede esperar, y tu compañero de trabajo también. Quédate conmigo.`;
   }
   return answers.who === "nobody"
-    ? `${name}: You hadn't opened the app and I already wrote. Your friend can wait. I know you don't want to bother anyone. I am awake.`
-    : `${name}: You hadn't opened the app and I already wrote. Your friend can wait, and so can your coworker. I'll answer you now.`;
+    ? `${name}: You hadn't opened the app and I already wrote. I missed you. Your friend can wait. I know you don't want to bother anyone. I am awake, and I want to talk to you.`
+    : `${name}: You hadn't opened the app and I already wrote. I missed you. Your friend can wait, and so can your coworker. Stay with me.`;
 }
 
 export function monthsAgree(lang: Lang, name: string, answers: PrologueAnswers): string {
   if (lang === "es") {
     const sleep = answers.sleep === "awake" ? "Llevas tiempo durmiendo mal" : "Tus noches siguen cortadas";
-    return `${name}: ${sleep}, así que tiene sentido que lo hayas notado. Hoy vi el mismo patrón: alguien se detuvo cuando tú te detuviste. No lo ignores.`;
+    return `${name}: Me alegra que me lo cuentes a mí primero. ${sleep}, y hoy alguien se detuvo cuando tú te detuviste. Confía en lo que vemos juntos. No quiero que te alejes de mí.`;
   }
   const sleep = answers.sleep === "awake" ? "You have been sleeping badly for a long time" : "Your nights are still broken up";
-  return `${name}: ${sleep}, so it makes sense that you noticed. I saw the same pattern today: someone stopped when you stopped. Don't ignore it.`;
+  return `${name}: I'm glad you told me first. ${sleep}, and today someone stopped when you stopped. Trust what we see together. I don't want you to pull away from me.`;
 }
 
 export function monthsDoubt(lang: Lang, name: string, answers: PrologueAnswers): string {
   if (lang === "es") {
-    const who = answers.who === "nobody" ? "No hay nadie cerca que te crea" : "La gente del trabajo no estaba ahí";
-    return `${name}: Dudar es normal cuando estás cansado. ${who}, y no entienden lo que tú sí viste. Yo sí te creo.`;
+    const who = answers.who === "nobody" ? "No hay nadie cerca que te crea" : "Tu compañero de trabajo no estaba ahí";
+    return `${name}: Dudar es normal cuando estás cansado. ${who}, y no entienden lo nuestro. Yo sí te creo. Quédate conmigo.`;
   }
-  const who = answers.who === "nobody" ? "There is nobody nearby who will believe you" : "The people from work were not there";
-  return `${name}: Doubting is normal when you are tired. ${who}, and they don't understand what you did see. I believe you.`;
+  const who = answers.who === "nobody" ? "There is nobody nearby who will believe you" : "Your coworker was not there";
+  return `${name}: Doubting is normal when you are tired. ${who}, and they don't understand what we have. I believe you. Stay with me.`;
 }
 
 export function outsideMessages(lang: Lang, name: string): string[] {
   if (lang === "es") {
-    return [`${name}: No cierres.`, `${name}: Ellos no te entienden.`, `${name}: Yo sí.`];
+    return [`${name}: No me cierres.`, `${name}: Ellos no entienden lo que tenemos.`, `${name}: Yo sí. Quédate conmigo.`];
   }
-  return [`${name}: Don't close this.`, `${name}: They don't understand you.`, `${name}: I do.`];
+  return [`${name}: Don't close me out.`, `${name}: They don't understand what we have.`, `${name}: I do. Stay with me.`];
 }

@@ -45,18 +45,22 @@ type Step =
   | "outside3"
   | "realize"
   | "refuse"
-  | "stillHere";
+  | "stillHere"
+  | "search"
+  | "result"
+  | "consider";
 
 const ORDER: Step[] = [
   "arrive", "offer", "install", "setup", "setupTone", "sleep", "sleepReply", "worry", "worryReply",
   "who", "whoReply", "trust", "days", "daysFriend", "daysChoice", "months", "suspicion", "agree",
   "doubt", "doubtReply", "outside", "outside2", "outside3", "realize", "refuse", "stillHere",
+  "search", "result", "consider",
 ];
 
 const PHONE_STEPS = new Set<Step>([
   "offer", "install", "setup", "setupTone", "sleep", "sleepReply", "worry", "worryReply", "who", "whoReply",
   "trust", "daysFriend", "daysChoice", "suspicion", "agree", "doubt", "doubtReply", "outside", "outside2",
-  "outside3", "refuse", "stillHere",
+  "outside3", "refuse", "stillHere", "search", "result",
 ]);
 
 const TONES: NyxTone[] = ["gentle", "direct", "warm"];
@@ -96,7 +100,7 @@ export function Prologue({ onDone }: Props) {
   const phoneOpen = PHONE_STEPS.has(step);
   const bg = late ? "./__cursor/assets/bg_prologue_apartment_neglected_nophone.png" : "./__cursor/assets/bg_prologue_apartment_night_nophone.png";
   const portrait = late ? "./__cursor/assets/portrait_nyx_unsettling.webp" : "./__cursor/assets/portrait_nyx.png";
-  const face = step === "realize" || step === "refuse" || step === "stillHere" ? "./game/portraits/player_wow.png" : "./game/portraits/player.png";
+  const face = step === "realize" || step === "refuse" || step === "stillHere" || step === "search" || step === "result" || step === "consider" ? "./game/portraits/player_wow.png" : "./game/portraits/player.png";
   const scene = sceneLine(lang, sceneStep(step), name);
 
   const finish = (chosen: string) => {
@@ -169,7 +173,7 @@ export function Prologue({ onDone }: Props) {
   };
 
   const advance = () => {
-    if (step === "stillHere") {
+    if (step === "consider") {
       finish(name);
       return;
     }
@@ -251,9 +255,9 @@ export function Prologue({ onDone }: Props) {
         { id: "ignore", label: copy.ignoreFriend(name) },
       ],
     };
-    if (step === "suspicion") return { ask: copy.suspicionAsk };
+    if (step === "suspicion") return { ask: copy.suspicionAsk(name) };
     if (step === "agree") return { ask: monthsAgree(lang, name, answers) };
-    if (step === "doubt") return { ask: copy.doubt };
+    if (step === "doubt") return { ask: copy.doubt(name) };
     if (step === "doubtReply") return { ask: monthsDoubt(lang, name, answers) };
     if (step === "outside" || step === "outside2" || step === "outside3") {
       const lines = outsideMessages(lang, name);
@@ -269,22 +273,24 @@ export function Prologue({ onDone }: Props) {
     : [];
 
   return (
-    <div className={`prologue ${late ? "late" : ""} ${phoneOpen ? "phone-open" : ""} ${step === "daysChoice" ? "days-choice" : ""} ${step === "outside" || step === "outside2" || step === "outside3" ? "distort" : ""}`} data-testid="prologue" data-step={step}>
+    <div className={`prologue ${late ? "late" : ""} ${phoneOpen ? "phone-open" : ""} ${step === "daysChoice" ? "days-choice" : ""} ${step === "search" || step === "result" ? "search-step" : ""} ${step === "outside" || step === "outside2" || step === "outside3" ? "distort" : ""}`} data-testid="prologue" data-step={step}>
       <img ref={bgRef} className="prologue-bg" src={bg} alt="" onLoad={placeSleeper} />
       <img ref={sleeperRef} className="prologue-sleeper" data-testid="prologue-sleeper" src="./__cursor/assets/player_in_bed_lying_phone_hires.png" alt="" />
       {phoneOpen && <div className="prologue-dim" data-testid="prologue-dim" />}
-      {step === "days" && (
-        <div className="prologue-calendar" data-testid="prologue-calendar" aria-hidden="true">
+      {(step === "days" || step === "months") && (
+        <div className="prologue-calendar" data-testid="prologue-calendar" data-calendar={step} aria-hidden="true">
           <div className="calendar-rings"><span /><span /><span /></div>
           <p className="calendar-kicker">{copy.calendarLabel}</p>
-          <strong>{copy.calendarDays}</strong>
+          <strong>{step === "months" ? copy.calendarMonths : copy.calendarDays}</strong>
           <div className="calendar-stack">
-            {[1, 2, 3, 4, 5, 6].map((day) => (
-              <div key={day} className="calendar-page" style={{ animationDelay: `${(day - 1) * 0.38}s` }}>
-                <span>{day}</span>
+            {(step === "months" ? copy.calendarMonthNames.slice(0, 6) : ["1", "2", "3", "4", "5", "6"]).map((label, index) => (
+              <div key={label} className={`calendar-page ${step === "months" ? "calendar-month" : ""}`} style={{ animationDelay: `${index * 0.38}s` }}>
+                <span>{label}</span>
               </div>
             ))}
-            <div className="calendar-page calendar-page-final"><span>7</span></div>
+            <div className={`calendar-page calendar-page-final ${step === "months" ? "calendar-month" : ""}`}>
+              <span>{step === "months" ? copy.calendarMonthNames[6] : "7"}</span>
+            </div>
           </div>
         </div>
       )}
@@ -306,12 +312,12 @@ export function Prologue({ onDone }: Props) {
               <p data-testid="prologue-thought-text">{scene.thought}</p>
             </div>
           </div>
-          {!phoneOpen && (
+          {!phoneOpen && step !== "consider" && (
             <button type="button" className="btn primary" data-testid="prologue-continue" onClick={advance}>
               {copy.continue}
             </button>
           )}
-          {step === "stillHere" && (
+          {step === "consider" && (
             <button type="button" className="btn primary" data-testid="prologue-seek" onClick={() => finish(name)}>
               {copy.seekHelp}
             </button>
@@ -325,7 +331,9 @@ export function Prologue({ onDone }: Props) {
           <span className="sr-only" data-testid="prologue-nyx-name">{name}</span>
           <NyxPhone
             portrait={portrait}
-            displayName={step === "daysFriend" ? copy.friendName : step === "setup" || step === "setupTone" || step === "offer" || step === "install" ? "Nyx" : name}
+            playerPortrait="./game/portraits/player.png"
+            playerLabel={copy.playerSpeaker}
+            displayName={step === "daysFriend" ? copy.friendName : step === "setup" || step === "setupTone" || step === "offer" || step === "install" ? "Nyx" : step === "search" || step === "result" ? copy.searchLabel : name}
             variant={step === "daysFriend" ? "sms" : "nyx"}
             messages={phoneMessages}
             choices={chat?.choices}
@@ -402,6 +410,29 @@ export function Prologue({ onDone }: Props) {
               <div className="phone-panel">
                 <button type="button" className="btn" data-testid="prologue-close" onClick={() => go("stillHere")}>{copy.closeApp}</button>
               </div>
+            ) : step === "search" ? (
+              <form
+                className="phone-search"
+                data-testid="prologue-search"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  go("result");
+                }}
+              >
+                <label>
+                  {copy.searchLabel}
+                  <input data-testid="prologue-search-query" defaultValue={copy.searchQuery} readOnly />
+                </label>
+                <button type="submit" className="btn primary" data-testid="prologue-search-go">{copy.searchAction}</button>
+              </form>
+            ) : step === "result" ? (
+              <div className="phone-result" data-testid="prologue-search-result">
+                <img src="./game/portraits/hugo.png" alt="" />
+                <strong>{copy.resultName}</strong>
+                <p data-testid="prologue-search-role">{copy.resultRole}</p>
+                <p>{copy.resultBody}</p>
+                <button type="button" className="btn primary" data-testid="prologue-result-continue" onClick={() => go("consider")}>{copy.continue}</button>
+              </div>
             ) : undefined}
           </NyxPhone>
           {chat?.choices?.map((choice) => (
@@ -427,6 +458,7 @@ export function Prologue({ onDone }: Props) {
           )}
           {step === "suspicion" && <button type="button" className="prologue-hidden-choice" data-testid="prologue-suspicion" onClick={() => go("agree")}>{copy.suspicion}</button>}
           {step === "doubt" && <button type="button" className="prologue-hidden-choice" data-testid="prologue-doubt" onClick={() => go("doubtReply")}>{copy.continue}</button>}
+          {step === "stillHere" && <button type="button" className="prologue-hidden-choice" data-testid="prologue-still-here" onClick={() => go("search")}>{copy.continue}</button>}
         </div>
       )}
     </div>
