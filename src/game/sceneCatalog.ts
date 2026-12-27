@@ -1302,7 +1302,8 @@ export const SCENES: Record<string, SceneDef> = {
         "role": "tabletop",
         "flip": false,
         "phase": 0,
-        "solids": []
+        "solids": [],
+        "depth": 712
       },
       {
         "id": "neon_shigeru_dev",
