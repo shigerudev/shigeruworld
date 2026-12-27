@@ -79,6 +79,7 @@ export class WorldScene extends Phaser.Scene {
   private introWalkResolve: (() => void) | null = null;
   private pumpArmed = true;
   private trail: Array<{ x: number; y: number; t: number; facing: Dir }> = [];
+  private shiftHeld = { left: false, right: false };
   private leafTimers: Phaser.Time.TimerEvent[] = [];
   private portals: Array<{
     body: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image;
@@ -107,6 +108,25 @@ export class WorldScene extends Phaser.Scene {
       if (store.uiLock) return;
       if (event.key === "-" || event.key === "_" || event.key === "[") this.nudgeZoom(-1);
       if (event.key === "=" || event.key === "+" || event.key === "]") this.nudgeZoom(1);
+    });
+    const onShift = (event: KeyboardEvent) => {
+      if (event.code !== "ShiftLeft" && event.code !== "ShiftRight") return;
+      const down = event.type === "keydown";
+      if (event.code === "ShiftLeft") this.shiftHeld.left = down;
+      else this.shiftHeld.right = down;
+    };
+    const clearShift = () => {
+      this.shiftHeld.left = false;
+      this.shiftHeld.right = false;
+    };
+    window.addEventListener("keydown", onShift);
+    window.addEventListener("keyup", onShift);
+    window.addEventListener("blur", clearShift);
+    this.unsubscribers.push(() => {
+      window.removeEventListener("keydown", onShift);
+      window.removeEventListener("keyup", onShift);
+      window.removeEventListener("blur", clearShift);
+      clearShift();
     });
     this.input.on("wheel", (_pointer: unknown, _over: unknown, _dx: number, dy: number) => {
       if (store.uiLock) return;
@@ -207,19 +227,22 @@ export class WorldScene extends Phaser.Scene {
       vy *= 0.707;
     }
 
-    const speed = this.zone.speed ?? 92;
+    const running = this.shiftHeld.left || this.shiftHeld.right;
+    const speed = (this.zone.speed ?? 92) * (running ? 1.7 : 1);
     const dt = delta / 1000;
     if (vx !== 0 || vy !== 0) {
       if (Math.abs(vx) > Math.abs(vy)) this.facing = vx < 0 ? "left" : "right";
       else this.facing = vy < 0 ? "up" : "down";
       this.tryMove(vx * speed * dt, vy * speed * dt);
+      this.player.anims.timeScale = running ? 1.7 : 1;
       this.player.anims.play(`${this.player.texture.key}-${this.facing}`, true);
       this.stepTimer += delta;
-      if (this.stepTimer > 280) {
+      if (this.stepTimer > (running ? 170 : 280)) {
         this.stepTimer = 0;
         this.playSfx("sfx_footstep", 0.25);
       }
     } else {
+      this.player.anims.timeScale = 1;
       this.player.anims.stop();
       this.player.setFrame(this.idleFrame("player", this.facing));
     }
@@ -751,10 +774,15 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private tryMove(dx: number, dy: number): void {
-    const nextX = this.player.x + dx;
-    const nextY = this.player.y + dy;
-    if (!this.blocked(nextX, this.player.y, null)) this.player.x = nextX;
-    if (!this.blocked(this.player.x, nextY, null)) this.player.y = nextY;
+    const steps = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 4));
+    const stepX = dx / steps;
+    const stepY = dy / steps;
+    for (let i = 0; i < steps; i += 1) {
+      const nextX = this.player.x + stepX;
+      const nextY = this.player.y + stepY;
+      if (!this.blocked(nextX, this.player.y, null)) this.player.x = nextX;
+      if (!this.blocked(this.player.x, nextY, null)) this.player.y = nextY;
+    }
   }
 
   private hits(x: number, y: number): boolean {

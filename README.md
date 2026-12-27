@@ -16,6 +16,7 @@ Language can be forced with `?lang=es` or `?lang=en`.
 ## Controls
 
 - Move: WASD or arrow keys
+- Run: hold either Shift key
 - Interact: E, Space, or Enter
 - ShigeruGear: G or Tab
 - Mute: M
