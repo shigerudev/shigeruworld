@@ -89,7 +89,7 @@ export function Prologue({ onDone }: Props) {
   const name = cleanNyxName(nameDraft);
   const late = ORDER.indexOf(step) >= ORDER.indexOf("months");
   const phoneOpen = PHONE_STEPS.has(step);
-  const bg = late ? "./__cursor/assets/bg_prologue_apartment_neglected.webp" : "./__cursor/assets/bg_prologue_apartment_night.webp";
+  const bg = late ? "./__cursor/assets/bg_prologue_apartment_neglected_nophone.png" : "./__cursor/assets/bg_prologue_apartment_night_nophone.png";
   const portrait = late ? "./__cursor/assets/portrait_nyx_unsettling.webp" : "./__cursor/assets/portrait_nyx.png";
   const face = step === "realize" || step === "refuse" || step === "stillHere" ? "./game/portraits/player_wow.png" : "./game/portraits/player.png";
   const scene = sceneLine(lang, sceneStep(step), name);
@@ -109,9 +109,10 @@ export function Prologue({ onDone }: Props) {
     const scale = Math.max(rect.width / image.naturalWidth, rect.height / image.naturalHeight);
     const drawH = image.naturalHeight * scale;
     const offsetY = (rect.height - drawH) / 2;
-    sleeper.style.left = `${86 * scale}px`;
-    sleeper.style.top = `${offsetY + 206 * scale}px`;
-    sleeper.style.width = `${168 * scale}px`;
+    sleeper.style.left = `${115 * scale}px`;
+    sleeper.style.top = `${offsetY + 318 * scale}px`;
+    sleeper.style.width = `${140 * scale}px`;
+    sleeper.style.height = `${186 * scale}px`;
   };
 
   useEffect(() => {
@@ -253,7 +254,7 @@ export function Prologue({ onDone }: Props) {
   return (
     <div className={`prologue ${late ? "late" : ""} ${phoneOpen ? "phone-open" : ""} ${step === "outside" || step === "outside2" || step === "outside3" ? "distort" : ""}`} data-testid="prologue" data-step={step}>
       <img ref={bgRef} className="prologue-bg" src={bg} alt="" onLoad={placeSleeper} />
-      <img ref={sleeperRef} className="prologue-sleeper" data-testid="prologue-sleeper" src="./__cursor/assets/player_in_bed.png" alt="" />
+      <img ref={sleeperRef} className="prologue-sleeper" data-testid="prologue-sleeper" src="./__cursor/assets/player_in_bed_lying_phone_hires.png" alt="" />
       {phoneOpen && <div className="prologue-dim" data-testid="prologue-dim" />}
       <button type="button" className="prologue-skip" data-testid="prologue-skip" onClick={skip}>
         {copy.skip}
