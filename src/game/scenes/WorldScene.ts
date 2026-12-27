@@ -2736,7 +2736,7 @@ export class WorldScene extends Phaser.Scene {
     ]);
     girl.sprite.setFrame(this.idleFrame("chica_rescatista", "left"));
     pup.sprite.setFrame(this.idleFrame("chispita", "left"));
-    await this.driveHonkingCar(1540);
+    await this.driveHonkingCar();
     await this.scareChispita(pup);
     girl.facing = "left";
     girl.sprite.setFrame(this.idleFrame("chica_rescatista", "left"));
@@ -2772,32 +2772,81 @@ export class WorldScene extends Phaser.Scene {
     });
   }
 
-  private driveHonkingCar(roadY: number): Promise<void> {
+  private driveHonkingCar(): Promise<void> {
     return new Promise((resolve) => {
+      const frameW = 256;
+      const frameH = 152;
+      const anchorX = 128;
+      const anchorY = 144;
+      const visibleLength = 208;
+      const visibleHeight = 110;
+      const playerHeight = adultHeight(this.illustratedRoom());
+      const roadTop = 1413;
+      const roadBottom = 1683;
+      // Target length is 2.65× player height; this road fit keeps the wheels on the asphalt.
+      const fitScale = (roadBottom - roadTop - 40) / visibleHeight;
+      const scale = Math.min((playerHeight * 2.65) / visibleLength, fitScale);
+      const anchorWorldY = roadBottom - 34;
+
       if (!this.anims.exists("street-car")) {
         this.anims.create({
           key: "street-car",
-          frames: this.anims.generateFrameNumbers("street_car", { start: 0, end: 1 }),
-          frameRate: 8,
+          frames: this.anims.generateFrameNumbers("street_car", { start: 0, end: 3 }),
+          frameRate: 1000 / 120,
           repeat: -1,
         });
       }
-      const car = this.add.sprite(this.player.x - 980, roadY, "street_car", 0).setDepth(roadY + 2).setScale(3);
+      if (!this.anims.exists("street-car-honk")) {
+        this.anims.create({
+          key: "street-car-honk",
+          frames: this.anims.generateFrameNumbers("street_car_honk", { start: 0, end: 3 }),
+          frameRate: 1000 / 120,
+          repeat: -1,
+        });
+      }
+
+      const view = this.cameras.main.worldView;
+      const reach = (frameW + 112) * scale;
+      const startX = Math.min(this.player.x - 980, view.x - reach);
+      const endX = Math.max(this.player.x + 980, view.right + reach);
+      const rig = this.add.container(startX, anchorWorldY).setDepth(roadBottom + 2);
+      const beam = this.add
+        .image((228 - anchorX) * scale, (62 - anchorY) * scale, "street_car_beam")
+        .setOrigin(0, 0)
+        .setScale(scale);
+      const car = this.add
+        .sprite(0, 0, "street_car", 0)
+        .setOrigin(anchorX / frameW, anchorY / frameH)
+        .setScale(scale);
+      const honk = this.add
+        .sprite((235 - anchorX) * scale, (40 - anchorY) * scale, "street_car_honk", 0)
+        .setOrigin(0, 0)
+        .setScale(scale)
+        .setVisible(false);
+      rig.add([beam, car, honk]);
       car.play("street-car");
+
       let honked = false;
+      const distance = endX - startX;
       this.tweens.add({
-        targets: car,
-        x: this.player.x + 980,
-        duration: 2200,
+        targets: rig,
+        x: endX,
+        duration: Math.round((distance / 1960) * 2200),
         ease: "Linear",
         onUpdate: () => {
-          if (!honked && car.x >= this.player.x - 40) {
+          if (!honked && rig.x >= this.player.x - 40) {
             honked = true;
+            honk.setVisible(true);
+            honk.play("street-car-honk");
             this.playSfx("sfx_car_horn", 0.8);
+          }
+          if (honked && rig.x >= this.player.x + 280) {
+            honk.setVisible(false);
+            honk.anims.stop();
           }
         },
         onComplete: () => {
-          car.destroy();
+          rig.destroy(true);
           resolve();
         },
       });
