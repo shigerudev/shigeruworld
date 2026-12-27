@@ -543,6 +543,9 @@ export class WorldScene extends Phaser.Scene {
     const scene = sceneFor(this.zone.id, this.rave);
     if (scene) {
       this.paintLayeredScene(scene.baseKey, scene.placements);
+      if (this.zone.id === "apartment" && this.textures.exists("apt_corner_plant")) {
+        this.add.image(8, 500, "apt_corner_plant").setOrigin(0, 0).setDepth(577);
+      }
       if (scene.trees.length > 0 && scene.leafKey) this.scheduleTreeLeaves(scene.trees, scene.leafKey);
       return;
     }
@@ -1152,7 +1155,9 @@ export class WorldScene extends Phaser.Scene {
     if (target.kind === "pet") {
       this.pauseActor(target.id);
       try {
-        await this.tryRescue(target.id as PetId);
+        const pet = target.id as PetId;
+        if (this.canGreetHomePet(pet)) await this.greetHomePet(pet);
+        else await this.tryRescue(pet);
       } finally {
         this.resumeActors();
       }
@@ -1182,6 +1187,34 @@ export class WorldScene extends Phaser.Scene {
     if (id === "controller") this.grant("sos");
     if (id === "trophy") this.grant("developer");
     if (id === "coffee") this.grant("philosophy");
+  }
+
+  private canGreetHomePet(id: PetId): boolean {
+    if (this.zone.id !== "apartment" || !ACT1_PETS.includes(id)) return false;
+    if (!store.hasFlag("escaped")) return true;
+    return store.hasFlag(`home_${id}`) || store.data.following === id || store.data.pets.includes(id);
+  }
+
+  private async greetHomePet(id: PetId): Promise<void> {
+    const lang = store.data.lang;
+    const name = petCopy[lang][id].name;
+    const cat = id === "mew" || id === "isis";
+    const likes: Record<PetId, { es: string; en: string }> = {
+      tutuke: { es: "A Tutuke le encanta su pelota roja.", en: "Tutuke loves his red ball." },
+      sajani: { es: "Sajani adora la comida de doña Tala.", en: "Sajani loves doña Tala's food." },
+      isis: { es: "A Isis le encantan los Churus de la tía Paola.", en: "Isis loves Tía Paola's Churus." },
+      mew: { es: "A Mew le fascina el láser de Orsy.", en: "Mew loves Orsy's laser." },
+      chispita: { es: "", en: "" },
+      nube: { es: "", en: "" },
+      koda: { es: "", en: "" },
+      axolux: { es: "", en: "" },
+      noctis: { es: "", en: "" },
+      byte: { es: "", en: "" },
+    };
+    await this.say([{ speaker: "player", portrait: "player", text: lang === "es" ? `¡${name}!` : `${name}!` }]);
+    this.playSfx(cat ? "sfx_meow" : "sfx_bark", 0.7);
+    await this.say([{ speaker: id, portrait: id, text: lang === "es" ? (cat ? "¡Miau!" : "¡Guau!") : cat ? "Meow!" : "Woof!" }]);
+    await this.say([{ speaker: "amelia", portrait: "amelia_warm", text: likes[id][lang] }]);
   }
 
   private async tryRescue(id: PetId): Promise<void> {
@@ -1873,10 +1906,13 @@ export class WorldScene extends Phaser.Scene {
 
   private async maybeEscape(): Promise<void> {
     if (!store.hasFlag("hugoTalked") || !store.hasFlag("ameliaTalked") || store.hasFlag("escaped")) return;
-    this.playSfx("sfx_shigerugear_ping", 0.7);
-    await this.waitOverlay("phone", "phone:done", { text: storyLines.escape[store.data.lang][0].text });
+    await this.playFireworks();
     await this.say(storyLines.escape[store.data.lang]);
     store.setFlag("escaped");
+    await this.handGear();
+  }
+
+  private boltHomePets(): void {
     const bolting = this.actors.filter((actor) => ACT1_PETS.includes(actor.id as PetId));
     bolting.forEach((actor) => {
       actor.paused = true;
@@ -1891,7 +1927,53 @@ export class WorldScene extends Phaser.Scene {
       });
     });
     this.actors = this.actors.filter((actor) => !ACT1_PETS.includes(actor.id as PetId));
-    await this.handGear();
+  }
+
+  private playFireworks(): Promise<void> {
+    store.setUiLock(true);
+    const cam = this.cameras.main;
+    cam.stopFollow();
+    cam.pan(853, 300, 420, "Sine.easeInOut");
+    if (!this.anims.exists("fx_fireworks")) {
+      this.anims.create({
+        key: "fx_fireworks",
+        frames: this.anims.generateFrameNumbers("fx_fireworks", { start: 0, end: 7 }),
+        frameRate: 8,
+        repeat: 2,
+      });
+    }
+    const maskShape = this.make.graphics({ x: 0, y: 0 });
+    maskShape.fillStyle(0xffffff);
+    maskShape.fillRect(708, 148, 292, 104);
+    const mask = maskShape.createGeometryMask();
+    const spots = [
+      { x: 790, y: 196, scale: 1.35, delay: 180 },
+      { x: 868, y: 178, scale: 1.55, delay: 620 },
+      { x: 940, y: 200, scale: 1.3, delay: 1060 },
+    ];
+    const sprites = spots.map((spot) => {
+      const sprite = this.add.sprite(spot.x, spot.y, "fx_fireworks", 0).setDepth(9).setScale(spot.scale).setVisible(false);
+      sprite.setMask(mask);
+      return sprite;
+    });
+    return new Promise((resolve) => {
+      spots.forEach((spot, index) => {
+        this.time.delayedCall(spot.delay, () => {
+          const sprite = sprites[index];
+          sprite.setVisible(true);
+          sprite.play("fx_fireworks");
+          this.playSfx("sfx_firework", 0.72);
+          if (index === 0) this.boltHomePets();
+        });
+      });
+      this.time.delayedCall(2400, () => {
+        sprites.forEach((sprite) => sprite.destroy());
+        maskShape.destroy();
+        cam.startFollow(this.player, true, 0.12, 0.12);
+        store.setUiLock(false);
+        resolve();
+      });
+    });
   }
 
   private async handGear(): Promise<void> {

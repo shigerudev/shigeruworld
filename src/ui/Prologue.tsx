@@ -53,6 +53,7 @@ type Step =
   | "catharsis1"
   | "catharsis2"
   | "catharsis3"
+  | "catharsisShame"
   | "catharsis4"
   | "realize"
   | "refuse"
@@ -66,7 +67,7 @@ const ORDER: Step[] = [
   "who", "whoReply", "trust", "days", "daysFriend", "daysChoice", "months", "lovePlayer", "loveNyx", "suspicion", "agree",
   "doubt", "doubtReply", "outside", "outside2", "outside3",
   "friendMonths1", "friendMonths2", "friendMonths3", "friendNyx", "friendClose",
-  "catharsis1", "catharsis2", "catharsis3", "catharsis4",
+  "catharsis1", "catharsis2", "catharsis3", "catharsisShame", "catharsis4",
   "search", "result", "consider",
 ];
 
@@ -116,7 +117,13 @@ export function Prologue({ onDone }: Props) {
   const phoneOpen = PHONE_STEPS.has(step);
   const bg = late ? "./__cursor/assets/bg_prologue_apartment_neglected_nophone.png" : "./__cursor/assets/bg_prologue_apartment_night_nophone.png";
   const portrait = late ? "./__cursor/assets/portrait_nyx_unsettling.webp" : "./__cursor/assets/portrait_nyx.png";
-  const face = step === "catharsis1" || step === "catharsis2" || step === "catharsis3" || step === "catharsis4" || step === "search" || step === "result" || step === "consider" ? "./game/portraits/player_wow.png" : "./game/portraits/player.png";
+  const ashamed = step === "catharsisShame";
+  const face = ashamed
+    ? "./game/portraits/player_ashamed.png"
+    : step === "catharsis1" || step === "catharsis2" || step === "catharsis3" || step === "catharsis4" || step === "search" || step === "result" || step === "consider"
+      ? "./game/portraits/player_wow.png"
+      : "./game/portraits/player.png";
+  const sleeper = ashamed ? "./game/props/player_in_bed_ashamed.png" : "./__cursor/assets/player_in_bed_lying_phone_hires.png";
   const scene = sceneLine(lang, sceneStep(step), name);
 
   const finish = (chosen: string) => {
@@ -135,7 +142,7 @@ export function Prologue({ onDone }: Props) {
     const drawH = image.naturalHeight * scale;
     const offsetY = (rect.height - drawH) / 2;
     sleeper.style.left = `${115 * scale}px`;
-    sleeper.style.top = `${offsetY + 318 * scale}px`;
+    sleeper.style.top = `${offsetY + 270 * scale}px`;
     sleeper.style.width = `${140 * scale}px`;
     sleeper.style.height = `${186 * scale}px`;
   };
@@ -298,7 +305,7 @@ export function Prologue({ onDone }: Props) {
   return (
     <div className={`prologue ${late ? "late" : ""} ${phoneOpen ? "phone-open" : ""} ${step === "daysChoice" ? "days-choice" : ""} ${step === "search" || step === "result" ? "search-step" : ""} ${step === "outside" || step === "outside2" || step === "outside3" ? "distort" : ""}`} data-testid="prologue" data-step={step}>
       <img ref={bgRef} className="prologue-bg" src={bg} alt="" onLoad={placeSleeper} />
-      <img ref={sleeperRef} className="prologue-sleeper" data-testid="prologue-sleeper" src="./__cursor/assets/player_in_bed_lying_phone_hires.png" alt="" />
+      <img ref={sleeperRef} className="prologue-sleeper" data-testid="prologue-sleeper" src={sleeper} alt="" />
       {phoneOpen && <div className="prologue-dim" data-testid="prologue-dim" />}
       {(step === "days" || step === "months") && (
         <div className="prologue-calendar" data-testid="prologue-calendar" data-calendar={step} aria-hidden="true">

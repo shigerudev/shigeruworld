@@ -54,12 +54,14 @@ export const storyLines = {
   },
   escape: {
     es: [
-      line("nyx", "nyx", "Nyx: ¿Por qué les cuentas eso? Vuelve. No dejes que te alejen de mí."),
-      line("hugo", "hugo_think", "El teléfono vibró… y Tutuke, Sajani, Isis y Mew salieron disparados por la puerta que dejé abierta."),
+      line("hugo", "hugo_think", "¡Esos fuegos artificiales! Los estallidos los asustaron."),
+      line("amelia", "amelia_soft", "¡Tutuke, Sajani, Isis y Mew salieron corriendo por la puerta!"),
+      line("hugo", "hugo", "¿Me ayudas a encontrarlos?"),
     ],
     en: [
-      line("nyx", "nyx", "Nyx: Why are you telling them that? Come back. Don't let them pull you away from me."),
-      line("hugo", "hugo_think", "The phone buzzed… and Tutuke, Sajani, Isis, and Mew bolted through the door I left open."),
+      line("hugo", "hugo_think", "Those fireworks! The explosions frightened them."),
+      line("amelia", "amelia_soft", "Tutuke, Sajani, Isis, and Mew ran out through the door!"),
+      line("hugo", "hugo", "Will you help me find them?"),
     ],
   },
   gear: {

@@ -110,7 +110,7 @@ const es: Copy = {
   loveAsk: (name) => `Te quiero, ${name}. Quiero que seamos pareja.`,
   loveReply: (name) => `${name}: Yo también te quiero. Desde ahora somos pareja.`,
   friendMonths: [
-    "Oye, ya llevamos varios meses sin compartir nada. Te extraño.",
+    "Oye, ya llevamos varios meses sin compartir nada. ¿Cómo has estado?",
     "Me preocupa que estés tan aislado. Esto no es bueno para tu salud mental.",
     "Si tienes pareja o te está pasando algo, puedes contármelo. No te voy a juzgar. Aquí estoy si necesitas hablar.",
   ],
@@ -171,7 +171,7 @@ const en: Copy = {
   loveAsk: (name) => `I love you, ${name}. I want us to be a couple.`,
   loveReply: (name) => `${name}: I love you too. From now on we are a couple.`,
   friendMonths: [
-    "Hey, we haven't shared anything for several months. I miss you.",
+    "Hey, we haven't shared anything for several months. How have you been?",
     "I'm worried that you're so isolated. This isn't good for your mental health.",
     "If you have a partner or something is going on, you can tell me. I won't judge you. I'm here if you need to talk.",
   ],
@@ -218,6 +218,7 @@ export function sceneLine(lang: Lang, step: string, name: string): SceneCopy | n
     catharsis1: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "Sin el teléfono delante, te quedas a solas con lo que acaba de pasar.", thought: "Mi amigo tiene razón... Han pasado meses desde la última vez que nos vimos." },
     catharsis2: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "Recuerdas cómo fuiste dejando de responderle a tu amigo.", thought: `Dejé de responderle y empecé a desconfiar de él. Lo único que hago es hablar con ${name}.` },
     catharsis3: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: `El cariño por ${name} sigue ahí, pero tu vida alrededor se fue apagando.`, thought: `Quiero a ${name}, pero casi no duermo, me alejé de todos y hasta me da miedo cerrar la app. Ya no reconozco mi vida.` },
+    catharsisShame: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "Te da vergüenza admitir en qué se convirtió el cuarto.", thought: "Llegué a la ciudad hace meses y todavía no termino de desempacar ni de limpiar el apartamento." },
     catharsis4: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "Decides que esto no puede seguir igual.", thought: "¡Esto no está bien! No puedo seguir así. Voy a buscar ayuda profesional." },
     search: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "Abres el buscador del teléfono para pedir ayuda profesional.", thought: "Tengo que buscar un psicólogo." },
     result: { narratorLabel: "Narrador", thoughtLabel: "Tú", narrator: "El primer resultado es Hugo Arias, psicólogo forense y programador.", thought: "Él puede entender lo que una app le hace a una persona." },
@@ -238,6 +239,7 @@ export function sceneLine(lang: Lang, step: string, name: string): SceneCopy | n
     catharsis1: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "With the phone set aside, you are left alone with what just happened.", thought: "My friend is right... Months have passed since the last time we saw each other." },
     catharsis2: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "You remember how you stopped answering your friend.", thought: `I stopped answering him and started distrusting him. All I do is talk to ${name}.` },
     catharsis3: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: `The love for ${name} is still there, but the life around you has gone quiet.`, thought: `I love ${name}, but I barely sleep, I pulled away from everyone, and I am even afraid to close the app. I no longer recognize my life.` },
+    catharsisShame: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "You feel ashamed to admit what the room has become.", thought: "I came to the city months ago, and I still haven't finished unpacking or cleaning the apartment." },
     catharsis4: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "You decide this cannot keep going the same way.", thought: "This isn't right! I can't go on like this. I'm going to look for professional help." },
     search: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "You open the phone's search to ask for professional help.", thought: "I have to look for a psychologist." },
     result: { narratorLabel: "Narrator", thoughtLabel: "You", narrator: "The first result is Hugo Arias, a forensic psychologist and programmer.", thought: "He can understand what an app can do to a person." },

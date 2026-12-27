@@ -29,8 +29,13 @@ export class BootScene extends Phaser.Scene {
       "sfx_quest_complete",
       "sfx_shigerugear_ping",
       "sfx_ui_select",
+      "sfx_meow",
+      "sfx_bark",
+      "sfx_firework",
     ];
     audio.forEach((key) => this.load.audio(key, `./assets/audio/${key}.ogg`));
+    this.load.spritesheet("fx_fireworks", "./assets/fx/fireworks.png", { frameWidth: 96, frameHeight: 72 });
+    this.load.image("apt_corner_plant", "./game/props/apt_corner_plant.png");
   }
 
   create(): void {
@@ -88,6 +93,8 @@ export class BootScene extends Phaser.Scene {
         "map_dreamworld_rave",
       ].forEach(nearest);
       FX_SHEETS.forEach((sheet) => nearest(sheet.key));
+      nearest("fx_fireworks");
+      nearest("apt_corner_plant");
       SCENE_TEXTURES.forEach((texture) => nearest(texture.key));
       this.scene.start("world");
     });

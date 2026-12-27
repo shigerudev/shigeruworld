@@ -12,13 +12,13 @@ export const dialogues: Record<string, Lines> = {
   hugoIntro: {
     es: [
       { speaker: "hugo", portrait: "hugo", text: "¡Hola! Soy Hugo, aunque en este mundo me dicen Shigeru. Bienvenido a casa." },
-      { speaker: "hugo", portrait: "hugo_think", text: "Tutuke, Mew, Isis y Sajani salieron a explorar… y el barrio se llenó de patitas perdidas. ¿Me ayudas a traerlos de vuelta?" },
+      { speaker: "hugo", portrait: "hugo_think", text: "Los fuegos artificiales asustaron a Tutuke, Mew, Isis y Sajani, y salieron corriendo. ¿Me ayudas a traerlos de vuelta?" },
       { speaker: "hugo", portrait: "hugo", text: "Toma el ShigeruGear. Mis agentes de IA te darán pistas vivas: qué objeto atrae a cada mascota y dónde mirar." },
       { speaker: "hugo", portrait: "hugo_calm", text: "Cuando quieras conocerme mejor, pregunta. Y si ves la alfombra del tercer ojo, ahí empieza mi Mundo Onírico." },
     ],
     en: [
       { speaker: "hugo", portrait: "hugo", text: "Hi! I'm Hugo, though in this world they call me Shigeru. Welcome home." },
-      { speaker: "hugo", portrait: "hugo_think", text: "Tutuke, Mew, Isis, and Sajani went exploring… and the neighborhood filled with lost paws. Will you help me bring them back?" },
+      { speaker: "hugo", portrait: "hugo_think", text: "The fireworks frightened Tutuke, Mew, Isis, and Sajani, and they ran off. Will you help me bring them back?" },
       { speaker: "hugo", portrait: "hugo", text: "Take the ShigeruGear. My AI agents will give you live hints: which item attracts each pet, and where to look." },
       { speaker: "hugo", portrait: "hugo_calm", text: "Whenever you want to know me better, just ask. And if you see the third-eye rug, my Dreamworld begins there." },
     ],
