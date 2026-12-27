@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { bus } from "../game/bus";
 import { speakerName } from "../i18n/strings";
-import { store } from "../state/store";
+import { store, withNyxName } from "../state/store";
 import type { DialogueLine } from "../i18n/dialogue";
 import { NyxPhone } from "./NyxPhone";
 
@@ -67,7 +67,7 @@ export function DialogueBox() {
       last && payload.choices
         ? Object.entries(payload.choices).map(([id, label]) => ({ id, label }))
         : undefined;
-    return <NyxPhone messages={[{ from: "nyx", text: line.text }]} choices={choices} onAdvance={advance} />;
+    return <NyxPhone messages={[{ from: "nyx", text: withNyxName(line.text) }]} choices={choices?.map((choice) => ({ ...choice, label: withNyxName(choice.label) }))} onAdvance={advance} />;
   }
 
   return (
@@ -77,7 +77,7 @@ export function DialogueBox() {
         <div className="speaker">
           {line.speaker === "rescuer" ? store.data.rescuerName : speakerName[lang][line.speaker] ?? line.speaker}
         </div>
-        <p>{line.text}</p>
+        <p>{withNyxName(line.text)}</p>
         {last && payload.choices ? (
           <div className="choices">
             {Object.entries(payload.choices).map(([id, label]) => (
@@ -89,7 +89,7 @@ export function DialogueBox() {
                   advance(id);
                 }}
               >
-                {label}
+                {withNyxName(label)}
               </button>
             ))}
           </div>

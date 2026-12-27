@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { bus } from "../game/bus";
-import { store } from "../state/store";
+import { nyxDisplayName, store, withNyxName } from "../state/store";
 import { NyxPhone } from "./NyxPhone";
 
 const LANES = [
@@ -43,7 +43,7 @@ export function StoryOverlays() {
   if (overlay.kind === "phone") {
     return (
       <NyxPhone
-        messages={[{ from: "nyx", text: overlay.text }]}
+        messages={[{ from: "nyx", text: withNyxName(overlay.text) }]}
         onAdvance={() => {
           setOverlay(null);
           bus.emit("phone:done");
@@ -232,7 +232,7 @@ function UninstallBeams({ onDone }: { onDone: () => void }) {
       <i className="beam beam-a" />
       <i className="beam beam-b" />
       <i className="beam beam-c" />
-      <span className="nyx-core">Nyx</span>
+      <span className="nyx-core">{nyxDisplayName()}</span>
     </div>
   );
 }

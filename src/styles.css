@@ -452,3 +452,122 @@ canvas { image-rendering: pixelated; }
   .dialogue { bottom: 78px; }
   .hud { font-size: 12px; }
 }
+
+.prologue {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #07060c;
+  color: #f4eefe;
+}
+.prologue-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: auto;
+}
+.prologue.late .prologue-bg { filter: saturate(0.82) brightness(0.78); }
+.prologue.distort .prologue-bg { filter: hue-rotate(18deg) saturate(1.15) brightness(0.7); }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.prologue-hidden-choice {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.prologue .nyx-stage { z-index: 3; }
+.prologue-skip {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 30;
+  border: 1px solid rgba(252, 238, 10, 0.8);
+  background: rgba(11, 15, 20, 0.72);
+  color: #fcee0a;
+  padding: 8px 12px;
+  cursor: pointer;
+}
+.prologue-card, .prologue-phone, .prologue-outside {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  width: min(560px, calc(100% - 24px));
+  background: rgba(12, 8, 22, 0.88);
+  border: 1px solid rgba(255, 46, 244, 0.55);
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.prologue-card h2, .prologue-phone strong { margin: 0; font-family: Orbitron, sans-serif; font-size: 16px; }
+.prologue-card p, .prologue-line, .prologue-friend, .prologue-outside p { margin: 0; line-height: 1.4; }
+.prologue-icon { width: 72px; height: 72px; image-rendering: auto; }
+.prologue-bar {
+  height: 12px;
+  background: #241433;
+  border: 1px solid #00e5ff;
+}
+.prologue-bar span { display: block; height: 100%; background: #ff2ef4; }
+.prologue-card label, .prologue-card fieldset { display: flex; flex-direction: column; gap: 6px; border: 0; padding: 0; margin: 0; }
+.prologue-card input {
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid #00e5ff;
+  background: #0b0f14;
+  color: white;
+}
+.prologue-card fieldset { flex-direction: row; flex-wrap: wrap; }
+.prologue-card legend { width: 100%; margin-bottom: 4px; }
+.prologue-phone-head { display: flex; align-items: center; gap: 10px; }
+.prologue-phone-head img { width: 64px; height: 64px; object-fit: cover; image-rendering: auto; }
+.prologue-choices, .prologue-choice-bar { display: flex; flex-direction: column; gap: 8px; }
+.prologue-choice-bar {
+  position: absolute;
+  z-index: 4;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  width: min(560px, calc(100% - 24px));
+}
+.prologue-phone { bottom: 118px; }
+.prologue-friend { color: #9ad7ff; }
+.prologue-clock { font-family: Orbitron, sans-serif; font-size: 28px; color: #fcee0a; }
+.prologue-notes { display: flex; gap: 8px; }
+.prologue-notes span {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #ff2ef4;
+  color: #140814;
+  font-weight: 700;
+}
+.prologue-outside p {
+  background: rgba(58, 20, 88, 0.92);
+  border: 1px solid #ff2ef4;
+  padding: 8px 10px;
+}
+.prologue-outside p:nth-child(2) { margin-left: 18px; }
+.prologue-outside p:nth-child(3) { margin-left: 36px; }
+@media (max-width: 700px) {
+  .prologue-card, .prologue-phone, .prologue-outside, .prologue-choice-bar { bottom: 10px; }
+  .prologue-phone { bottom: 132px; }
+  .prologue-card h2 { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .prologue.distort .prologue-bg { filter: brightness(0.72); }
+  .prologue-notes span { background: #c44ad4; }
+}

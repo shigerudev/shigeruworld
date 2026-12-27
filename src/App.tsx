@@ -4,6 +4,8 @@ import { bus } from "./game/bus";
 import { store } from "./state/store";
 import { memoryCopy, t } from "./i18n/strings";
 import { TitleScreen } from "./ui/TitleScreen";
+import { Prologue } from "./ui/Prologue";
+import { withNyxName } from "./state/store";
 import { Hud } from "./ui/Hud";
 import { DialogueBox } from "./ui/DialogueBox";
 import { ShigeruGear } from "./ui/ShigeruGear";
@@ -21,6 +23,7 @@ interface Toast {
 export default function App() {
   const [, setTick] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [prologue, setPrologue] = useState(false);
   const [gear, setGear] = useState(false);
   const [pc, setPc] = useState(false);
   const [finale, setFinale] = useState(false);
@@ -50,12 +53,12 @@ export default function App() {
   useEffect(() => {
     const audio = titleAudio.current;
     if (!audio) return;
-    if (!playing && !store.data.muted) {
+    if (!playing && !prologue && !store.data.muted) {
       void audio.play().catch(() => undefined);
     } else {
       audio.pause();
     }
-  }, [playing, store.data.muted, store.data.lang]);
+  }, [playing, prologue, store.data.muted, store.data.lang]);
 
   useEffect(() => {
     const offs = [
@@ -132,14 +135,25 @@ export default function App() {
   };
 
   const play = (fresh: boolean) => {
-    if (fresh) store.startNew();
-    else store.continueGame();
+    if (fresh) {
+      store.startNew();
+      setPrologue(true);
+      return;
+    }
+    store.continueGame();
     setPlaying(true);
   };
 
   return (
     <div className="app">
-      {!playing ? (
+      {prologue ? (
+        <Prologue
+          onDone={() => {
+            setPrologue(false);
+            setPlaying(true);
+          }}
+        />
+      ) : !playing ? (
         <TitleScreen onPlay={play} />
       ) : (
         <>
@@ -160,7 +174,7 @@ export default function App() {
             <div className="overlay">
               <div className="finale-card">
                 <h2>{t(store.data.lang, "finaleTitle")}</h2>
-                <p>{t(store.data.lang, "finaleBody")}</p>
+                <p>{withNyxName(t(store.data.lang, "finaleBody"))}</p>
                 <button className="btn primary" onClick={() => setFinale(false)}>
                   {t(store.data.lang, "finaleStay")}
                 </button>

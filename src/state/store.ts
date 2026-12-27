@@ -69,6 +69,7 @@ export interface SaveData {
   layout: number;
   rescuerName: RescuerName;
   following: PetId | null;
+  nyxName: string;
 }
 
 const SAVE_KEY = "shigeru-world-save-v1";
@@ -103,7 +104,23 @@ function freshSave(lang: Lang, muted: boolean): SaveData {
     layout: 4,
     rescuerName: "Luna",
     following: null,
+    nyxName: "Nyx",
   };
+}
+
+export function cleanNyxName(value: unknown): string {
+  if (typeof value !== "string") return "Nyx";
+  const cleaned = value.replace(/\s+/g, " ").trim().slice(0, 16);
+  return cleaned || "Nyx";
+}
+
+export function nyxDisplayName(data: SaveData = store.data): string {
+  return cleanNyxName(data.nyxName);
+}
+
+export function withNyxName(text: string, name = nyxDisplayName()): string {
+  if (name === "Nyx") return text;
+  return text.replaceAll("NYX", name.toLocaleUpperCase()).replaceAll("Nyx", name);
 }
 
 function loadSave(): SaveData {
@@ -123,6 +140,7 @@ function loadSave(): SaveData {
       layout: 4,
       rescuerName: RESCUER_NAMES.includes(parsed.rescuerName as RescuerName) ? parsed.rescuerName : "Luna",
       following: parsed.following ?? null,
+      nyxName: cleanNyxName(parsed.nyxName),
     };
     if (parsed.layout !== 2 && parsed.layout !== 3 && parsed.layout !== 4 && migrated.zone === "apartment") {
       migrated.x = 768;
@@ -241,6 +259,11 @@ class GameStore {
 
   setRescuerName(name: RescuerName): void {
     this.data.rescuerName = name;
+    this.notify();
+  }
+
+  setNyxName(name: string): void {
+    this.data.nyxName = cleanNyxName(name);
     this.notify();
   }
 
