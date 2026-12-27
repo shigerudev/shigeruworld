@@ -247,8 +247,8 @@ export function Prologue({ onDone }: Props) {
     if (step === "daysChoice") return {
       ask: daysNyxPing(lang, name, answers),
       choices: [
-        { id: "answer", label: copy.answerNyx },
-        { id: "ignore", label: copy.ignoreFriend },
+        { id: "answer", label: copy.answerNyx(name) },
+        { id: "ignore", label: copy.ignoreFriend(name) },
       ],
     };
     if (step === "suspicion") return { ask: copy.suspicionAsk };
@@ -269,10 +269,25 @@ export function Prologue({ onDone }: Props) {
     : [];
 
   return (
-    <div className={`prologue ${late ? "late" : ""} ${phoneOpen ? "phone-open" : ""} ${step === "outside" || step === "outside2" || step === "outside3" ? "distort" : ""}`} data-testid="prologue" data-step={step}>
+    <div className={`prologue ${late ? "late" : ""} ${phoneOpen ? "phone-open" : ""} ${step === "daysChoice" ? "days-choice" : ""} ${step === "outside" || step === "outside2" || step === "outside3" ? "distort" : ""}`} data-testid="prologue" data-step={step}>
       <img ref={bgRef} className="prologue-bg" src={bg} alt="" onLoad={placeSleeper} />
       <img ref={sleeperRef} className="prologue-sleeper" data-testid="prologue-sleeper" src="./__cursor/assets/player_in_bed_lying_phone_hires.png" alt="" />
       {phoneOpen && <div className="prologue-dim" data-testid="prologue-dim" />}
+      {step === "days" && (
+        <div className="prologue-calendar" data-testid="prologue-calendar" aria-hidden="true">
+          <div className="calendar-rings"><span /><span /><span /></div>
+          <p className="calendar-kicker">{copy.calendarLabel}</p>
+          <strong>{copy.calendarDays}</strong>
+          <div className="calendar-stack">
+            {[1, 2, 3, 4, 5, 6].map((day) => (
+              <div key={day} className="calendar-page" style={{ animationDelay: `${(day - 1) * 0.38}s` }}>
+                <span>{day}</span>
+              </div>
+            ))}
+            <div className="calendar-page calendar-page-final"><span>7</span></div>
+          </div>
+        </div>
+      )}
       <button type="button" className="prologue-skip" data-testid="prologue-skip" onClick={skip}>
         {copy.skip}
       </button>
@@ -406,8 +421,8 @@ export function Prologue({ onDone }: Props) {
           ))}
           {step === "daysChoice" && (
             <>
-              <button type="button" className="prologue-hidden-choice" data-testid="prologue-answer-nyx" onClick={() => go("months")}>{copy.answerNyx}</button>
-              <button type="button" className="prologue-hidden-choice" data-testid="prologue-ignore-friend" onClick={() => go("months")}>{copy.ignoreFriend}</button>
+              <button type="button" className="prologue-hidden-choice" data-testid="prologue-answer-nyx" onClick={() => go("months")}>{copy.answerNyx(name)}</button>
+              <button type="button" className="prologue-hidden-choice" data-testid="prologue-ignore-friend" onClick={() => go("months")}>{copy.ignoreFriend(name)}</button>
             </>
           )}
           {step === "suspicion" && <button type="button" className="prologue-hidden-choice" data-testid="prologue-suspicion" onClick={() => go("agree")}>{copy.suspicion}</button>}
