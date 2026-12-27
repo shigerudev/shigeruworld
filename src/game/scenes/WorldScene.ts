@@ -1617,7 +1617,7 @@ export class WorldScene extends Phaser.Scene {
     if (id === "orsy") {
       await this.say(dialogues.orsy[store.data.lang]);
       if (store.addItem("usb")) await this.presentItem("usb");
-      await this.giveLaser();
+      await this.giveLaserFromOrsy();
       this.grant("developer");
       if (store.hasFlag("rescuerNamed")) await this.photoBeat();
       return;
@@ -2389,6 +2389,22 @@ export class WorldScene extends Phaser.Scene {
     if (!store.hasFlag("escaped") || store.hasItem("bone")) return;
     store.addItem("bone");
     await this.presentItem("bone");
+  }
+
+  private async giveLaserFromOrsy(): Promise<void> {
+    if (!store.hasFlag("escaped") || store.hasItem("laser")) return;
+    const lang = store.data.lang;
+    await this.say([
+      {
+        speaker: "orsy",
+        portrait: "orsy",
+        text:
+          lang === "es"
+            ? "Toma este puntero láser. Mew sale del arbusto cuando ve el punto rojo."
+            : "Take this laser pointer. Mew comes out of the bush when she sees the red dot.",
+      },
+    ]);
+    await this.giveLaser();
   }
 
   private async giveLaser(): Promise<void> {
