@@ -183,7 +183,7 @@ export const ZONES: Record<ZoneId, ZoneMap> = {
       { id: "console", x: 1228, y: 432 },
       { id: "rug", x: 899, y: 563 },
     ],
-    doors: [{ id: "toStreet", x: 708, y: 938, w: 120, h: 78, to: "street", spawnX: 672, spawnY: 1044 }],
+    doors: [{ id: "toStreet", x: 708, y: 938, w: 120, h: 78, to: "street", spawnX: 672, spawnY: 1120 }],
     rug: { x: 707, y: 410, w: 384, h: 307 },
     solids: [
       { x: 0, y: 0, w: 1536, h: 228 },
@@ -221,7 +221,7 @@ export const ZONES: Record<ZoneId, ZoneMap> = {
     pets: [],
     items: [],
     spots: [{ id: "photos", x: 1368, y: 640 }],
-    doors: [{ id: "toStreet", x: 708, y: 952, w: 140, h: 68, to: "street", spawnX: 1752, spawnY: 1056 }],
+    doors: [{ id: "toStreet", x: 708, y: 952, w: 140, h: 68, to: "street", spawnX: 1752, spawnY: 1152 }],
     solids: [
       { x: 0, y: 0, w: 1536, h: 78 },
       { x: 0, y: 0, w: 56, h: 1024 },
@@ -268,10 +268,10 @@ export const ZONES: Record<ZoneId, ZoneMap> = {
     items: [],
     spots: [],
     doors: [
-      { id: "toApartment", x: 196, y: 268, w: 58, h: 46, to: "apartment", spawnX: APARTMENT_SPAWN.x, spawnY: APARTMENT_SPAWN.y },
-      { id: "toMami", x: 546, y: 286, w: 76, h: 42, to: "mami", spawnX: MAMI_SPAWN.x, spawnY: MAMI_SPAWN.y },
-      { id: "toBrossnet", x: 996, y: 292, w: 80, h: 42, to: "brossnet", spawnX: 768, spawnY: 900 },
-      { id: "toCapitol", x: 1338, y: 292, w: 78, h: 42, to: "capitol", spawnX: 768, spawnY: 900 },
+      { id: "toApartment", x: 196, y: 268, w: 58, h: 105, to: "apartment", spawnX: APARTMENT_SPAWN.x, spawnY: APARTMENT_SPAWN.y },
+      { id: "toMami", x: 546, y: 286, w: 76, h: 92, to: "mami", spawnX: MAMI_SPAWN.x, spawnY: MAMI_SPAWN.y },
+      { id: "toBrossnet", x: 996, y: 292, w: 80, h: 86, to: "brossnet", spawnX: 768, spawnY: 900 },
+      { id: "toCapitol", x: 1338, y: 292, w: 78, h: 86, to: "capitol", spawnX: 768, spawnY: 900 },
     ],
     solids: [
       { x: 0, y: 0, w: 1536, h: 16 },
@@ -311,7 +311,7 @@ export const ZONES: Record<ZoneId, ZoneMap> = {
     pets: [],
     items: [],
     spots: [],
-    doors: [{ id: "toStreet", x: 700, y: 948, w: 140, h: 70, to: "street", spawnX: 3108, spawnY: 1020 }],
+    doors: [{ id: "toStreet", x: 700, y: 948, w: 140, h: 70, to: "street", spawnX: 3108, spawnY: 1152 }],
     solids: [
       { x: 0, y: 0, w: 1536, h: 72 },
       { x: 0, y: 0, w: 48, h: 1024 },
@@ -349,7 +349,7 @@ export const ZONES: Record<ZoneId, ZoneMap> = {
     pets: [],
     items: [],
     spots: [],
-    doors: [{ id: "toStreet", x: 700, y: 948, w: 140, h: 70, to: "street", spawnX: 4134, spawnY: 1020 }],
+    doors: [{ id: "toStreet", x: 700, y: 948, w: 140, h: 70, to: "street", spawnX: 4134, spawnY: 1152 }],
     solids: [
       { x: 0, y: 0, w: 1536, h: 64 },
       { x: 0, y: 0, w: 42, h: 1024 },
