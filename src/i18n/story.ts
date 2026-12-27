@@ -252,6 +252,26 @@ export const storyLines = {
     es: [line("orsy", "orsy_fix", "Este núcleo USB quedó listo. Byte, la gata de código del Mundo Onírico, lo sigue como si fuera un compilador feliz.")],
     en: [line("orsy", "orsy_fix", "This USB core is ready. Byte, the code-cat of the Dreamworld, follows it like a happy compiler.")],
   },
+  daxDisc: {
+    es: [line("dax", "dax_hype", "Toma este disco. En el Mundo Onírico, Axolux se acerca cuando lo ve girar.")],
+    en: [line("dax", "dax_hype", "Take this disc. In the Dreamworld, Axolux comes closer when it sees it spin.")],
+  },
+  dashArrow: {
+    es: [line("dash", "dash_sing", "Toma esta flecha de Pump It Up. En el Mundo Onírico, Noctis, el búho, se acerca cuando la reconoce.")],
+    en: [line("dash", "dash_sing", "Take this Pump It Up arrow. In the Dreamworld, Noctis the owl comes closer when he recognizes it.")],
+  },
+  dreamGiftsWait: {
+    es: [line("system", "hugo_calm", "Antes de entrar al Mundo Onírico, pide el disco a Dax, la flecha a Dash y el núcleo USB a Orsy.")],
+    en: [line("system", "hugo_calm", "Before entering the Dreamworld, get the disc from Dax, the arrow from Dash, and the USB core from Orsy.")],
+  },
+  axoluxNeedsDisc: {
+    es: [line("axolux", "axolux", "Axolux nada lejos. El disco de Dax lo ayuda a acercarse.")],
+    en: [line("axolux", "axolux", "Axolux swims just out of reach. Dax's disc helps it come closer.")],
+  },
+  noctisNeedsArrow: {
+    es: [line("noctis", "noctis", "Noctis no baja todavía. La flecha de Dash lo ayuda a acercarse.")],
+    en: [line("noctis", "noctis", "Noctis will not come down yet. Dash's arrow helps him come closer.")],
+  },
   neihLaser: {
     es: [line("neih", "neih_idea", "Toma este puntero láser. Mew sale del arbusto cuando ve el punto rojo.")],
     en: [line("neih", "neih_idea", "Take this laser pointer. Mew comes out of the bush when she sees the red dot.")],

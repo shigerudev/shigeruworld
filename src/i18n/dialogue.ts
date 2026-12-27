@@ -100,27 +100,25 @@ export const dialogues: Record<string, Lines> = {
   dax: {
     es: [
       { speaker: "dax", portrait: "dax", text: "¿Qué onda? Soy Dax, hermano de Hugo y DJ. El barrio suena mejor cuando alguien vuelve a casa." },
-      { speaker: "dax", portrait: "dax_hype", text: "Toma este vinilo. Koda, el ave del parque, se acerca cuando ve el disco girar." },
       { speaker: "dax", portrait: "dax_dj", text: "Si juntas a todas las mascotas y los recuerdos clave, el barrio va a sonar distinto." },
     ],
     en: [
       { speaker: "dax", portrait: "dax", text: "Hey! I'm Dax, Hugo's brother and a DJ. The neighborhood sounds better when someone comes home." },
-      { speaker: "dax", portrait: "dax_hype", text: "Take this vinyl. Koda, the park bird, comes closer when she sees the record spin." },
       { speaker: "dax", portrait: "dax_dj", text: "If you gather every pet and the key memories, the neighborhood is going to sound different." },
     ],
   },
   daxAgain: {
-    es: [{ speaker: "dax", portrait: "dax_listen", text: "El vinilo ya es tuyo. Koda suele posarse cerca de los árboles altos del parque." }],
-    en: [{ speaker: "dax", portrait: "dax_listen", text: "The vinyl is already yours. Koda likes to perch near the tall park trees." }],
+    es: [{ speaker: "dax", portrait: "dax_listen", text: "Koda suele posarse cerca de los árboles altos del parque." }],
+    en: [{ speaker: "dax", portrait: "dax_listen", text: "Koda likes to perch near the tall park trees." }],
   },
   dash: {
     es: [
       { speaker: "dash", portrait: "dash", text: "¡Ey! Soy Dash, mejor amigo de Hugo y músico. Paola y yo venimos a jugar Pump It Up cuando el día pesa." },
-      { speaker: "dash", portrait: "dash_sing", text: "Hugo escucha de verdad, incluso cuando hablamos de canciones a medias. Te dejo esta flecha: es nuestra pista de amistad." },
+      { speaker: "dash", portrait: "dash_sing", text: "Hugo escucha de verdad, incluso cuando hablamos de canciones a medias." },
     ],
     en: [
       { speaker: "dash", portrait: "dash", text: "Hey! I'm Dash, Hugo's best friend and a musician. Paola and I play Pump It Up when the day feels heavy." },
-      { speaker: "dash", portrait: "dash_sing", text: "Hugo really listens, even when we talk in half-finished songs. Take this arrow: it's our friendship clue." },
+      { speaker: "dash", portrait: "dash_sing", text: "Hugo really listens, even when we talk in half-finished songs." },
     ],
   },
   pao: {
@@ -260,12 +258,12 @@ export function agentHint(lang: Lang, agent: string, missing: string[], items: s
       en: "Koda is in the cage hanging from the tree. After the four pets, look for the key in Saulo's sandbox.",
     },
     axolux: {
-      es: "Axolux nada en el Mundo Onírico. El cristal aparece en el santuario de empatía.",
-      en: "Axolux swims in the Dreamworld. The crystal appears at the empathy shrine.",
+      es: "Axolux nada en el Mundo Onírico. Dax te dará el disco que lo ayuda a acercarse.",
+      en: "Axolux swims in the Dreamworld. Dax will give you the disc that helps it come closer.",
     },
     noctis: {
-      es: "Noctis vigila el cielo onírico. Lleva el diario de la estantería de Hugo.",
-      en: "Noctis watches the dream sky. Bring the journal from Hugo's bookshelf.",
+      es: "Noctis vigila el cielo onírico. Dash te dará la flecha de Pump It Up.",
+      en: "Noctis watches the dream sky. Dash will give you the Pump It Up arrow.",
     },
     byte: {
       es: "Byte parpadea entre cristales. Orsy te dará el núcleo USB.",

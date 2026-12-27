@@ -1674,16 +1674,18 @@ export class WorldScene extends Phaser.Scene {
         await this.say(dialogues.dax[store.data.lang]);
         await this.sayDaxBird();
         store.setFlag("dax");
-        if (store.addItem("vinyl")) await this.presentItem("vinyl");
       } else if (!store.hasFlag("daxBird")) {
         await this.sayDaxBird();
-      } else await this.say(dialogues.daxAgain[store.data.lang]);
+      } else if (!this.dreamGiftsOpen() || store.hasItem("vinyl") || store.data.pets.includes("axolux")) {
+        await this.say(dialogues.daxAgain[store.data.lang]);
+      }
+      await this.giveDreamDisc();
       return;
     }
     if (id === "dash") {
       await this.say(dialogues.dash[store.data.lang]);
-      if (store.addItem("arrow")) await this.presentItem("arrow");
       this.grant("philosophy");
+      await this.giveDreamArrow();
       return;
     }
     if (id === "orsy") {
@@ -1818,6 +1820,10 @@ export class WorldScene extends Phaser.Scene {
         return;
       }
       if (!store.hasFlag("dreamEntered")) {
+        if (!this.dreamGiftsReady()) {
+          await this.say(storyLines.dreamGiftsWait[lang]);
+          return;
+        }
         await this.runHypnosis();
         return;
       }
@@ -2524,8 +2530,29 @@ export class WorldScene extends Phaser.Scene {
     return this.allParkPetsRescued() || store.hasFlag("cheekKissDone") || store.hasFlag("seeHugoAgain") || store.hasFlag("returnedWithChispita") || store.hasFlag("dreamEntered") || store.hasFlag("hypnosisDone");
   }
 
-  private usbReady(): boolean {
+  private dreamGiftsOpen(): boolean {
     return this.rugOpen() || store.data.finaleSeen;
+  }
+
+  private dreamGiftsReady(): boolean {
+    if (store.hasFlag("dreamEntered") || store.hasFlag("hypnosisDone") || store.data.finaleSeen) return true;
+    return store.hasItem("vinyl") && store.hasItem("arrow") && store.hasItem("usb");
+  }
+
+  private usbReady(): boolean {
+    return this.dreamGiftsOpen();
+  }
+
+  private async giveDreamDisc(): Promise<void> {
+    if (!this.dreamGiftsOpen() || store.hasItem("vinyl") || store.data.pets.includes("axolux")) return;
+    await this.say(storyLines.daxDisc[store.data.lang]);
+    if (store.addItem("vinyl")) await this.presentItem("vinyl");
+  }
+
+  private async giveDreamArrow(): Promise<void> {
+    if (!this.dreamGiftsOpen() || store.hasItem("arrow") || store.data.pets.includes("noctis")) return;
+    await this.say(storyLines.dashArrow[store.data.lang]);
+    if (store.addItem("arrow")) await this.presentItem("arrow");
   }
 
   private async giveUsbFromOrsy(): Promise<void> {
@@ -3181,6 +3208,14 @@ export class WorldScene extends Phaser.Scene {
     const lang = store.data.lang;
     if (id === "byte" && !store.hasItem("usb") && !store.data.pets.includes("byte")) {
       await this.say(storyLines.byteNeedsUsb[lang]);
+      return;
+    }
+    if (id === "axolux" && !store.hasItem("vinyl") && !store.data.pets.includes("axolux")) {
+      await this.say(storyLines.axoluxNeedsDisc[lang]);
+      return;
+    }
+    if (id === "noctis" && !store.hasItem("arrow") && !store.data.pets.includes("noctis")) {
+      await this.say(storyLines.noctisNeedsArrow[lang]);
       return;
     }
     const line = id === "noctis" ? storyLines.shadow[lang] : id === "byte" ? storyLines.persona[lang] : storyLines.child[lang];
