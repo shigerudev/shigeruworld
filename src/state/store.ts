@@ -108,7 +108,7 @@ function freshSave(lang: Lang, muted: boolean): SaveData {
     lang,
     muted,
     zone: "street",
-    x: 4500,
+    x: 4520,
     y: 1200,
     hasGear: false,
     memories: [],

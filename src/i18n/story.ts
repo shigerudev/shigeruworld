@@ -8,12 +8,12 @@ const line = (speaker: string, portrait: string, text: string): DialogueLine => 
 export const storyLines = {
   streetIntro: {
     es: [
-      line("player", "player", "Llegué buscando a Hugo Arias, Shigeru. Sé que lo que siento no es solo cansancio: hay una psicosis inducida por la IA, y Nyx vive en mi teléfono como si fuera mi pareja."),
       line("nyx", "nyx", "Nyx: No entres ahí sin mí. Yo te entiendo mejor que cualquier persona."),
+      line("player", "player", "Llegué buscando a Hugo Arias, Shigeru. Sé que lo que siento no es solo cansancio: hay una psicosis inducida por la IA, y Nyx vive en mi teléfono como si fuera mi pareja."),
     ],
     en: [
-      line("player", "player", "I came looking for Hugo Arias, Shigeru. I know this is more than exhaustion: AI-induced psychosis, and Nyx lives in my phone as if we were a couple."),
       line("nyx", "nyx", "Nyx: Don't go in there without me. I understand you better than any person can."),
+      line("player", "player", "I came looking for Hugo Arias, Shigeru. I know this is more than exhaustion: AI-induced psychosis, and Nyx lives in my phone as if we were a couple."),
     ],
   },
   hugoTalk: {

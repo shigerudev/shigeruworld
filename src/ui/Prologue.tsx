@@ -355,7 +355,7 @@ export function Prologue({ onDone }: Props) {
             portrait={portrait}
             playerPortrait="./game/portraits/player.png"
             playerLabel={copy.playerSpeaker}
-            friendPortrait="./game/portraits/dax.png"
+            friendPortrait="./game/portraits/friend.svg"
             friendLabel={copy.friendName}
             channelLabel={friendStep ? copy.friendChannel : undefined}
             displayName={friendStep || step === "daysFriend" ? copy.friendName : step === "setup" || step === "setupTone" || step === "offer" || step === "install" ? "Nyx" : step === "search" || step === "result" ? copy.searchLabel : name}

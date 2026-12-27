@@ -75,6 +75,8 @@ export class WorldScene extends Phaser.Scene {
   private threshold = false;
   private storyBusy = false;
   private introWalking = false;
+  private introStopX = 0;
+  private introWalkResolve: (() => void) | null = null;
   private pumpArmed = true;
   private trail: Array<{ x: number; y: number; t: number; facing: Dir }> = [];
   private leafTimers: Phaser.Time.TimerEvent[] = [];
@@ -1697,31 +1699,82 @@ export class WorldScene extends Phaser.Scene {
     if (this.zone.id !== "street" || store.hasFlag("introSeen") || this.storyBusy) return;
     this.storyBusy = true;
     store.setFlag("introSeen");
-    const arrival = this.safeSpawn(4500, 1200, zoneSize(this.zone).w, zoneSize(this.zone).h);
+    store.setUiLock(true);
+    const { w, h } = zoneSize(this.zone);
+    const arrival = this.streetIntroStart(w, h);
     this.player.setPosition(arrival.x, arrival.y);
     this.facing = "left";
     this.player.setFrame(this.idleFrame("player", "left"));
-    this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
-    this.introWalking = true;
-    const lines = storyLines.streetIntro[store.data.lang];
-    await this.say(lines.slice(0, 1));
-    this.stopIntroWalk();
-    await this.say(lines.slice(1).map((line) => ({ ...line, text: line.text.replaceAll("Nyx", store.data.nyxName) })));
+    this.frameStreetIntro(arrival.x, arrival.y, w, h);
+    store.setPosition(this.zone.id, this.player.x, this.player.y);
+    await this.waitIntroWalk(this.streetIntroStop(arrival.x, arrival.y));
+    const lines = storyLines.streetIntro[store.data.lang].map((line) => ({
+      ...line,
+      text: line.text.replaceAll("Nyx", store.data.nyxName),
+    }));
+    await this.say(lines);
+    store.setUiLock(true);
     await this.waitOverlay("phone", "phone:done", {
       text: store.data.lang === "es" ? `${store.data.nyxName}: Estoy contigo. No dejes que nadie te convenza de apagarme.` : `${store.data.nyxName}: I'm with you. Don't let anyone convince you to turn me off.`,
     });
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
+    store.setUiLock(false);
     this.storyBusy = false;
   }
 
+  /** Rightmost clear sidewalk spot beside Capitol, just past the camera's right edge. */
+  private streetIntroStart(width: number, height: number): { x: number; y: number } {
+    const y = 1200;
+    for (let x = 4520; x >= 4360; x -= 4) {
+      if (!this.blocked(x, y, null)) return { x, y };
+    }
+    return this.safeSpawn(4480, y, width, height);
+  }
+
+  private streetIntroStop(startX: number, y: number): number {
+    let stopX = 4288;
+    while (stopX < startX && this.blocked(stopX, y, null)) stopX += 4;
+    return Math.min(stopX, startX - 160);
+  }
+
+  private frameStreetIntro(playerX: number, playerY: number, _width: number, _height: number): void {
+    const zoom = this.cameras.main.zoom || 0.5;
+    const viewW = this.scale.width / zoom;
+    const viewH = this.scale.height / zoom;
+    const camRight = playerX - 120;
+    this.cameras.main.stopFollow();
+    this.cameras.main.centerOn(camRight - viewW / 2, playerY - viewH * 0.08);
+  }
+
+  private waitIntroWalk(stopX: number): Promise<void> {
+    this.introStopX = stopX;
+    this.introWalking = true;
+    return new Promise((resolve) => {
+      this.introWalkResolve = resolve;
+    });
+  }
+
   private stepIntroWalk(delta: number): void {
-    const speed = Math.min(this.zone.speed ?? 92, 96);
+    const speed = Math.min(this.zone.speed ?? 92, 150);
     const nextX = this.player.x - speed * (delta / 1000);
-    if (nextX > 4240 && !this.blocked(nextX, this.player.y, null)) this.player.x = nextX;
-    else this.stopIntroWalk();
     this.facing = "left";
     this.player.anims.play("player-left", true);
     this.player.setDepth(this.player.y);
+    if (nextX <= this.introStopX || this.blocked(nextX, this.player.y, null)) {
+      if (!this.blocked(this.introStopX, this.player.y, null) && this.player.x > this.introStopX) {
+        this.player.x = this.introStopX;
+      }
+      this.finishIntroWalk();
+      return;
+    }
+    this.player.x = nextX;
+  }
+
+  private finishIntroWalk(): void {
+    this.stopIntroWalk();
+    const resolve = this.introWalkResolve;
+    this.introWalkResolve = null;
+    resolve?.();
   }
 
   private stopIntroWalk(): void {

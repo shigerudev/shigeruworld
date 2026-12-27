@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72" role="img" aria-label="Friend">
+  <rect width="72" height="72" rx="8" fill="#102433"/>
+  <circle cx="36" cy="27" r="12" fill="#8fd4ea"/>
+  <path d="M14 62c2-14 12-20 22-20s20 6 22 20" fill="#8fd4ea"/>
+  <circle cx="36" cy="27" r="12" fill="none" stroke="#d7f6ff" stroke-width="2"/>
+  <path d="M14 62c2-14 12-20 22-20s20 6 22 20" fill="none" stroke="#d7f6ff" stroke-width="2"/>
+</svg>

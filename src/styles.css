@@ -321,7 +321,8 @@ canvas { image-rendering: pixelated; }
   object-fit: contain;
   flex: 0 1 auto;
 }
-.nyx-phone-portrait[data-speaker="player"] {
+.nyx-phone-portrait[data-speaker="player"],
+.nyx-phone-portrait[data-speaker="friend"] {
   width: 72px;
   height: 72px;
   object-fit: cover;
@@ -810,7 +811,8 @@ canvas { image-rendering: pixelated; }
   }
   .prologue.phone-open .nyx-phone-portrait { max-height: 14%; }
   .prologue.days-choice .nyx-phone-portrait { max-height: 12%; }
-  .prologue.phone-open .nyx-phone-portrait[data-speaker="player"] { width: 48px; height: 48px; }
+  .prologue.phone-open .nyx-phone-portrait[data-speaker="player"],
+  .prologue.phone-open .nyx-phone-portrait[data-speaker="friend"] { width: 48px; height: 48px; }
   .prologue.days-choice .nyx-choices .btn { padding: 5px 6px; font-size: 12px; }
   .prologue.days-choice .nyx-phone-chat { min-height: 0; }
   .prologue-voices { grid-template-columns: 1fr; }
