@@ -265,7 +265,7 @@ canvas { image-rendering: pixelated; }
 .finale-card { width: min(520px, 100%); padding: 18px; }
 .agent-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .agent-links a { color: var(--cyan); text-decoration: none; }
-.story-polaroid, .story-pump, .story-breath, .story-white, .story-uninstall, .story-eyelids {
+.story-polaroid, .story-pump, .story-breath, .story-white, .story-uninstall, .story-eyelids, .story-dinner {
   position: absolute;
   inset: 0;
   z-index: 20;
@@ -488,18 +488,62 @@ canvas { image-rendering: pixelated; }
   box-shadow: 0 12px 40px rgba(0,0,0,0.45);
 }
 .polaroid-frame img { width: 140px; height: 140px; object-fit: contain; background: #d9ecf7; }
-.story-pump { background: rgba(5,5,8,0.92); align-content: center; }
-.story-pump header { display: flex; gap: 16px; align-items: center; }
-.story-pump em { color: var(--yellow); font-style: normal; min-width: 90px; }
-.pump-lanes { display: flex; gap: 10px; }
+.story-pump { position: relative; background: rgba(5,5,8,0.94); align-content: center; }
+.pump-stage { display: flex; gap: 18px; align-items: center; }
+.pump-date { width: 120px; text-align: center; color: var(--cyan); }
+.pump-date img { width: 96px; height: 96px; object-fit: contain; image-rendering: pixelated; }
+.pump-date strong, .pump-date span { display: block; }
+.pump-board { position: relative; width: min(420px, 92vw); }
+.pump-board header { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+.pump-board em { color: var(--yellow); font-style: normal; min-width: 90px; text-align: right; }
+.pump-life { height: 10px; border: 2px solid var(--cyan); background: #141a21; margin-bottom: 8px; }
+.pump-life i { display: block; height: 100%; background: #7dffb3; }
+.pump-board canvas { width: 100%; height: auto; image-rendering: pixelated; background: #070812; border: 2px solid #7af7ff; }
+.pump-combo { min-height: 22px; margin: 6px 0 0; color: var(--yellow); text-align: center; }
+.pump-pads {
+  display: grid;
+  grid-template-columns: repeat(3, 54px);
+  grid-template-rows: repeat(3, 42px);
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+}
 .pump-pad {
-  width: 84px;
-  height: 84px;
   border: 2px solid var(--cyan);
   background: #141a21;
   color: white;
 }
-.pump-pad.active { border-color: var(--yellow); box-shadow: 0 0 16px rgba(252, 238, 10, 0.45); }
+.pump-pad[data-testid="pump-pad-q"] { grid-column: 1; grid-row: 1; }
+.pump-pad[data-testid="pump-pad-e"] { grid-column: 3; grid-row: 1; }
+.pump-pad[data-testid="pump-pad-s"] { grid-column: 2; grid-row: 2; }
+.pump-pad[data-testid="pump-pad-z"] { grid-column: 1; grid-row: 3; }
+.pump-pad[data-testid="pump-pad-c"] { grid-column: 3; grid-row: 3; }
+.pump-help { margin: 8px 0 0; color: #d7fbff; text-align: center; }
+.pump-result {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 8px;
+  background: rgba(5, 8, 14, 0.88);
+  text-align: center;
+}
+.pump-result strong { font-size: 48px; color: var(--yellow); }
+.photo-cast { flex-direction: column; align-items: center; }
+.photo-asset { width: min(520px, 80vw); height: auto; background: transparent; }
+.photo-fallback { display: flex; gap: 6px; align-items: end; }
+.photo-fallback img { width: 84px; height: 84px; object-fit: contain; background: #d9ecf7; }
+.story-dinner { background: rgba(8, 6, 10, 0.9); display: grid; place-items: center; align-content: center; gap: 12px; }
+.dinner-asset { width: min(640px, 86vw); height: auto; image-rendering: pixelated; }
+.dinner-cast { display: flex; gap: 8px; align-items: end; }
+.dinner-cast img { width: 84px; height: 84px; object-fit: contain; animation: dinner-bob 1.2s ease-in-out infinite; }
+.dinner-cast img:nth-child(2) { animation-delay: 0.15s; }
+.dinner-cast img:nth-child(3) { animation-delay: 0.3s; }
+@keyframes dinner-bob { 50% { transform: translateY(-4px); } }
+@media (max-width: 720px) {
+  .pump-stage { flex-direction: column; }
+  .pump-date { width: auto; }
+}
 .story-white { background: #fff; }
 .story-white img { width: 96px; height: 96px; object-fit: contain; }
 .story-uninstall { background: #05030a; }

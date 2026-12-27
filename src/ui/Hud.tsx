@@ -32,16 +32,18 @@ export function Hud({ zone, rave, onGear }: Props) {
   const flags = store.data.flags;
   const objective = store.data.finaleSeen
     ? t(lang, "objectiveFinale")
-    : flags.nyxGoodbye
+    : flags.nyxGoodbye && !(flags.dinnerDone && flags.photoDone && flags.pumpDone)
+      ? t(lang, "objectiveDate").replaceAll("{rescuer}", store.data.rescuerName || (lang === "es" ? "la chica" : "the girl"))
+      : flags.nyxGoodbye && !flags.hugoDateTalk
+      ? t(lang, "objectiveSeeHugo")
+      : flags.nyxGoodbye
       ? t(lang, "objectiveRave")
       : flags.dreamEntered
         ? t(lang, "objectiveArchetypes")
         : flags.hypnosisDone
           ? t(lang, "objectiveThreshold")
-          : flags.returnedWithChispita
+          : flags.cheekKissDone || flags.seeHugoAgain || flags.returnedWithChispita
           ? t(lang, "objectiveRug")
-          : flags.seeHugoAgain
-            ? t(lang, "objectiveSeeHugo")
           : flags.rescuerNamed
             ? t(lang, "objectiveAct2")
             : flags.therapyDone

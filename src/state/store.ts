@@ -214,6 +214,28 @@ export function withNyxName(text: string, name = nyxDisplayName()): string {
   return text.replaceAll("NYX", name.toLocaleUpperCase()).replaceAll("Nyx", name);
 }
 
+function migrateItems(items: ItemId[], flags: Record<string, boolean>, pets: PetId[]): ItemId[] {
+  const next: ItemId[] = [];
+  const add = (id: ItemId) => {
+    if (!next.includes(id)) next.push(id);
+  };
+  items.forEach((id) => {
+    if (id === "dish2") add("dish");
+    else if (id === "churu2") add("churu");
+    else if ((ITEM_IDS as readonly string[]).includes(id)) add(id);
+  });
+  const rescued = (id: PetId) => pets.includes(id) || Boolean(flags[`home_${id}`]) || Boolean(flags[`rescued_${id}`]);
+  if (rescued("chispita")) {
+    const index = next.indexOf("dish");
+    if (index >= 0) next.splice(index, 1);
+  }
+  if (rescued("nube")) {
+    const index = next.indexOf("churu");
+    if (index >= 0) next.splice(index, 1);
+  }
+  return next;
+}
+
 function loadSave(): SaveData {
   const lang = detectLang();
   try {
@@ -226,7 +248,7 @@ function loadSave(): SaveData {
       lang,
       memories: parsed.memories ?? [],
       pets: parsed.pets ?? [],
-      items: parsed.items ?? [],
+      items: migrateItems(parsed.items ?? [], parsed.flags ?? {}, parsed.pets ?? []),
       flags: parsed.flags ?? {},
       layout: 4,
       rescuerName: cleanRescuerName(parsed.rescuerName),
@@ -345,6 +367,14 @@ class GameStore {
     return this.data.items.includes(item);
   }
 
+  removeItem(item: ItemId): boolean {
+    const index = this.data.items.indexOf(item);
+    if (index < 0) return false;
+    this.data.items.splice(index, 1);
+    this.notify();
+    return true;
+  }
+
   rescuePet(pet: PetId): boolean {
     if (this.data.pets.includes(pet)) return false;
     this.data.pets.push(pet);
@@ -412,8 +442,16 @@ class GameStore {
     this.notify();
   }
 
+  dateReady(): boolean {
+    return Boolean(this.data.flags.nyxGoodbye);
+  }
+
+  dateComplete(): boolean {
+    return Boolean(this.data.flags.dinnerDone && this.data.flags.photoDone && this.data.flags.pumpDone);
+  }
+
   finaleReady(): boolean {
-    return Boolean(this.data.flags.nyxGone && this.data.flags.nyxGoodbye);
+    return Boolean(this.data.flags.nyxGone && this.data.flags.nyxGoodbye && this.dateComplete() && (this.data.flags.hugoDateTalk || this.data.finaleSeen));
   }
 
   setUiLock(locked: boolean): void {

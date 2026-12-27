@@ -188,37 +188,47 @@ export const storyLines = {
   },
   hugoAgain: {
     es: [
-      line("hugo", "hugo_calm", "Volviste. Siéntate. Cuéntame qué pasó afuera."),
-      line("player", "player", "{rescuer} me dio un beso en la mejilla para agradecerme el rescate. Nyx lo escuchó todo y se enojó."),
-      line("hugo", "hugo", "Gracias por volver a verme. Cuando estés listo, la alfombra del tercer ojo sigue aquí."),
+      line("hugo", "hugo_calm", "Volvieron. Siéntense. Cuéntenme cómo estuvo la cita."),
+      line("player", "player", "Salí con {rescuer}. Cenamos con doña Tala, nos tomamos una foto en Brossnet y jugamos Pump It Up."),
+      line("rescuer", "rescuer", "Fue una cita de verdad, Hugo. Gracias por recibirnos, {player} y yo."),
+      line("hugo", "hugo", "Me alegra verlos así. Ahora sí, vengan a la rave del Mundo Onírico."),
     ],
     en: [
-      line("hugo", "hugo_calm", "You came back. Sit down. Tell me what happened outside."),
-      line("player", "player", "{rescuer} kissed me on the cheek to thank me for the rescue. Nyx heard all of it and got angry."),
-      line("hugo", "hugo", "Thank you for coming to see me again. When you are ready, the third-eye rug is still here."),
+      line("hugo", "hugo_calm", "You came back. Sit down. Tell me how the date went."),
+      line("player", "player", "I went out with {rescuer}. We had dinner with doña Tala, took a photo at Brossnet, and played Pump It Up."),
+      line("rescuer", "rescuer", "It was a real date, Hugo. Thank you for having us, {player} and me."),
+      line("hugo", "hugo", "I'm glad to see you both like this. Now come to the Dreamworld rave."),
     ],
   },
-  raveCallHome: {
+  dateInvite: {
     es: [
-      line("hugo", "hugo", "Hola. Cuando puedan, vengan a la rave del Mundo Onírico."),
-      line("rescuer", "rescuer", "Vamos. Chispita, Nube y Koda ya están a salvo."),
+      line("hugo", "hugo_calm", "{player}, Nyx ya no está. Ahora puedes salir con {rescuer}."),
+      line("rescuer", "rescuer", "Quiero una cita de verdad. Cenamos con doña Tala, nos tomamos una foto en Brossnet y jugamos Pump It Up."),
     ],
     en: [
-      line("hugo", "hugo", "Hi. When you can, come to the Dreamworld rave."),
-      line("rescuer", "rescuer", "Let's go. Chispita, Nube, and Koda are already safe."),
+      line("hugo", "hugo_calm", "{player}, Nyx is gone. Now you can go out with {rescuer}."),
+      line("rescuer", "rescuer", "I want a real date. We eat with doña Tala, take a photo at Brossnet, and play Pump It Up."),
     ],
+  },
+  dateWait: {
+    es: [line("rescuer", "rescuer", "{player}, primero terminemos la cita: la cena, la foto y Pump It Up.")],
+    en: [line("rescuer", "rescuer", "{player}, first let's finish the date: dinner, the photo, and Pump It Up.")],
+  },
+  hugoWait: {
+    es: [line("rescuer", "rescuer", "{player}, primero volvamos con Hugo y contémosle cómo estuvo la cita.")],
+    en: [line("rescuer", "rescuer", "{player}, first let's go back to Hugo and tell him how the date went.")],
   },
   chispitaLead: {
-    es: [line("rescuer", "rescuer", "Chispita está en el parque. Doña Tala puede darte otro plato de comida para atraerlo.")],
-    en: [line("rescuer", "rescuer", "Chispita is in the park. Doña Tala can give you another plate of food to attract him.")],
+    es: [line("rescuer", "rescuer", "Chispita está en el parque. Doña Tala puede darte un plato de comida para atraerlo.")],
+    en: [line("rescuer", "rescuer", "Chispita is in the park. Doña Tala can give you a plate of food to attract him.")],
   },
   chispitaDone: {
     es: [line("rescuer", "rescuer", "Ya está. Gracias por no asustarlo. Me tiemblan las manos, pero ya respira.")],
     en: [line("rescuer", "rescuer", "There. Thank you for not frightening him. My hands are shaking, but he is breathing again.")],
   },
   nubeLead: {
-    es: [line("rescuer", "rescuer", "Nube, la otra gatita, está cerca. Tía Paola puede darte otro Churu para atraerla.")],
-    en: [line("rescuer", "rescuer", "Nube, the other kitten, is nearby. Tía Paola can give you another Churu to attract her.")],
+    es: [line("rescuer", "rescuer", "Nube, la otra gatita, está cerca. Si el Churu ya se acabó, Tía Paola puede darte otro.")],
+    en: [line("rescuer", "rescuer", "Nube, the other kitten, is nearby. If the Churu is already gone, Tía Paola can give you another.")],
   },
   daxBird: {
     es: [
@@ -231,12 +241,24 @@ export const storyLines = {
     ],
   },
   talaPlate: {
-    es: [line("mami", "mami_dish", "Llévese este otro plato. Es para atraer a Chispita, el cachorro de la chica.")],
-    en: [line("mami", "mami_dish", "Take this other plate. It is to attract Chispita, the girl's puppy.")],
+    es: [line("mami", "mami_dish", "Llévese este plato. Es para atraer a Chispita, el cachorro de la chica.")],
+    en: [line("mami", "mami_dish", "Take this plate. It is to attract Chispita, the girl's puppy.")],
   },
   paolaChuru: {
-    es: [line("pao", "pao_cheer", "Toma otro Churu. Es para Nube, la gatita que busca la chica.")],
-    en: [line("pao", "pao_cheer", "Take another Churu. It is for Nube, the kitten the girl is looking for.")],
+    es: [line("pao", "pao_cheer", "Toma este Churu. Yo también ayudo a los gatitos de la calle, y te agradezco que estés buscando a Nube.")],
+    en: [line("pao", "pao_cheer", "Take this Churu. I also help the street kittens, and I'm grateful that you are looking for Nube.")],
+  },
+  orsyUsb: {
+    es: [line("orsy", "orsy_fix", "Este núcleo USB quedó listo. Byte, la gata de código del Mundo Onírico, lo sigue como si fuera un compilador feliz.")],
+    en: [line("orsy", "orsy_fix", "This USB core is ready. Byte, the code-cat of the Dreamworld, follows it like a happy compiler.")],
+  },
+  neihLaser: {
+    es: [line("neih", "neih_idea", "Toma este puntero láser. Mew sale del arbusto cuando ve el punto rojo.")],
+    en: [line("neih", "neih_idea", "Take this laser pointer. Mew comes out of the bush when she sees the red dot.")],
+  },
+  byteNeedsUsb: {
+    es: [line("byte", "byte", "Byte parpadea y espera. El núcleo USB está con Orsy, en Brossnet.")],
+    en: [line("byte", "byte", "Byte blinks and waits. The USB core is with Orsy, at Brossnet.")],
   },
   sandboxBuried: {
     es: [line("system", "saulo", "Saulo enterró la llave aquí, bajo la arena del arenero.")],
@@ -270,47 +292,49 @@ export const storyLines = {
     es: [line("rescuer", "rescuer", "La jaula se abrió. Koda salió sin mirar atrás. El parque guarda misterios, y hoy uno se resolvió.")],
     en: [line("rescuer", "rescuer", "The cage opened. Koda left without looking back. The park keeps mysteries, and today one of them ended.")],
   },
-  dinner: {
+  dinnerAway: {
     es: [
-      line("player", "player", "Saulo, ya es hora de comer con Dax. Mami nos espera."),
-      line("saulo", "saulo_laugh", "¡Sí! Dax, vamos. Huele a comida de verdad."),
-      line("mami", "mami_dish", "Pasen, pasen. La mesa está puesta. Hoy nadie come solo."),
+      line("mami", "mami", "¿Y Saulo? Le dije que no se fuera lejos. Cuando lo encuentre, le voy a pegar."),
+      line("dax", "dax", "Yo sé a dónde voló, mami."),
+      line("mami", "mami_dish", "Bueno. Siéntense. Hay pierna, arroz, ponche y ensalada. Coman."),
+    ],
+    en: [
+      line("mami", "mami", "Where is Saulo? I told him not to go far. When I find him, I am going to hit him."),
+      line("dax", "dax", "I know where he flew, Mami."),
+      line("mami", "mami_dish", "All right. Sit down. There is roast pork, rice, punch, and salad. Eat."),
+    ],
+  },
+  dinnerHome: {
+    es: [
+      line("mami", "mami_dish", "Pasen, pasen. Coman, que hay pierna, arroz, ponche y ensalada."),
+      line("saulo", "saulo_laugh", "¡Sí! Huele a comida de verdad."),
       line("dax", "dax_hype", "Esto sí es un beat bueno: familia, plato caliente y nadie mirando el teléfono."),
     ],
     en: [
-      line("player", "player", "Saulo, it's time to eat with Dax. Mami is waiting."),
-      line("saulo", "saulo_laugh", "Yes! Dax, come on. It smells like real food."),
-      line("mami", "mami_dish", "Come in, come in. The table is set. Today nobody eats alone."),
+      line("mami", "mami_dish", "Come in, come in. Eat. There is roast pork, rice, punch, and salad."),
+      line("saulo", "saulo_laugh", "Yes! It smells like real food."),
       line("dax", "dax_hype", "Now that's a good beat: family, a warm plate, and nobody staring at a phone."),
     ],
   },
   photo: {
     es: [
-      line("neih", "neih_idea", "Quietos un segundo. Esta foto merece quedarse."),
+      line("neih", "neih_idea", "Quietos un segundo. {player}, {rescuer}, Chispita, Nube y Koda. Esta foto merece quedarse."),
+      line("rescuer", "rescuer", "Gracias por esta cita, {player}."),
       line("orsy", "orsy_fix", "Yo la imprimo y la enmarco. Un recuerdo también es un objeto que cuida."),
     ],
     en: [
-      line("neih", "neih_idea", "Hold still a second. This photo deserves to stay."),
+      line("neih", "neih_idea", "Hold still a second. {player}, {rescuer}, Chispita, Nube, and Koda. This photo deserves to stay."),
+      line("rescuer", "rescuer", "Thank you for this date, {player}."),
       line("orsy", "orsy_fix", "I'll print it and frame it. A keepsake is also an object that cares."),
     ],
   },
   pumpIntro: {
-    es: [line("rescuer", "rescuer", "¿Jugamos una canción? No importa quién gane. Es una cita, no un examen.")],
-    en: [line("rescuer", "rescuer", "Shall we play one song? It doesn't matter who wins. This is a date, not a test.")],
+    es: [line("rescuer", "rescuer", "{player}, ¿jugamos una canción? Pisa las flechas cuando lleguen arriba. Es una cita, no un examen.")],
+    en: [line("rescuer", "rescuer", "{player}, shall we play one song? Step on the arrows when they reach the top. This is a date, not a test.")],
   },
   pumpDone: {
     es: [line("rescuer", "rescuer", "Me reí de verdad. Gracias por quedarte a bailar, aunque el marcador dijera cualquier cosa.")],
     en: [line("rescuer", "rescuer", "I really laughed. Thank you for staying to dance, whatever the score said.")],
-  },
-  raveCall: {
-    es: [
-      line("hugo", "hugo", "Hola. Cuando puedan, vengan a la rave del Mundo Onírico. Pero primero vuelvan al apartamento con Chispita."),
-      line("rescuer", "rescuer", "Vamos. Chispita viene con nosotros."),
-    ],
-    en: [
-      line("hugo", "hugo", "Hi. When you can, come to the Dreamworld rave. First come back to the apartment with Chispita."),
-      line("rescuer", "rescuer", "Let's go. Chispita is coming with us."),
-    ],
   },
   hypnosis: {
     es: [
@@ -394,12 +418,13 @@ export function storyHint(lang: Lang, agent: string, flags: Record<string, boole
   if (agent === "sentinell") {
     if (!flags.escaped) return es ? "Sentinell espera a que Hugo te entregue el Gear." : "Sentinell is waiting for Hugo to hand you the Gear.";
     if (following === "mew" || flags.home_mew) return es ? "Mew ya salió del arbusto. Acompáñala al apartamento." : "Mew left the bush. Walk her back to the apartment.";
-    if (!items.includes("laser")) return es ? "Mew se esconde en un arbusto del parque. El puntero láser está en Brossnet, con Orsy y Neih." : "Mew is hiding in a park bush. The laser pointer is at Brossnet, with Orsy and Neih.";
+    if (!items.includes("laser")) return es ? "Mew se esconde en un arbusto del parque. El puntero láser está en Brossnet, con Neih." : "Mew is hiding in a park bush. The laser pointer is at Brossnet, with Neih.";
     return es ? "Lleva el láser al arbusto donde se esconde Mew." : "Take the laser to the bush where Mew is hiding.";
   }
   if (agent === "ataraxia") {
     if (!flags.home_tutuke) return es ? "Tutuke busca juego y vínculo. La pelota roja de Amelia le dice que puede confiar." : "Tutuke wants play and connection. Amelia's red ball tells him he can trust you.";
-    if (!flags.rescued_chispita) return es ? "La chica busca a Chispita. Doña Tala puede dar otro plato de comida para atraerlo." : "The girl is looking for Chispita. Doña Tala can give another plate of food to attract him.";
+    if (!flags.rescued_chispita) return es ? "La chica busca a Chispita. Doña Tala puede dar un plato de comida para atraerlo." : "The girl is looking for Chispita. Doña Tala can give a plate of food to attract him.";
+    if (flags.nyxGoodbye && !(flags.dinnerDone && flags.photoDone && flags.pumpDone)) return es ? "Después de despedir a Nyx, la cita sigue: cena, foto en Brossnet y Pump It Up." : "After saying goodbye to Nyx, the date continues: dinner, a photo at Brossnet, and Pump It Up.";
     return es ? "En el Mundo Onírico, Noctis es la Sombra, Byte es la Persona y Axolux es el Niño Interior." : "In the Dreamworld, Noctis is the Shadow, Byte is the Persona, and Axolux is the Inner Child.";
   }
   if (agent === "kaikei") {
@@ -407,6 +432,6 @@ export function storyHint(lang: Lang, agent: string, flags: Record<string, boole
     if (!flags.home_isis) return es ? "Ruta de Isis: Capitol, pídele el Churu a Paola, luego acompáñala a casa." : "Isis's route: Capitol, ask Paola for the Churu, then walk Isis home.";
     return es ? "Inventario en orden. Las rutas que faltan son las de la chica rescatista y el Mundo Onírico." : "Inventory is in order. The remaining routes belong to the rescuer girl and the Dreamworld.";
   }
-  if (!flags.rescued_nube) return es ? "Aura dibuja una pista: Nube baja si la chica la llama con suavidad. En Brossnet y Capitol, la creatividad sana acompaña; no reemplaza a una persona." : "Aura sketches a clue: Nube comes down if the girl calls gently. At Brossnet and Capitol, healthy creativity accompanies you; it does not replace a person.";
+  if (!flags.rescued_nube) return es ? "Aura dibuja una pista: Nube baja si la chica la llama y le ofreces un Churu. Si el primero ya se acabó, Paola da otro." : "Aura sketches a clue: Nube comes down if the girl calls her and you offer a Churu. If the first one is gone, Paola gives another.";
   return es ? "Aura compara dos luces: crear junto a otros, o quedarte pegado a Nyx. La primera deja aire. La segunda lo ocupa todo." : "Aura compares two lights: creating with other people, or staying stuck to Nyx. The first leaves air. The second fills everything.";
 }

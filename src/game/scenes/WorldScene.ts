@@ -165,7 +165,7 @@ export class WorldScene extends Phaser.Scene {
     void this.maybeStreetIntro();
     if (store.data.zone === "street" && this.fourPetsHome() && !store.hasFlag("rescuerNamed")) void this.meetRescuer();
     else void this.ensureRescuerName().then(() => this.continueRescuerStory()).then(() => {
-      if (store.data.zone === "apartment" && store.hasFlag("seeHugoAgain") && !store.hasFlag("returnedWithChispita")) void this.returnToHugo();
+      if (store.data.zone === "apartment") void this.settleRescueHome().then(() => this.returnToHugo());
     });
     void this.maybeEscape();
     if (new URLSearchParams(window.location.search).get("smoke") === "1") {
@@ -741,7 +741,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private parkPetFollows(id: string): boolean {
-    return (id === "chispita" || id === "nube" || id === "koda") && store.hasFlag(`rescued_${id}`) && !store.hasFlag("returnedWithChispita");
+    return (id === "chispita" || id === "nube" || id === "koda") && store.hasFlag(`rescued_${id}`) && !store.hasFlag("returnedWithChispita") && !store.hasFlag("cheekKissDone");
   }
 
   private allParkPetsRescued(): boolean {
@@ -1271,7 +1271,7 @@ export class WorldScene extends Phaser.Scene {
       tutuke: { es: "A Tutuke le encanta su pelota roja.", en: "Tutuke loves his red ball." },
       sajani: { es: "Sajani adora la comida de doña Tala.", en: "Sajani loves doña Tala's food." },
       isis: { es: "A Isis le encantan los Churus de la tía Paola.", en: "Isis loves Tía Paola's Churus." },
-      mew: { es: "A Mew le fascina el láser de Orsy.", en: "Mew loves Orsy's laser." },
+      mew: { es: "A Mew le fascina el láser de Neih.", en: "Mew loves Neih's laser." },
       chispita: { es: "", en: "" },
       nube: { es: "", en: "" },
       koda: { es: "", en: "" },
@@ -1326,6 +1326,8 @@ export class WorldScene extends Phaser.Scene {
     if (id === "tutuke") await this.playTutukeFetch();
     else if (id === "sajani") await this.playSajaniEat();
     else await this.acceptPetItem(id);
+    if (id === "sajani") store.removeItem("dish");
+    if (id === "isis") store.removeItem("churu");
     store.setFollowing(id);
     this.playSfx("sfx_pet_rescue", 0.7);
     bus.emit("toast", { title: t(lang, "toastPet"), body: petCopy[lang][id].name });
@@ -1351,9 +1353,9 @@ export class WorldScene extends Phaser.Scene {
       tutuke: { es: "¡Guau! Eso no es mi pelota. Me voy a otra parte del parque.", en: "Woof! That is not my ball. I am going somewhere else in the park." },
       sajani: { es: "¡Guau! Esa no es la comida de doña Tala. Me voy a otra parte del parque.", en: "Woof! That is not doña Tala's food. I am going somewhere else in the park." },
       isis: { es: "¡Miau! Ese no es el Churu de la tía Paola. Me voy a otra parte del parque.", en: "Meow! That is not Tía Paola's Churu. I am going somewhere else in the park." },
-      mew: { es: "¡Miau! Ese no es el láser de Orsy. Me voy a otra parte del parque.", en: "Meow! That is not Orsy's laser. I am going somewhere else in the park." },
-      chispita: { es: "¡Guau! Ese no es el otro plato de doña Tala. Me voy a otra parte del parque.", en: "Woof! That is not doña Tala's other plate. I am going somewhere else in the park." },
-      nube: { es: "¡Miau! Ese no es el otro Churu de la tía Paola. Me voy a otra parte del parque.", en: "Meow! That is not Tía Paola's other Churu. I am going somewhere else in the park." },
+      mew: { es: "¡Miau! Ese no es el láser de Neih. Me voy a otra parte del parque.", en: "Meow! That is not Neih's laser. I am going somewhere else in the park." },
+      chispita: { es: "¡Guau! Ese no es el plato de doña Tala. Me voy a otra parte del parque.", en: "Woof! That is not doña Tala's plate. I am going somewhere else in the park." },
+      nube: { es: "¡Miau! Ese no es el Churu de la tía Paola. Me voy a otra parte del parque.", en: "Meow! That is not Tía Paola's Churu. I am going somewhere else in the park." },
       koda: { es: "", en: "" },
       axolux: { es: "", en: "" },
       noctis: { es: "", en: "" },
@@ -1369,7 +1371,7 @@ export class WorldScene extends Phaser.Scene {
       tutuke: { es: "¡Guau!", en: "Woof!" },
       sajani: { es: "¡Guau! La comida de doña Tala. Ahora te sigo.", en: "Woof! Doña Tala's food. I will follow you now." },
       isis: { es: "¡Miau! El Churu de la tía Paola. Ahora te sigo.", en: "Meow! Tía Paola's Churu. I will follow you now." },
-      mew: { es: "¡Miau! El láser de Orsy. Ahora te sigo.", en: "Meow! Orsy's laser. I will follow you now." },
+      mew: { es: "¡Miau! El láser de Neih. Ahora te sigo.", en: "Meow! Neih's laser. I will follow you now." },
       chispita: { es: "", en: "" },
       nube: { es: "", en: "" },
       koda: { es: "", en: "" },
@@ -1652,9 +1654,8 @@ export class WorldScene extends Phaser.Scene {
       return;
     }
     if (id === "mami") {
-      if (store.hasFlag("rescued_koda") && !store.hasFlag("dinnerDone")) {
-        await this.say(storyLines.dinner[store.data.lang]);
-        store.setFlag("dinnerDone");
+      if (store.dateReady() && !store.hasFlag("dinnerDone")) {
+        await this.runDinner();
         return;
       }
       if (!store.hasFlag("mami")) {
@@ -1687,17 +1688,16 @@ export class WorldScene extends Phaser.Scene {
     }
     if (id === "orsy") {
       await this.say(dialogues.orsy[store.data.lang]);
-      if (store.addItem("usb")) await this.presentItem("usb");
-      await this.giveLaserFromOrsy();
+      await this.giveUsbFromOrsy();
       this.grant("developer");
-      if (store.hasFlag("rescuerNamed")) await this.photoBeat();
+      if (store.dateReady()) await this.photoBeat();
       return;
     }
     if (id === "neih") {
       await this.say(dialogues.neih[store.data.lang]);
-      await this.giveLaser();
+      await this.giveLaserFromNeih();
       this.grant("philosophy");
-      if (store.hasFlag("rescuerNamed")) await this.photoBeat();
+      if (store.dateReady()) await this.photoBeat();
       return;
     }
     if (id === "amelia") {
@@ -1805,8 +1805,12 @@ export class WorldScene extends Phaser.Scene {
       return;
     }
     if (id === "rug") {
-      if (!store.hasFlag("returnedWithChispita")) {
+      if (!this.rugOpen()) {
         await this.say(dialogues.rugLocked[lang]);
+        return;
+      }
+      if (store.dateReady() && store.dateComplete() && !store.hasFlag("hugoDateTalk") && !store.data.finaleSeen) {
+        await this.say(this.storyText(storyLines.hugoWait[lang]));
         return;
       }
       if (store.finaleReady()) {
@@ -2300,24 +2304,14 @@ export class WorldScene extends Phaser.Scene {
         await this.continueRescuerStory();
       }
     }
-    if (zone === "mami" && store.hasFlag("dinnerAsked") && !store.hasFlag("dinnerDone")) {
-      await this.say(storyLines.dinner[store.data.lang]);
-      store.setFlag("dinnerDone");
+    if (zone === "mami" && store.dateReady() && store.hasFlag("dinnerAsked") && !store.hasFlag("dinnerDone")) {
+      await this.runDinner();
     }
     if (zone === "apartment") {
       await this.ensureRescuerName();
       await this.continueRescuerStory();
-      if (store.hasFlag("seeHugoAgain") && !store.hasFlag("returnedWithChispita")) await this.returnToHugo();
-    }
-    if (zone === "apartment" && store.hasFlag("raveInvited") && !store.hasFlag("returnedWithChispita")) {
-      store.setFlag("returnedWithChispita");
-      await this.say([
-        {
-          speaker: "rescuer",
-          portrait: "rescuer",
-          text: store.data.lang === "es" ? "Llegamos. Chispita ya está a salvo. Hugo dijo que la alfombra nos espera." : "We're here. Chispita is safe. Hugo said the rug is waiting.",
-        },
-      ]);
+      await this.settleRescueHome();
+      await this.returnToHugo();
     }
     await this.maybeInvite();
   }
@@ -2526,24 +2520,23 @@ export class WorldScene extends Phaser.Scene {
     await this.presentItem("bone");
   }
 
-  private async giveLaserFromOrsy(): Promise<void> {
-    if (!store.hasFlag("escaped") || store.hasItem("laser")) return;
-    const lang = store.data.lang;
-    await this.say([
-      {
-        speaker: "orsy",
-        portrait: "orsy",
-        text:
-          lang === "es"
-            ? "Toma este puntero láser. Mew sale del arbusto cuando ve el punto rojo."
-            : "Take this laser pointer. Mew comes out of the bush when she sees the red dot.",
-      },
-    ]);
-    await this.giveLaser();
+  private rugOpen(): boolean {
+    return this.allParkPetsRescued() || store.hasFlag("cheekKissDone") || store.hasFlag("seeHugoAgain") || store.hasFlag("returnedWithChispita") || store.hasFlag("dreamEntered") || store.hasFlag("hypnosisDone");
   }
 
-  private async giveLaser(): Promise<void> {
+  private usbReady(): boolean {
+    return this.rugOpen() || store.data.finaleSeen;
+  }
+
+  private async giveUsbFromOrsy(): Promise<void> {
+    if (!this.usbReady() || store.hasItem("usb") || store.data.pets.includes("byte")) return;
+    await this.say(storyLines.orsyUsb[store.data.lang]);
+    if (store.addItem("usb")) await this.presentItem("usb");
+  }
+
+  private async giveLaserFromNeih(): Promise<void> {
     if (!store.hasFlag("escaped") || store.hasItem("laser")) return;
+    await this.say(storyLines.neihLaser[store.data.lang]);
     store.addItem("laser");
     await this.presentItem("laser");
   }
@@ -2626,7 +2619,8 @@ export class WorldScene extends Phaser.Scene {
 
   private storyText(lines: DialogueLine[]): DialogueLine[] {
     const rescuer = store.data.rescuerName;
-    return lines.map((entry) => ({ ...entry, text: entry.text.replaceAll("{rescuer}", rescuer) }));
+    const player = store.data.playerName || (store.data.lang === "es" ? "tú" : "you");
+    return lines.map((entry) => ({ ...entry, text: entry.text.replaceAll("{rescuer}", rescuer).replaceAll("{player}", player) }));
   }
 
   private async continueRescuerStory(): Promise<void> {
@@ -2706,12 +2700,17 @@ export class WorldScene extends Phaser.Scene {
     girl?.sprite.setVisible(true);
   }
 
-  private async returnToHugo(): Promise<void> {
-    if (!store.hasFlag("seeHugoAgain") || store.hasFlag("returnedWithChispita")) return;
-    this.storyBusy = true;
+  private async settleRescueHome(): Promise<void> {
+    if ((!store.hasFlag("cheekKissDone") && !store.hasFlag("seeHugoAgain")) || store.hasFlag("returnedWithChispita")) return;
     store.setFlag("returnedWithChispita");
-    this.loadZone("apartment", this.player.x, this.player.y, false);
+  }
+
+  private async returnToHugo(): Promise<void> {
+    if (!store.dateComplete() || store.hasFlag("hugoDateTalk") || store.data.finaleSeen || this.storyBusy) return;
+    this.storyBusy = true;
     await this.say(this.storyText(storyLines.hugoAgain[store.data.lang]));
+    store.setFlag("hugoDateTalk");
+    store.setFlag("raveInvited");
     this.storyBusy = false;
   }
 
@@ -2907,15 +2906,26 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private async giveChispitaPlate(): Promise<void> {
-    if (!store.hasFlag("rescuerNamed") || store.hasFlag("rescued_chispita") || store.hasItem("dish2")) return;
+    if (!store.hasFlag("rescuerNamed") || store.hasFlag("rescued_chispita") || store.hasItem("dish")) return;
     await this.say(storyLines.talaPlate[store.data.lang]);
-    if (store.addItem("dish2")) await this.presentItem("dish2");
+    if (store.addItem("dish")) await this.presentItem("dish");
   }
 
   private async giveNubeChuru(): Promise<void> {
-    if (!store.hasFlag("rescued_chispita") || store.hasFlag("rescued_nube") || store.hasItem("churu2")) return;
+    if (!store.hasFlag("rescued_chispita") || store.hasFlag("rescued_nube") || store.hasItem("churu")) return;
     await this.say(storyLines.paolaChuru[store.data.lang]);
-    if (store.addItem("churu2")) await this.presentItem("churu2");
+    if (store.addItem("churu")) await this.presentItem("churu");
+  }
+
+  private async runDinner(): Promise<void> {
+    if (!store.dateReady() || store.hasFlag("dinnerDone") || this.storyBusy) return;
+    this.storyBusy = true;
+    const lines = store.hasFlag("sauloLaunched") ? storyLines.dinnerAway[store.data.lang] : storyLines.dinnerHome[store.data.lang];
+    await this.say(lines);
+    await this.waitOverlay("dinner", "dinner:done");
+    store.setFlag("dinnerDone");
+    this.storyBusy = false;
+    await this.maybeInvite();
   }
 
   private async talkRescuer(): Promise<void> {
@@ -2974,13 +2984,14 @@ export class WorldScene extends Phaser.Scene {
     if (id === "chispita") await this.say(storyLines.chispitaLead[lang]);
     if (id === "nube") await this.say(storyLines.nubeLead[lang]);
     if (id === "chispita" || id === "nube") {
-      const lure: ItemId = id === "chispita" ? "dish2" : "churu2";
+      const lure: ItemId = id === "chispita" ? "dish" : "churu";
       const chosen = await this.choosePetItem(id);
       if (!chosen) return;
       if (chosen !== lure || !store.hasItem(lure)) {
         await this.rejectPetItem(id);
         return;
       }
+      store.removeItem(lure);
     }
     await this.kneelRescuer();
     store.setFlag(`rescued_${id}`);
@@ -3034,12 +3045,6 @@ export class WorldScene extends Phaser.Scene {
 
   private async talkSaulo(): Promise<void> {
     const lang = store.data.lang;
-    if (store.hasFlag("rescued_koda") && !store.hasFlag("dinnerAsked")) {
-      store.setFlag("dinnerAsked");
-      await this.say(storyLines.dinner[lang].slice(0, 2));
-      await this.launchSaulo();
-      return;
-    }
     await this.say(dialogues.saulo[lang]);
     this.grant("identity");
     await this.launchSaulo();
@@ -3080,8 +3085,8 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private async photoBeat(): Promise<void> {
-    if (store.hasFlag("photoDone") || !store.hasFlag("rescuerNamed")) return;
-    await this.say(storyLines.photo[store.data.lang]);
+    if (store.hasFlag("photoDone") || !store.dateReady()) return;
+    await this.say(this.storyText(storyLines.photo[store.data.lang]));
     await this.waitOverlay("polaroid", "polaroid:done");
     store.setFlag("photoDone");
     await this.maybeInvite();
@@ -3089,7 +3094,7 @@ export class WorldScene extends Phaser.Scene {
 
   private checkPump(): void {
     if (this.zone.id !== "capitol" || !this.pumpArmed || this.storyBusy || store.uiLock) return;
-    if (!store.hasFlag("rescuerNamed") || store.hasFlag("pumpDone")) return;
+    if (!store.dateReady() || store.hasFlag("pumpDone")) return;
     const onPad = this.player.x > 636 && this.player.x < 920 && this.player.y > 360 && this.player.y < 500;
     if (!onPad) return;
     this.pumpArmed = false;
@@ -3098,23 +3103,17 @@ export class WorldScene extends Phaser.Scene {
 
   private async runPump(): Promise<void> {
     this.storyBusy = true;
-    await this.say(storyLines.pumpIntro[store.data.lang]);
+    await this.say(this.storyText(storyLines.pumpIntro[store.data.lang]));
     await this.waitOverlay("pump", "pump:done");
     store.setFlag("pumpDone");
-    await this.say(storyLines.pumpDone[store.data.lang]);
+    await this.say(this.storyText(storyLines.pumpDone[store.data.lang]));
     this.storyBusy = false;
     await this.maybeInvite();
   }
 
   private async maybeInvite(): Promise<void> {
-    if (store.hasFlag("raveInvited") || this.storyBusy) return;
-    if (!store.hasFlag("rescued_chispita") || !store.hasFlag("rescued_nube") || !store.hasFlag("rescued_koda")) return;
-    if (!store.hasFlag("pumpDone") && !store.hasFlag("photoDone") && !store.hasFlag("dinnerDone")) return;
-    this.storyBusy = true;
-    store.setFlag("raveInvited");
-    this.playSfx("sfx_shigerugear_ping", 0.6);
-    await this.say(store.hasFlag("returnedWithChispita") ? storyLines.raveCallHome[store.data.lang] : storyLines.raveCall[store.data.lang]);
-    this.storyBusy = false;
+    if (!store.dateComplete() || store.hasFlag("hugoDateTalk") || this.storyBusy) return;
+    if (this.zone.id === "apartment") await this.returnToHugo();
   }
 
   private async runHypnosis(): Promise<void> {
@@ -3180,6 +3179,10 @@ export class WorldScene extends Phaser.Scene {
 
   private async integrateArchetype(id: PetId): Promise<void> {
     const lang = store.data.lang;
+    if (id === "byte" && !store.hasItem("usb") && !store.data.pets.includes("byte")) {
+      await this.say(storyLines.byteNeedsUsb[lang]);
+      return;
+    }
     const line = id === "noctis" ? storyLines.shadow[lang] : id === "byte" ? storyLines.persona[lang] : storyLines.child[lang];
     await this.say(line);
     store.rescuePet(id);
@@ -3213,10 +3216,9 @@ export class WorldScene extends Phaser.Scene {
     if (store.hasFlag("nyxGoodbye") || this.storyBusy) return;
     this.storyBusy = true;
     await this.say(storyLines.welcomeBack[store.data.lang]);
-    await this.say(storyLines.goodbye[store.data.lang]);
+    await this.say(this.storyText(storyLines.goodbye[store.data.lang]));
     store.setFlag("nyxGoodbye");
+    await this.say(this.storyText(storyLines.dateInvite[store.data.lang]));
     this.storyBusy = false;
-    const spawn = activeZone("dream", true).spawn;
-    this.changeZone("dream", spawn.x, spawn.y);
   }
 }

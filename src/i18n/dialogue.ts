@@ -46,11 +46,11 @@ export const dialogues: Record<string, Lines> = {
   hugoMenuEye: {
     es: [
       { speaker: "hugo", portrait: "hugo_calm", text: "El poder del tercer ojo es mi juego interior: mirar con empatía, sin prisa, hasta que la mente se vuelve un paisaje." },
-      { speaker: "hugo", portrait: "hugo", text: "Pisa la alfombra cuando estés listo. Allá viven Axolux, Noctis y Byte… y, si el corazón del diario está casi completo, una rave nos espera." },
+      { speaker: "hugo", portrait: "hugo", text: "Pisa la alfombra cuando estés listo. Allá viven Axolux, Noctis y Byte." },
     ],
     en: [
       { speaker: "hugo", portrait: "hugo_calm", text: "The third-eye power is my inner game: looking with empathy, without hurry, until the mind becomes a landscape." },
-      { speaker: "hugo", portrait: "hugo", text: "Step on the rug when you are ready. Axolux, Noctis, and Byte live there… and if the journal's heart is nearly complete, a rave is waiting." },
+      { speaker: "hugo", portrait: "hugo", text: "Step on the rug when you are ready. Axolux, Noctis, and Byte live there." },
     ],
   },
   hugoNeedPets: {
@@ -101,12 +101,12 @@ export const dialogues: Record<string, Lines> = {
     es: [
       { speaker: "dax", portrait: "dax", text: "¿Qué onda? Soy Dax, hermano de Hugo y DJ. El barrio suena mejor cuando alguien vuelve a casa." },
       { speaker: "dax", portrait: "dax_hype", text: "Toma este vinilo. Koda, el ave del parque, se acerca cuando ve el disco girar." },
-      { speaker: "dax", portrait: "dax_dj", text: "Si juntas a todas las mascotas y los recuerdos clave, armo la cabina en el Mundo Onírico. Va a brillar." },
+      { speaker: "dax", portrait: "dax_dj", text: "Si juntas a todas las mascotas y los recuerdos clave, el barrio va a sonar distinto." },
     ],
     en: [
       { speaker: "dax", portrait: "dax", text: "Hey! I'm Dax, Hugo's brother and a DJ. The neighborhood sounds better when someone comes home." },
       { speaker: "dax", portrait: "dax_hype", text: "Take this vinyl. Koda, the park bird, comes closer when she sees the record spin." },
-      { speaker: "dax", portrait: "dax_dj", text: "If you gather every pet and the key memories, I'll set the booth in the Dreamworld. It's going to glow." },
+      { speaker: "dax", portrait: "dax_dj", text: "If you gather every pet and the key memories, the neighborhood is going to sound different." },
     ],
   },
   daxAgain: {
@@ -136,11 +136,11 @@ export const dialogues: Record<string, Lines> = {
   orsy: {
     es: [
       { speaker: "orsy", portrait: "orsy", text: "Soy Orsy, mejor amigo de Hugo. Reparo computadoras y también ideas que se traban." },
-      { speaker: "orsy", portrait: "orsy_fix", text: "Este núcleo USB quedó listo. Byte, la gata de código del Mundo Onírico, lo sigue como si fuera un compilador feliz." },
+      { speaker: "orsy", portrait: "orsy_fix", text: "Si algo se traba, vuelve. Me gusta dejar las cosas funcionando." },
     ],
     en: [
       { speaker: "orsy", portrait: "orsy", text: "I'm Orsy, Hugo's best friend. I repair computers, and ideas that get stuck too." },
-      { speaker: "orsy", portrait: "orsy_fix", text: "This USB core is ready. Byte, the code-cat of the Dreamworld, follows it like a happy compiler." },
+      { speaker: "orsy", portrait: "orsy_fix", text: "If something gets stuck, come back. I like leaving things working." },
     ],
   },
   neih: {
@@ -186,8 +186,8 @@ export const dialogues: Record<string, Lines> = {
     en: [{ speaker: "system", portrait: "mami", text: "The family photos show young Hugo, laughing Saulo, and a full table. Mami wrote on the back: “may home never be missing.”" }],
   },
   rugLocked: {
-    es: [{ speaker: "system", portrait: "hugo_calm", text: "La alfombra del tercer ojo brilla, pero Hugo aún no te ha contado cómo mirar. Habla con él primero." }],
-    en: [{ speaker: "system", portrait: "hugo_calm", text: "The third-eye rug glows, but Hugo has not yet told you how to look. Talk to him first." }],
+    es: [{ speaker: "system", portrait: "hugo_calm", text: "La alfombra del tercer ojo brilla. Primero hay que encontrar a Chispita, Nube y Koda." }],
+    en: [{ speaker: "system", portrait: "hugo_calm", text: "The third-eye rug glows. First Chispita, Nube, and Koda need to be found." }],
   },
   shrine: {
     es: [{ speaker: "system", portrait: "ataraxia", text: "Un santuario de empatía. Al respirar despacio, aparece un cristal cian: el señuelo de Axolux." }],
@@ -240,20 +240,20 @@ export function agentHint(lang: Lang, agent: string, missing: string[], items: s
       en: "Sajani wanders by Mami's door. Ask for the homemade dish in the kitchen.",
     },
     mew: {
-      es: "Mew se esconde en el parque, entre arbustos. El ovillo está en el apartamento.",
-      en: "Mew hides in the park bushes. The yarn is in the apartment.",
+      es: "Mew se esconde en el parque, entre arbustos. Neih tiene el puntero láser en Brossnet.",
+      en: "Mew hides in the park bushes. Neih has the laser pointer at Brossnet.",
     },
     isis: {
       es: "Isis camina despacio por la acera. El puntero láser está junto a la PC de Hugo.",
       en: "Isis walks slowly along the sidewalk. The laser pointer is beside Hugo's PC.",
     },
     chispita: {
-      es: "Chispita, el cachorro de la chica, está en el parque. Pide otro plato a doña Tala.",
-      en: "Chispita, the girl's puppy, is in the park. Ask doña Tala for another plate.",
+      es: "Chispita, el cachorro de la chica, está en el parque. Pide un plato a doña Tala.",
+      en: "Chispita, the girl's puppy, is in the park. Ask doña Tala for a plate.",
     },
     nube: {
-      es: "Nube, la otra gatita, está en el parque. Pide otro Churu a la tía Paola.",
-      en: "Nube, the other kitten, is in the park. Ask Tía Paola for another Churu.",
+      es: "Nube, la otra gatita, está en el parque. Si el Churu ya se acabó, pídele otro a la tía Paola.",
+      en: "Nube, the other kitten, is in the park. If the Churu is already gone, ask Tía Paola for another.",
     },
     koda: {
       es: "Koda está en la jaula colgada del árbol. Después de las cuatro mascotas, busca la llave en el arenero de Saulo.",

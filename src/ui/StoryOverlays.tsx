@@ -1,21 +1,15 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { bus } from "../game/bus";
 import { nyxDisplayName, store, withNyxName } from "../state/store";
 import { NyxPhone } from "./NyxPhone";
-
-const LANES = [
-  { key: "q", label: "Q", name: "↖" },
-  { key: "e", label: "E", name: "↗" },
-  { key: "s", label: "S", name: "●" },
-  { key: "z", label: "Z", name: "↙" },
-  { key: "c", label: "C", name: "↘" },
-] as const;
+import { PumpGame } from "./PumpGame";
 
 type Overlay =
   | { kind: "phone"; text: string }
   | { kind: "eyelids" }
   | { kind: "breath" }
   | { kind: "polaroid" }
+  | { kind: "dinner" }
   | { kind: "pump" }
   | { kind: "uninstall" }
   | { kind: "white" }
@@ -31,6 +25,7 @@ export function StoryOverlays() {
       bus.on("eyelids", () => setOverlay({ kind: "eyelids" })),
       bus.on("breath", () => setOverlay({ kind: "breath" })),
       bus.on("polaroid", () => setOverlay({ kind: "polaroid" })),
+      bus.on("dinner", () => setOverlay({ kind: "dinner" })),
       bus.on("pump", () => setOverlay({ kind: "pump" })),
       bus.on("uninstall", () => setOverlay({ kind: "uninstall" })),
       bus.on("white", () => setOverlay({ kind: "white" })),
@@ -65,10 +60,16 @@ export function StoryOverlays() {
   }
   if (overlay.kind === "polaroid") {
     return (
-      <div className="story-polaroid">
-        <div className="polaroid-frame">
-          <img src="./game/portraits/player.png" alt="" />
-          <img src="./game/portraits/rescuer.png" alt="" />
+      <div className="story-polaroid" data-testid="brossnet-photo">
+        <div className="polaroid-frame photo-cast">
+          <img className="photo-asset" src="./game/props/brossnet_photo.png" alt="" onError={(event) => { event.currentTarget.style.display = "none"; }} />
+          <div className="photo-fallback">
+            <img src="./game/portraits/nube.png" alt="" />
+            <img src="./game/portraits/player.png" alt="" />
+            <img src="./game/portraits/rescuer.png" alt="" />
+            <img src="./game/portraits/chispita.png" alt="" />
+            <img src="./game/portraits/koda.png" alt="" />
+          </div>
           <p>{store.data.rescuerName}</p>
         </div>
         <button
@@ -83,7 +84,33 @@ export function StoryOverlays() {
       </div>
     );
   }
-  if (overlay.kind === "pump") return <PumpGame onDone={(score) => { setOverlay(null); bus.emit("pump:done", score); }} />;
+  if (overlay.kind === "dinner") {
+    const sauloAway = store.hasFlag("sauloLaunched");
+    return (
+      <div className="story-dinner" data-testid="dinner-scene">
+        <img className="dinner-asset" src="./game/props/dinner_scene.png" alt="" onError={(event) => { event.currentTarget.style.display = "none"; }} />
+        <div className="dinner-cast">
+          <img src="./game/portraits/mami_dish.png" alt="" />
+          <img src="./game/portraits/dax.png" alt="" />
+          <img src="./game/portraits/player.png" alt="" />
+          <img src="./game/portraits/rescuer.png" alt="" />
+          {!sauloAway && <img src="./game/portraits/saulo.png" alt="" />}
+        </div>
+        <p>{sauloAway ? (lang === "es" ? "Saulo no está en la mesa." : "Saulo is not at the table.") : (lang === "es" ? "Saulo está en la cena." : "Saulo is at dinner.")}</p>
+        <button
+          className="btn primary"
+          data-testid="dinner-continue"
+          onClick={() => {
+            setOverlay(null);
+            bus.emit("dinner:done");
+          }}
+        >
+          {lang === "es" ? "Seguir" : "Continue"}
+        </button>
+      </div>
+    );
+  }
+  if (overlay.kind === "pump") return <PumpGame onDone={() => { setOverlay(null); bus.emit("pump:done"); }} />;
   if (overlay.kind === "uninstall") {
     return <UninstallBeams onDone={() => { setOverlay(null); bus.emit("uninstall:done"); }} />;
   }
@@ -123,101 +150,6 @@ function Breath({ skipLabel, onDone }: { skipLabel: string; onDone: () => void }
       <button className="btn primary" onClick={onDone}>
         {skipLabel}
       </button>
-    </div>
-  );
-}
-
-function PumpGame({ onDone }: { onDone: (score: { player: number; rescuer: number }) => void }) {
-  const [time, setTime] = useState(0);
-  const [feedback, setFeedback] = useState("");
-  const [player, setPlayer] = useState(0);
-  const [rescuer, setRescuer] = useState(0);
-  const notes = useRef(
-    Array.from({ length: 48 }, (_, index) => ({
-      at: 800 + index * 580,
-      lane: index % 5,
-      hit: false,
-    })),
-  );
-  const started = useRef(performance.now());
-  const playerScore = useRef(0);
-  const rescuerScore = useRef(0);
-
-  useEffect(() => {
-    let frame = 0;
-    const tick = () => {
-      const elapsed = performance.now() - started.current;
-      setTime(elapsed);
-      notes.current.forEach((note) => {
-        if (!note.hit && elapsed - note.at > 340) {
-          note.hit = true;
-          setFeedback("MISS");
-          if (Math.random() > 0.35) {
-            rescuerScore.current += 1;
-            setRescuer(rescuerScore.current);
-          }
-        }
-      });
-      if (elapsed >= 30000) {
-        onDone({ player: playerScore.current, rescuer: rescuerScore.current });
-        return;
-      }
-      frame = window.requestAnimationFrame(tick);
-    };
-    frame = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(frame);
-  }, [onDone]);
-
-  const hit = (lane: number) => {
-    const elapsed = performance.now() - started.current;
-    const note = notes.current.find((item) => !item.hit && item.lane === lane && Math.abs(elapsed - item.at) < 340);
-    if (!note) {
-      setFeedback("MISS");
-      return;
-    }
-    note.hit = true;
-    const perfect = Math.abs(elapsed - note.at) < 140;
-    setFeedback(perfect ? "PERFECT" : "GOOD");
-    playerScore.current += perfect ? 2 : 1;
-    setPlayer(playerScore.current);
-    if (Math.random() > 0.4) {
-      rescuerScore.current += 1;
-      setRescuer(rescuerScore.current);
-    }
-  };
-
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      const lane = LANES.findIndex((item) => item.key === event.key.toLowerCase());
-      if (lane < 0) return;
-      event.preventDefault();
-      event.stopPropagation();
-      hit(lane);
-    };
-    window.addEventListener("keydown", onKey, true);
-    return () => window.removeEventListener("keydown", onKey, true);
-  }, []);
-
-  return (
-    <div className="story-pump">
-      <header>
-        <strong>Pump It Up</strong>
-        <span>
-          {Math.max(0, Math.ceil((30000 - time) / 1000))}s · {player} / {rescuer}
-        </span>
-        <em>{feedback}</em>
-      </header>
-      <div className="pump-lanes">
-        {LANES.map((lane, index) => {
-          const active = notes.current.some((note) => !note.hit && note.lane === index && Math.abs(time - note.at) < 340);
-          return (
-            <button key={lane.key} className={active ? "pump-pad active" : "pump-pad"} onClick={() => hit(index)}>
-              <b>{lane.name}</b>
-              <span>{lane.label}</span>
-            </button>
-          );
-        })}
-      </div>
     </div>
   );
 }
