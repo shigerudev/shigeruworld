@@ -1707,14 +1707,27 @@ export class WorldScene extends Phaser.Scene {
 
   private setupRaveFloor(): void {
     const scale = this.zone.mapScale ?? 1;
-    // Pets: below the DJ stairs and ahead (north) of the third-eye dancefloor (y≈348–644).
+    // Pets: on the floor below the DJ stairs, in the gap ahead of the third-eye rug (y≈348).
     const partyPets: PetId[] = ["tutuke", "mew", "isis", "sajani", "chispita", "nube", "koda", "axolux", "noctis", "byte"];
+    const petSpots: Array<{ x: number; y: number }> = [
+      { x: 636, y: 334 },
+      { x: 672, y: 334 },
+      { x: 708, y: 334 },
+      { x: 744, y: 334 },
+      { x: 780, y: 334 },
+      { x: 816, y: 334 },
+      { x: 654, y: 344 },
+      { x: 700, y: 344 },
+      { x: 746, y: 344 },
+      { x: 792, y: 344 },
+    ];
     partyPets.forEach((pet, index) => {
-      if (!this.actors.some((actor) => actor.id === pet)) this.spawnActor(pet, pet, 768 * scale, 320 * scale, "pet", 0);
+      if (!this.actors.some((actor) => actor.id === pet)) this.spawnActor(pet, pet, 768 * scale, 338 * scale, "pet", 0);
       const actor = this.actors.find((item) => item.id === pet);
       if (!actor) return;
-      const px = (555 + index * 43) * scale;
-      const py = (332 + (index % 2) * 12) * scale;
+      const spot = petSpots[index];
+      const px = spot.x * scale;
+      const py = spot.y * scale;
       actor.paused = true;
       actor.wander = 0;
       actor.sprite.setVisible(true);
