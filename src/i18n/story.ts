@@ -506,6 +506,18 @@ export const storyLines = {
     es: [line("koda", "koda", "La jaula quedó atrás. Ahora vuelo al ritmo del DJ. El cielo del Mundo Onírico cabe en una canción.")],
     en: [line("koda", "koda", "The cage is behind me. Now I fly to the DJ's beat. The Dreamworld sky fits inside one song.")],
   },
+  raveAxolux: {
+    es: [line("axolux", "axolux", "El vinilo de Dax me despertó, {player}. Bailar aquí es recordar que tu niño interior también merece pista.")],
+    en: [line("axolux", "axolux", "Dax's vinyl woke me up, {player}. Dancing here is remembering that your inner child deserves the floor too.")],
+  },
+  raveNoctis: {
+    es: [line("noctis", "noctis", "La flecha de Dash me señaló el ritmo. En esta rave la sombra también celebra contigo.")],
+    en: [line("noctis", "noctis", "Dash's arrow pointed me to the beat. At this rave, the shadow celebrates with you too.")],
+  },
+  raveByte: {
+    es: [line("byte", "byte", "El USB de Orsy me dio forma. Ahora soy persona entre amigos, no un eco en la máquina.")],
+    en: [line("byte", "byte", "Orsy's USB gave me shape. Now I'm a person among friends, not an echo in the machine.")],
+  },
 } satisfies Record<string, Pair>;
 
 export function rescuerNamedLine(lang: Lang, name: string): DialogueLine {

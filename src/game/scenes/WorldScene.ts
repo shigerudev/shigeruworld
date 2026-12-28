@@ -1707,31 +1707,33 @@ export class WorldScene extends Phaser.Scene {
 
   private setupRaveFloor(): void {
     const scale = this.zone.mapScale ?? 1;
-    const homePets: PetId[] = ["tutuke", "mew", "isis", "sajani", "chispita", "nube", "koda"];
-    homePets.forEach((pet, index) => {
-      if (store.data.pets.length && !store.data.pets.includes(pet)) return;
-      const px = (520 + index * 62) * scale;
-      const py = (590 + (index % 2) * 28) * scale;
-      this.spawnActor(pet, pet, px, py, "pet", 0);
+    // Pets: below the DJ stairs and ahead (north) of the third-eye dancefloor (y≈348–644).
+    const partyPets: PetId[] = ["tutuke", "mew", "isis", "sajani", "chispita", "nube", "koda", "axolux", "noctis", "byte"];
+    partyPets.forEach((pet, index) => {
+      if (!this.actors.some((actor) => actor.id === pet)) this.spawnActor(pet, pet, 768 * scale, 320 * scale, "pet", 0);
       const actor = this.actors.find((item) => item.id === pet);
       if (!actor) return;
+      const px = (555 + index * 43) * scale;
+      const py = (332 + (index % 2) * 12) * scale;
       actor.paused = true;
       actor.wander = 0;
+      actor.sprite.setVisible(true);
+      actor.sprite.setPosition(px, py);
       actor.homeX = px;
       actor.homeY = py;
       actor.facing = index % 2 ? "left" : "right";
     });
-    // Keep the human crowd just below the stage, all facing up toward Dax.
+    // Crowd: stand on the circular mandala rug (north/center), clear of the south lotus ring.
     const crowd: Array<{ id: string; x: number; y: number }> = [
-      { id: "hugo", x: 700, y: 560 },
-      { id: "amelia", x: 780, y: 560 },
-      { id: "mami", x: 620, y: 600 },
-      { id: "saulo", x: 860, y: 600 },
-      { id: "dash", x: 660, y: 640 },
-      { id: "pao", x: 820, y: 640 },
-      { id: "orsy", x: 580, y: 670 },
-      { id: "neih", x: 900, y: 670 },
-      { id: "rescuer", x: 740, y: 680 },
+      { id: "hugo", x: 700, y: 400 },
+      { id: "amelia", x: 780, y: 400 },
+      { id: "mami", x: 640, y: 435 },
+      { id: "saulo", x: 840, y: 435 },
+      { id: "dash", x: 680, y: 465 },
+      { id: "pao", x: 800, y: 465 },
+      { id: "orsy", x: 625, y: 490 },
+      { id: "neih", x: 855, y: 490 },
+      { id: "rescuer", x: 740, y: 480 },
     ];
     this.raveBeat = 0;
     crowd.forEach((spot) => {
@@ -1882,6 +1884,9 @@ export class WorldScene extends Phaser.Scene {
       chispita: storyLines.raveChispita,
       nube: storyLines.raveNube,
       koda: storyLines.raveKoda,
+      axolux: storyLines.raveAxolux,
+      noctis: storyLines.raveNoctis,
+      byte: storyLines.raveByte,
     };
     const pack = lines[id];
     if (pack) {
