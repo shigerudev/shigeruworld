@@ -3253,6 +3253,7 @@ export class WorldScene extends Phaser.Scene {
     this.storyBusy = false;
     const scale = activeZone("dream").mapScale ?? 1;
     this.changeZone("dream", 768 * scale, 980 * scale);
+    window.setTimeout(() => bus.emit("story:clear"), 280);
   }
 
   private beginThreshold(): void {

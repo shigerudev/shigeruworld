@@ -51,10 +51,7 @@ export function StoryOverlays() {
     return (
       <Breath
         skipLabel={lang === "es" ? "Saltar" : "Skip"}
-        onDone={() => {
-          setOverlay(null);
-          bus.emit("breath:done");
-        }}
+        onDone={() => bus.emit("breath:done")}
       />
     );
   }
@@ -127,12 +124,21 @@ function Eyelids({ onDone }: { onDone: () => void }) {
 }
 
 function Breath({ skipLabel, onDone }: { skipLabel: string; onDone: () => void }) {
+  const [holding, setHolding] = useState(false);
   return (
-    <div className="story-breath">
+    <div className="story-breath" data-testid="breath-screen">
       <div className="breath-ring" />
-      <button className="btn primary" onClick={onDone}>
-        {skipLabel}
-      </button>
+      {!holding && (
+        <button
+          className="btn primary"
+          onClick={() => {
+            setHolding(true);
+            onDone();
+          }}
+        >
+          {skipLabel}
+        </button>
+      )}
     </div>
   );
 }
