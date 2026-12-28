@@ -388,9 +388,9 @@ export const ZONES: Record<ZoneId, ZoneMap> = {
     props: [],
     npcs: [],
     pets: [
-      { id: "axolux", x: 340, y: 780 },
-      { id: "noctis", x: 1120, y: 780 },
-      { id: "byte", x: 768, y: 700 },
+      { id: "axolux", x: 133, y: 533 },
+      { id: "noctis", x: 1400, y: 200 },
+      { id: "byte", x: 1067, y: 533 },
     ],
     items: [],
     spots: [

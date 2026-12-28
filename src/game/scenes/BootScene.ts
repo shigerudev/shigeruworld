@@ -52,15 +52,21 @@ export class BootScene extends Phaser.Scene {
     this.load.spritesheet("chispita_scared", "./assets/sprites_clean/chispita_scared_sheet.png", { frameWidth: 64, frameHeight: 64 });
     this.load.spritesheet("koda_fly", "./assets/sprites_clean/koda_fly_sheet.png", { frameWidth: 64, frameHeight: 64 });
     this.load.spritesheet("cheek_kiss", "./assets/sprites_clean/cheek_kiss_sheet.png", { frameWidth: 128, frameHeight: 64 });
-    this.load.image("dinner_table", "./game/dinner/table_food.png");
-    this.load.image("dinner_chair_left", "./game/dinner/chairs/chair_near_left.png");
-    this.load.image("dinner_chair_right", "./game/dinner/chairs/chair_near_right.png");
+    this.load.image("dinner_table", "./__cursor/assets/dinner/table_food.png");
+    this.load.image("dinner_chair_far_left", "./__cursor/assets/dinner/chairs/chair_far_left.png");
+    this.load.image("dinner_chair_far_right", "./__cursor/assets/dinner/chairs/chair_far_right.png");
+    this.load.image("dinner_chair_side_left", "./__cursor/assets/dinner/chairs/chair_side_left.png");
+    this.load.image("dinner_chair_side_right", "./__cursor/assets/dinner/chairs/chair_side_right.png");
+    this.load.image("dinner_chair_near_left_seat", "./__cursor/assets/dinner/chairs/chair_near_left_seat.png");
+    this.load.image("dinner_chair_near_right_seat", "./__cursor/assets/dinner/chairs/chair_near_right_seat.png");
+    this.load.image("dinner_chair_near_left_back", "./__cursor/assets/dinner/chairs/chair_near_left_back.png");
+    this.load.image("dinner_chair_near_right_back", "./__cursor/assets/dinner/chairs/chair_near_right_back.png");
     this.load.image("dinner_mami_angry", "./game/dinner/mami_angry/hands_on_hips.png");
-    this.load.spritesheet("dinner_mami", "./game/dinner/seated/mami.png", { frameWidth: 41, frameHeight: 84 });
-    this.load.spritesheet("dinner_dax", "./game/dinner/seated/dax.png", { frameWidth: 42, frameHeight: 84 });
-    this.load.spritesheet("dinner_saulo", "./game/dinner/seated/saulo.png", { frameWidth: 36, frameHeight: 70 });
-    this.load.spritesheet("dinner_player", "./game/dinner/seated/player.png", { frameWidth: 44, frameHeight: 84 });
-    this.load.spritesheet("dinner_girl", "./game/dinner/seated/girl.png", { frameWidth: 42, frameHeight: 84 });
+    this.load.spritesheet("dinner_mami", "./game/dinner/seated/mami.png", { frameWidth: 85, frameHeight: 136 });
+    this.load.spritesheet("dinner_dax", "./game/dinner/seated/dax.png", { frameWidth: 98, frameHeight: 138 });
+    this.load.spritesheet("dinner_saulo", "./game/dinner/seated/saulo.png", { frameWidth: 78, frameHeight: 112 });
+    this.load.spritesheet("dinner_player", "./game/dinner/seated/player.png", { frameWidth: 94, frameHeight: 138 });
+    this.load.spritesheet("dinner_girl", "./game/dinner/seated/girl.png", { frameWidth: 85, frameHeight: 140 });
     this.load.spritesheet("dinner_steam", "./game/dinner/steam/steam_sheet.png", { frameWidth: 23, frameHeight: 26 });
   }
 
@@ -128,8 +134,14 @@ export class BootScene extends Phaser.Scene {
       nearest("street_car_beam");
       [
         "dinner_table",
-        "dinner_chair_left",
-        "dinner_chair_right",
+        "dinner_chair_far_left",
+        "dinner_chair_far_right",
+        "dinner_chair_side_left",
+        "dinner_chair_side_right",
+        "dinner_chair_near_left_seat",
+        "dinner_chair_near_right_seat",
+        "dinner_chair_near_left_back",
+        "dinner_chair_near_right_back",
         "dinner_mami_angry",
         "dinner_mami",
         "dinner_dax",
@@ -138,6 +150,13 @@ export class BootScene extends Phaser.Scene {
         "dinner_girl",
         "dinner_steam",
       ].forEach(nearest);
+      // If layered scene props failed to load from app storage, keep the pack copies ready.
+      if (!this.textures.exists("scene_03_street_park_props_static_park_slide_png") && this.textures.exists("prop_playground")) {
+        nearest("prop_playground");
+      }
+      if (!this.textures.exists("scene_05_capitol_props_animated_capitol_pump_platform_sheet_png") && this.textures.exists("prop_pump")) {
+        nearest("prop_pump");
+      }
       SCENE_TEXTURES.forEach((texture) => nearest(texture.key));
       this.scene.start("world");
     });

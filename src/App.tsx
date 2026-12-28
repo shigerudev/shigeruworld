@@ -35,6 +35,7 @@ export default function App() {
   const [zone, setZone] = useState<ZoneId>(store.data.zone);
   const [rave, setRave] = useState(false);
   const [toast, setToast] = useState<Toast | null>(null);
+  const [raveNote, setRaveNote] = useState(false);
   const host = useRef<HTMLDivElement>(null);
   const game = useRef<Phaser.Game | null>(null);
   const titleAudio = useRef<HTMLAudioElement | null>(null);
@@ -71,7 +72,9 @@ export default function App() {
         const data = payload as { zone: ZoneId; rave: boolean };
         setZone(data.zone);
         setRave(data.rave);
+        if (!data.rave) setRaveNote(false);
       }),
+      bus.on("rave-note", () => setRaveNote(true)),
       bus.on("gear", () => {
         setGear(true);
         store.setUiLock(true);
@@ -223,6 +226,24 @@ export default function App() {
               <strong>{toast.title}</strong>
               <span>{toast.body}</span>
             </div>
+          )}
+          {rave && raveNote && (
+            <aside className="rave-note" data-testid="rave-note">
+              <strong>Hugo</strong>
+              <p>
+                {store.data.lang === "es"
+                  ? `Gracias por jugar mi juego, ${store.data.playerName || "viajero"}. Fue creado 100% con inteligencia artificial. Aún hay más detalles por descubrir.`
+                  : `Thank you for playing my game, ${store.data.playerName || "traveler"}. It was created 100% with artificial intelligence. There are still more details to discover.`}
+              </p>
+              <div className="rave-note-links">
+                <a href="https://shigeru.dev" target="_blank" rel="noreferrer">
+                  shigeru.dev
+                </a>
+                <a href="https://www.linkedin.com/in/shigerudev/" target="_blank" rel="noreferrer">
+                  LinkedIn
+                </a>
+              </div>
+            </aside>
           )}
           <TouchControls />
         </>

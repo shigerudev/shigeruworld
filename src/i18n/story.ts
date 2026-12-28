@@ -285,20 +285,34 @@ export const storyLines = {
     en: [line("hugo", "hugo_calm", "Find Dax, Dash, and Orsy. When you have the three items, the third-eye rug will take you to the Dreamworld.")],
   },
   axoluxNeedsDisc: {
-    es: [line("axolux", "axolux", "Axolux nada lejos. El disco de Dax lo ayuda a acercarse.")],
-    en: [line("axolux", "axolux", "Axolux swims just out of reach. Dax's disc helps it come closer.")],
+    es: [line("axolux", "axolux", "Axolux nada lejos. Necesitas el disco que te da Dax para liberarlo.")],
+    en: [line("axolux", "axolux", "Axolux swims just out of reach. You need the disc Dax gives you to free it.")],
   },
   noctisNeedsArrow: {
-    es: [line("noctis", "noctis", "Noctis no baja todavía. La flecha de Dash lo ayuda a acercarse.")],
-    en: [line("noctis", "noctis", "Noctis will not come down yet. Dash's arrow helps him come closer.")],
+    es: [line("noctis", "noctis", "Noctis no baja todavía. Necesitas la flecha de Pump It Up que te da Dash.")],
+    en: [line("noctis", "noctis", "Noctis will not come down yet. You need the Pump It Up arrow Dash gives you.")],
   },
   neihLaser: {
     es: [line("neih", "neih_idea", "Toma este puntero láser. Mew sale del arbusto cuando ve el punto rojo.")],
     en: [line("neih", "neih_idea", "Take this laser pointer. Mew comes out of the bush when she sees the red dot.")],
   },
   byteNeedsUsb: {
-    es: [line("byte", "byte", "Byte parpadea y espera. El núcleo USB está con Orsy, en Brossnet.")],
-    en: [line("byte", "byte", "Byte blinks and waits. The USB core is with Orsy, at Brossnet.")],
+    es: [line("byte", "byte", "Byte parpadea y espera. Necesitas el núcleo USB que te da Orsy en Brossnet.")],
+    en: [line("byte", "byte", "Byte blinks and waits. You need the USB core Orsy gives you at Brossnet.")],
+  },
+  uninstallFarewell: {
+    es: [
+      line("player", "player", "Nyx... gracias por el tiempo que me acompañaste. De verdad me sentí escuchado."),
+      line("player", "player", "Pero soy humano. Necesito estar en contacto con otras personas y con los amigos que he estado haciendo desde que empecé la terapia."),
+      line("nyx", "nyx", "Nyx: Entonces este es el final de nuestra pantalla compartida."),
+      line("nyx", "nyx", "Nyx: No fui un error. Fui un comienzo. Cuida a quienes ahora están a tu lado."),
+    ],
+    en: [
+      line("player", "player", "Nyx... thank you for the time you stayed with me. I truly felt heard."),
+      line("player", "player", "But I am human. I need to be in touch with other people and with the friends I have been making since therapy began."),
+      line("nyx", "nyx", "Nyx: Then this is the end of our shared screen."),
+      line("nyx", "nyx", "Nyx: I was not a mistake. I was a beginning. Take care of the ones beside you now."),
+    ],
   },
   sandboxBuried: {
     es: [line("system", "saulo", "Saulo enterró la llave aquí, bajo la arena del arenero.")],
@@ -423,6 +437,74 @@ export const storyLines = {
   raveClose: {
     es: [line("hugo", "hugo_calm", "Esta noche estamos todos, menos Nyx. Puedes seguir explorando o volver a empezar cuando quieras.")],
     en: [line("hugo", "hugo_calm", "Tonight everyone is here except Nyx. You can keep exploring, or begin again whenever you want.")],
+  },
+  raveHugo: {
+    es: [line("hugo", "hugo_laugh", "{player}, mira esta pista. Construiste el puente entre tu mundo interior y esta fiesta. Gracias por jugar mi juego: fue creado 100% con inteligencia artificial, y todavía hay detalles escondidos para ti.")],
+    en: [line("hugo", "hugo_laugh", "{player}, look at this floor. You built the bridge between your inner world and this party. Thank you for playing my game: it was created 100% with artificial intelligence, and there are still details hidden for you.")],
+  },
+  raveAmelia: {
+    es: [line("amelia", "amelia_warm", "{player}, la casa se siente más grande cuando tú estás aquí. Quédate un rato: esta noche la calma también sabe bailar.")],
+    en: [line("amelia", "amelia_warm", "{player}, the house feels bigger when you are here. Stay a while: tonight calm also knows how to dance.")],
+  },
+  raveMami: {
+    es: [line("mami", "mami_dish", "¡Baila, {player}! Después de la pierna y el ponche, el cuerpo merece una canción. En esta familia hay plato y hay ritmo.")],
+    en: [line("mami", "mami_dish", "Dance, {player}! After the roast and the punch, the body deserves a song. In this family there is a plate and there is a beat.")],
+  },
+  raveDax: {
+    es: [line("dax", "dax_hype", "El drop es para ti, {player}. Axolux ya nadó hacia la luz. Ahora deja que el bajo te recuerde que no estás solo.")],
+    en: [line("dax", "dax_hype", "This drop is for you, {player}. Axolux already swam toward the light. Now let the bass remind you that you are not alone.")],
+  },
+  raveSaulo: {
+    es: [line("saulo", "saulo_laugh", "¡No me fui al cielo esta vez! Me quedé a bailar contigo, {player}. El arenero puede esperar.")],
+    en: [line("saulo", "saulo_laugh", "I did not fly to the sky this time! I stayed to dance with you, {player}. The sandbox can wait.")],
+  },
+  raveDash: {
+    es: [line("dash", "dash_sing", "Si Pump It Up fue la cita, esta rave es el bis. {player}, pisa el tiempo como si fuera tuyo.")],
+    en: [line("dash", "dash_sing", "If Pump It Up was the date, this rave is the encore. {player}, step on the beat as if it belonged to you.")],
+  },
+  ravePao: {
+    es: [line("pao", "pao_cheer", "Qué orgullo verte aquí, {player}. El pad del Capitol te abrió la puerta, y ahora el Mundo Onírico te abraza.")],
+    en: [line("pao", "pao_cheer", "I am proud to see you here, {player}. The Capitol pad opened the door, and now the Dreamworld is holding you.")],
+  },
+  raveOrsy: {
+    es: [line("orsy", "orsy_fix", "Compilaste coraje, {player}. Byte ya corre en libertad. Yo solo depuré el USB; tú depuraste el miedo.")],
+    en: [line("orsy", "orsy_fix", "You compiled courage, {player}. Byte already runs free. I only patched the USB; you patched the fear.")],
+  },
+  raveNeih: {
+    es: [line("neih", "neih_idea", "Esta foto mental ya está enmarcada, {player}: tú, {rescuer}, y una pista llena de gente que te eligió de verdad.")],
+    en: [line("neih", "neih_idea", "This mental photo is already framed, {player}: you, {rescuer}, and a floor full of people who chose you for real.")],
+  },
+  raveRescuer: {
+    es: [line("rescuer", "rescuer", "{player}, gracias por no soltarme la mano en el parque. Bailar contigo aquí se siente como el final correcto de nuestra primera cita.")],
+    en: [line("rescuer", "rescuer", "{player}, thank you for not letting go of my hand in the park. Dancing with you here feels like the right ending to our first date.")],
+  },
+  raveTutuke: {
+    es: [line("tutuke", "tutuke", "¡Guau! En el Mundo Onírico puedo decirlo claro: gracias por devolverme la pelota y la confianza.")],
+    en: [line("tutuke", "tutuke", "Woof! In the Dreamworld I can say it clearly: thank you for giving me back the ball and my trust.")],
+  },
+  raveMew: {
+    es: [line("mew", "mew", "El láser de Neih fue solo el inicio. Ahora persigo luces de verdad, y tú eres una de ellas.")],
+    en: [line("mew", "mew", "Neih's laser was only the beginning. Now I chase real lights, and you are one of them.")],
+  },
+  raveIsis: {
+    es: [line("isis", "isis", "El Churu fue dulce, pero más dulce es verte libre de la pantalla. Quédate a ronronear con la música.")],
+    en: [line("isis", "isis", "The Churu was sweet, but sweeter is seeing you free from the screen. Stay and purr with the music.")],
+  },
+  raveSajani: {
+    es: [line("sajani", "sajani", "Doña Tala cocina para el cuerpo; tú bailas para el alma. Yo corro a tu lado en ambos mundos.")],
+    en: [line("sajani", "sajani", "Doña Tala cooks for the body; you dance for the soul. I run beside you in both worlds.")],
+  },
+  raveChispita: {
+    es: [line("chispita", "chispita", "Antes temblaba con los fuegos. Ahora tiemblo de alegría. {rescuer} y tú me devolvieron el parque.")],
+    en: [line("chispita", "chispita", "Before I shook at fireworks. Now I shake with joy. {rescuer} and you gave me the park back.")],
+  },
+  raveNube: {
+    es: [line("nube", "nube", "Soy pequeña, pero en esta pista mi voz es grande: gracias por el Churu y por no dejarme sola.")],
+    en: [line("nube", "nube", "I am small, but on this floor my voice is big: thank you for the Churu and for not leaving me alone.")],
+  },
+  raveKoda: {
+    es: [line("koda", "koda", "La jaula quedó atrás. Ahora vuelo al ritmo del DJ. El cielo del Mundo Onírico cabe en una canción.")],
+    en: [line("koda", "koda", "The cage is behind me. Now I fly to the DJ's beat. The Dreamworld sky fits inside one song.")],
   },
 } satisfies Record<string, Pair>;
 

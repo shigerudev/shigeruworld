@@ -83,6 +83,7 @@ export class WorldScene extends Phaser.Scene {
   private leafTimers: Phaser.Time.TimerEvent[] = [];
   private dinnerBits: Phaser.GameObjects.GameObject[] = [];
   private dinnerHidden: Array<Phaser.GameObjects.Sprite | Phaser.GameObjects.Image> = [];
+  private raveBeat = 0;
   private portals: Array<{
     body: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image;
     upper: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image;
@@ -173,8 +174,26 @@ export class WorldScene extends Phaser.Scene {
     if (new URLSearchParams(window.location.search).get("smoke") === "1") {
       (window as Window & { __SHIGERU_DEBUG?: unknown }).__SHIGERU_DEBUG = {
         state: () => store.data,
-        warp: (zone: ZoneId, x: number, y: number) => this.loadZone(zone, x, y, false),
+        warp: (zone: ZoneId, x: number, y: number) => {
+          store.setPosition(zone, x, y);
+          this.loadZone(zone, x, y, false);
+        },
         flag: (flag: string) => store.setFlag(flag),
+        clearFlag: (flag: string) => {
+          if (store.data.flags[flag]) {
+            delete store.data.flags[flag];
+            store.persist();
+          }
+        },
+        actors: () =>
+          this.actors.map((actor) => ({
+            id: actor.id,
+            kind: actor.kind,
+            x: actor.sprite.x,
+            y: actor.sprite.y,
+            facing: actor.facing,
+            visible: actor.sprite.visible,
+          })),
         item: (item: ItemId) => store.addItem(item),
         name: (name: RescuerName) => store.setRescuerName(name),
         pet: (pet: PetId) => store.rescuePet(pet),
@@ -251,6 +270,7 @@ export class WorldScene extends Phaser.Scene {
 
     this.player.setDepth(this.threshold ? 7000 : this.player.y);
     this.recordTrail();
+    if (this.rave) this.raveBeat += delta;
     this.actors.forEach((actor) => this.updateStoryActor(actor, dt));
     this.sortDepths();
     this.updatePortals();
@@ -349,22 +369,7 @@ export class WorldScene extends Phaser.Scene {
         this.beginThreshold();
       }
     } else {
-      const scale = this.zone.mapScale ?? 1;
-      const cast = store.data.pets.length ? store.data.pets : (["tutuke", "mew", "isis", "sajani", "chispita", "nube", "koda", "noctis", "byte", "axolux"] as PetId[]);
-      cast.forEach((pet, index) => {
-        const px = (620 + (index % 5) * 70) * scale;
-        const py = (560 + Math.floor(index / 5) * 55) * scale;
-        this.spawnActor(pet, pet, px, py, "pet", 48 * scale);
-      });
-      const dax = this.actors.find((actor) => actor.id === "dax");
-      if (dax) {
-        const scale = this.zone.mapScale ?? 1;
-        dax.sprite.setVisible(false);
-        dax.wander = 0;
-        dax.sprite.setPosition(768 * scale, 318 * scale);
-        dax.homeX = dax.sprite.x;
-        dax.homeY = dax.sprite.y;
-      }
+      this.setupRaveFloor();
     }
 
     this.prompt = this.add
@@ -578,6 +583,7 @@ export class WorldScene extends Phaser.Scene {
     const scene = sceneFor(this.zone.id, this.rave);
     if (scene) {
       this.paintLayeredScene(scene.baseKey, scene.placements);
+      this.ensureLandmarkProps(scene.placements);
       if (this.zone.id === "apartment" && this.textures.exists("apt_corner_plant")) {
         this.add.image(8, 500, "apt_corner_plant").setOrigin(0, 0).setDepth(577);
       }
@@ -621,6 +627,39 @@ export class WorldScene extends Phaser.Scene {
           0.8,
         );
         star.setDepth(1);
+      }
+    }
+  }
+
+  /** If park playground pieces or the Pump It Up pad failed to load, place the pack fallbacks. */
+  private ensureLandmarkProps(placements: ScenePlacement[]): void {
+    const scale = this.zone.mapScale ?? 1;
+    if (this.zone.id === "street" && !this.rave) {
+      const playgroundKeys = ["park_slide", "park_dome", "park_seesaw", "park_swings"];
+      const anyLoaded = placements.some(
+        (placement) => playgroundKeys.includes(placement.name) && this.textures.exists(placement.key),
+      );
+      if (!anyLoaded && this.textures.exists("prop_playground")) {
+        const anchor = placements.find((placement) => placement.name === "park_slide") ?? { x: 206, y: 618, w: 207, h: 166, baseline: 784 };
+        this.add
+          .image(anchor.x * scale, anchor.y * scale, "prop_playground")
+          .setOrigin(0, 0)
+          .setDisplaySize(Math.max(anchor.w * scale, 220 * scale), Math.max(anchor.h * scale, 160 * scale))
+          .setDepth(anchor.baseline * scale);
+      }
+    }
+    if (this.zone.id === "capitol" && !this.rave) {
+      const pad = placements.find((placement) => placement.name === "capitol_pump_platform");
+      const cabinet = placements.find((placement) => placement.name === "capitol_pump_cabinet");
+      const padMissing = Boolean(pad && !this.textures.exists(pad.key));
+      const cabinetMissing = Boolean(cabinet && !this.textures.exists(cabinet.key));
+      if ((padMissing || cabinetMissing) && this.textures.exists("prop_pump")) {
+        const spot = pad ?? cabinet ?? { x: 636, y: 326, w: 284, h: 146, baseline: 472 };
+        this.add
+          .image(spot.x * scale, spot.y * scale, "prop_pump")
+          .setOrigin(0, 0)
+          .setDisplaySize(Math.max(spot.w * scale, 280), Math.max(spot.h * scale, 160))
+          .setDepth((spot.baseline ?? 472) * scale);
       }
     }
   }
@@ -743,7 +782,8 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private parkPetFollows(id: string): boolean {
-    return (id === "chispita" || id === "nube" || id === "koda") && store.hasFlag(`rescued_${id}`) && !store.hasFlag("returnedWithChispita") && !store.hasFlag("cheekKissDone");
+    // Keep following after the cheek kiss until the party is settled back home.
+    return (id === "chispita" || id === "nube" || id === "koda") && store.hasFlag(`rescued_${id}`) && !store.hasFlag("returnedWithChispita");
   }
 
   private allParkPetsRescued(): boolean {
@@ -1226,7 +1266,8 @@ export class WorldScene extends Phaser.Scene {
       this.pauseActor(target.id);
       try {
         const pet = target.id as PetId;
-        if (this.canGreetHomePet(pet)) await this.greetHomePet(pet);
+        if (this.rave) await this.talkRave(pet);
+        else if (this.canGreetHomePet(pet)) await this.greetHomePet(pet);
         else await this.tryRescue(pet);
       } finally {
         this.resumeActors();
@@ -1646,7 +1687,66 @@ export class WorldScene extends Phaser.Scene {
     return new Promise((resolve) => this.time.delayedCall(duration, () => resolve()));
   }
 
+  private setupRaveFloor(): void {
+    const scale = this.zone.mapScale ?? 1;
+    const homePets: PetId[] = ["tutuke", "mew", "isis", "sajani", "chispita", "nube", "koda"];
+    homePets.forEach((pet, index) => {
+      if (store.data.pets.length && !store.data.pets.includes(pet)) return;
+      const px = (520 + index * 62) * scale;
+      const py = (590 + (index % 2) * 28) * scale;
+      this.spawnActor(pet, pet, px, py, "pet", 0);
+      const actor = this.actors.find((item) => item.id === pet);
+      if (!actor) return;
+      actor.paused = true;
+      actor.wander = 0;
+      actor.homeX = px;
+      actor.homeY = py;
+      actor.facing = index % 2 ? "left" : "right";
+    });
+    // Keep the human crowd just below the stage, all facing up toward Dax.
+    const crowd: Array<{ id: string; x: number; y: number }> = [
+      { id: "hugo", x: 700, y: 560 },
+      { id: "amelia", x: 780, y: 560 },
+      { id: "mami", x: 620, y: 600 },
+      { id: "saulo", x: 860, y: 600 },
+      { id: "dash", x: 660, y: 640 },
+      { id: "pao", x: 820, y: 640 },
+      { id: "orsy", x: 580, y: 670 },
+      { id: "neih", x: 900, y: 670 },
+      { id: "rescuer", x: 740, y: 680 },
+    ];
+    crowd.forEach((spot) => {
+      const actor = this.actors.find((item) => item.id === spot.id);
+      if (!actor) return;
+      if (spot.id === "saulo" && store.hasFlag("sauloLaunched")) {
+        actor.sprite.setVisible(false);
+        return;
+      }
+      actor.paused = true;
+      actor.wander = 0;
+      actor.sprite.setPosition(spot.x * scale, spot.y * scale);
+      actor.homeX = spot.x * scale;
+      actor.homeY = spot.y * scale;
+      actor.facing = "up";
+      actor.sprite.setFrame(this.idleFrame(actor.sprite.texture.key, "up"));
+    });
+    const dax = this.actors.find((actor) => actor.id === "dax");
+    if (dax) {
+      dax.sprite.setVisible(false);
+      dax.wander = 0;
+      dax.paused = true;
+      dax.sprite.setPosition(768 * scale, 318 * scale);
+      dax.homeX = dax.sprite.x;
+      dax.homeY = dax.sprite.y;
+    }
+    bus.emit("rave-note", true);
+  }
+
   private async talk(id: string): Promise<void> {
+    if (this.rave) {
+      await this.talkRave(id);
+      return;
+    }
     if (id === "hugo") {
       await this.talkHugo();
       return;
@@ -1723,10 +1823,38 @@ export class WorldScene extends Phaser.Scene {
     if (pack) await this.say(pack[store.data.lang]);
   }
 
+  private async talkRave(id: string): Promise<void> {
+    const lines: Record<string, typeof storyLines.raveHugo> = {
+      hugo: storyLines.raveHugo,
+      amelia: storyLines.raveAmelia,
+      mami: storyLines.raveMami,
+      dax: storyLines.raveDax,
+      saulo: storyLines.raveSaulo,
+      dash: storyLines.raveDash,
+      pao: storyLines.ravePao,
+      orsy: storyLines.raveOrsy,
+      neih: storyLines.raveNeih,
+      rescuer: storyLines.raveRescuer,
+      tutuke: storyLines.raveTutuke,
+      mew: storyLines.raveMew,
+      isis: storyLines.raveIsis,
+      sajani: storyLines.raveSajani,
+      chispita: storyLines.raveChispita,
+      nube: storyLines.raveNube,
+      koda: storyLines.raveKoda,
+    };
+    const pack = lines[id];
+    if (pack) {
+      await this.say(this.storyText(pack[store.data.lang]));
+      return;
+    }
+    await this.say(this.storyText(storyLines.raveClose[store.data.lang]));
+  }
+
   private async talkHugo(): Promise<void> {
     const lang = store.data.lang;
     if (this.rave) {
-      await this.say(storyLines.raveClose[lang]);
+      await this.talkRave("hugo");
       return;
     }
     if (store.hasFlag("nyxGone") && !store.hasFlag("nyxGoodbye")) {
@@ -2167,6 +2295,11 @@ export class WorldScene extends Phaser.Scene {
 
   private updateStoryActor(actor: Actor, dt: number): void {
     if (!actor.sprite.active) return;
+    if (this.rave) {
+      // Beat advances once in update(); dancers share the same phase.
+      this.updateRaveDance(actor, dt);
+      return;
+    }
     const followingPet = store.data.following === actor.id;
     const companion = (actor.id === "rescuer" && store.hasFlag("rescuerNamed")) || this.parkPetFollows(actor.id);
     if (followingPet || companion) {
@@ -2174,6 +2307,33 @@ export class WorldScene extends Phaser.Scene {
       return;
     }
     this.updateActor(actor, dt);
+  }
+
+  private updateRaveDance(actor: Actor, dt: number): void {
+    if (!actor.sprite.visible || actor.id === "dax") return;
+    // Shared beat from update(); ready for 4-frame back-facing dance sheets later.
+    const phase = Math.floor(this.raveBeat / 280);
+    const step = phase % 4;
+    const sway = step === 1 || step === 2 ? 18 : -18;
+    const ease = Math.min(1, (dt * 1000) / 140);
+    if (actor.kind === "pet") {
+      const targetX = actor.homeX + sway;
+      const dx = targetX - actor.sprite.x;
+      actor.facing = dx >= 0 ? "right" : "left";
+      actor.sprite.x = Phaser.Math.Linear(actor.sprite.x, targetX, Math.min(1, (dt * 1000) / 120));
+      actor.sprite.y = actor.homeY + (step % 2 ? -4 : 0);
+      const walk = `${actor.sprite.texture.key}-${actor.facing}`;
+      if (this.anims.exists(walk)) actor.sprite.anims.play(walk, true);
+      else actor.sprite.setFrame(this.idleFrame(actor.sprite.texture.key, actor.facing));
+    } else {
+      actor.facing = "up";
+      const targetX = actor.homeX + sway * 0.55;
+      actor.sprite.x = Phaser.Math.Linear(actor.sprite.x, targetX, ease);
+      actor.sprite.y = actor.homeY + (step === 0 || step === 2 ? -6 : 0);
+      actor.sprite.anims.stop();
+      actor.sprite.setFrame(this.idleFrame(actor.sprite.texture.key, "up"));
+    }
+    actor.sprite.setDepth(actor.sprite.y);
   }
 
   private followPlayer(actor: Actor, dt: number): void {
@@ -2984,10 +3144,13 @@ export class WorldScene extends Phaser.Scene {
     if (!store.dateReady() || store.hasFlag("dinnerDone") || this.storyBusy) return;
     this.storyBusy = true;
     const sauloAway = store.hasFlag("sauloLaunched");
-    this.showDinnerScene(sauloAway);
+    this.prepareDinnerGuests(sauloAway);
     const lines = sauloAway ? storyLines.dinnerAway[store.data.lang] : storyLines.dinnerHome[store.data.lang];
-    await this.say(lines);
-    if (sauloAway) this.seatAngryMami();
+    await this.say(this.storyText(lines));
+    await this.waitOverlay("eyelids", "eyelids:done");
+    await this.waitOverlay("breath", "breath:done");
+    this.showDinnerScene(sauloAway);
+    bus.emit("story:clear");
     await this.waitOverlay("dinner", "dinner:done");
     this.clearDinnerScene();
     store.setFlag("dinnerDone");
@@ -2995,12 +3158,43 @@ export class WorldScene extends Phaser.Scene {
     await this.maybeInvite();
   }
 
+  private prepareDinnerGuests(sauloAway: boolean): void {
+    const spots: Array<{ id: string; char: string; x: number; y: number }> = [
+      { id: "mami", char: "mami", x: 620, y: 620 },
+      { id: "dax", char: "dax", x: 760, y: 610 },
+      { id: "rescuer", char: "chica_rescatista", x: 860, y: 700 },
+    ];
+    if (!sauloAway) spots.push({ id: "saulo", char: "saulo", x: 520, y: 680 });
+    spots.forEach((spot) => {
+      let actor = this.actors.find((item) => item.id === spot.id);
+      if (!actor) {
+        this.spawnActor(spot.id, spot.char, spot.x, spot.y, "npc", 0);
+        actor = this.actors.find((item) => item.id === spot.id);
+      }
+      if (!actor) return;
+      actor.paused = true;
+      actor.wander = 0;
+      actor.sprite.setPosition(spot.x, spot.y);
+      actor.sprite.setVisible(true);
+      actor.sprite.setFrame(this.idleFrame(spot.char, spot.x < this.player.x ? "right" : "left"));
+    });
+    this.player.setPosition(780, 760);
+    this.player.setFrame(this.idleFrame("player", "up"));
+    this.cameras.main.centerOn(700, 650);
+  }
+
   private showDinnerScene(sauloAway: boolean): void {
     this.clearDinnerScene();
     this.ensureDinnerAnims();
     this.children.list.forEach((child) => {
       if (!(child instanceof Phaser.GameObjects.Image) && !(child instanceof Phaser.GameObjects.Sprite)) return;
-      if (child.texture.key === "scene_01_mami_house_props_static_mami_dining_table_png") {
+      const key = child.texture.key;
+      if (
+        key.includes("mami_dining_table") ||
+        key.includes("mami_chair") ||
+        key.includes("dining_chair") ||
+        key.includes("chair")
+      ) {
         child.setVisible(false);
         this.dinnerHidden.push(child);
       }
@@ -3011,32 +3205,34 @@ export class WorldScene extends Phaser.Scene {
       this.dinnerHidden.push(actor.sprite);
     });
 
-    const table = this.add.image(438, 465, "dinner_table").setOrigin(0, 0).setDisplaySize(456, 316).setDepth(745);
-    this.dinnerBits.push(table);
+    const layer = (key: string, x: number, y: number, depth: number) => {
+      if (!this.textures.exists(key)) return;
+      this.dinnerBits.push(this.add.image(x, y, key).setOrigin(0, 0).setDisplaySize(548, 380).setDepth(depth));
+    };
+    layer("dinner_chair_far_left", 416, 426, 720);
+    layer("dinner_chair_far_right", 416, 426, 721);
+    layer("dinner_chair_side_left", 398, 444, 722);
+    layer("dinner_chair_side_right", 416, 444, 723);
     if (sauloAway) {
-      const angry = this.add.image(612, 430, "dinner_mami_angry").setOrigin(0, 0).setDisplaySize(48, 80).setDepth(760);
+      const angry = this.add.image(562, 407, "dinner_mami_angry").setOrigin(0, 0).setDisplaySize(85, 136).setDepth(730);
       angry.setName("dinner-angry-mami");
       this.dinnerBits.push(angry);
     } else {
-      this.dinnerBits.push(this.addDinnerEater("dinner_mami", 568, 436, 760));
+      this.dinnerBits.push(this.addDinnerEater("dinner_mami", 562, 407, 730));
     }
-    this.dinnerBits.push(this.addDinnerEater("dinner_dax", 707, 436, 762));
-    if (!sauloAway) this.dinnerBits.push(this.addDinnerEater("dinner_saulo", 472, 558, 780));
-    this.dinnerBits.push(this.addDinnerEater("dinner_player", 570, 638, 820));
-    this.dinnerBits.push(this.addDinnerEater("dinner_girl", 713, 638, 822));
-    this.dinnerBits.push(this.add.image(548, 683, "dinner_chair_left").setOrigin(0, 0).setDisplaySize(88, 96).setDepth(860));
-    this.dinnerBits.push(this.add.image(690, 683, "dinner_chair_right").setOrigin(0, 0).setDisplaySize(88, 96).setDepth(862));
-    this.dinnerBits.push(this.addDinnerSteam(576, 580));
-    this.dinnerBits.push(this.addDinnerSteam(652, 588));
+    this.dinnerBits.push(this.addDinnerEater("dinner_dax", 725, 407, 731));
+    if (!sauloAway) this.dinnerBits.push(this.addDinnerEater("dinner_saulo", 405, 555, 735));
+    layer("dinner_table", 416, 444, 740);
+    layer("dinner_chair_near_left_seat", 416, 448, 750);
+    layer("dinner_chair_near_right_seat", 416, 448, 751);
+    this.dinnerBits.push(this.addDinnerEater("dinner_player", 557, 655, 760));
+    this.dinnerBits.push(this.addDinnerEater("dinner_girl", 732, 653, 761));
+    layer("dinner_chair_near_left_back", 416, 456, 770);
+    layer("dinner_chair_near_right_back", 416, 456, 771);
+    this.dinnerBits.push(this.addDinnerSteam(576, 560));
+    this.dinnerBits.push(this.addDinnerSteam(652, 568));
     this.cameras.main.stopFollow();
-    this.cameras.main.centerOn(666, 600);
-  }
-
-  private seatAngryMami(): void {
-    const angry = this.dinnerBits.find((bit) => bit.name === "dinner-angry-mami");
-    angry?.destroy();
-    this.dinnerBits = this.dinnerBits.filter((bit) => bit !== angry);
-    this.dinnerBits.push(this.addDinnerEater("dinner_mami", 568, 436, 760));
+    this.cameras.main.centerOn(690, 600);
   }
 
   private addDinnerEater(key: string, x: number, y: number, depth: number): Phaser.GameObjects.Sprite {
@@ -3046,7 +3242,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private addDinnerSteam(x: number, y: number): Phaser.GameObjects.Sprite {
-    const steam = this.add.sprite(x, y, "dinner_steam", 0).setOrigin(0.5, 1).setDepth(900);
+    const steam = this.add.sprite(x, y, "dinner_steam", 0).setOrigin(0.5, 1).setDepth(780);
     steam.play("dinner-steam");
     return steam;
   }
@@ -3341,18 +3537,25 @@ export class WorldScene extends Phaser.Scene {
 
   private async integrateArchetype(id: PetId): Promise<void> {
     const lang = store.data.lang;
-    if (id === "byte" && !store.hasItem("usb") && !store.data.pets.includes("byte")) {
-      await this.say(storyLines.byteNeedsUsb[lang]);
+    if (store.data.pets.includes(id)) {
+      await this.say([{ speaker: "system", portrait: id, text: t(lang, "petAlready") }]);
       return;
     }
-    if (id === "axolux" && !store.hasItem("vinyl") && !store.data.pets.includes("axolux")) {
-      await this.say(storyLines.axoluxNeedsDisc[lang]);
+    const lure: ItemId | null = id === "axolux" ? "vinyl" : id === "noctis" ? "arrow" : id === "byte" ? "usb" : null;
+    const needLine =
+      id === "axolux" ? storyLines.axoluxNeedsDisc[lang] : id === "noctis" ? storyLines.noctisNeedsArrow[lang] : storyLines.byteNeedsUsb[lang];
+    if (!lure) return;
+    if (!store.hasItem(lure)) {
+      await this.say(needLine);
       return;
     }
-    if (id === "noctis" && !store.hasItem("arrow") && !store.data.pets.includes("noctis")) {
-      await this.say(storyLines.noctisNeedsArrow[lang]);
+    const chosen = await this.choosePetItem(id);
+    if (!chosen) return;
+    if (chosen !== lure || !store.hasItem(lure)) {
+      await this.say(needLine);
       return;
     }
+    store.removeItem(lure);
     const line = id === "noctis" ? storyLines.shadow[lang] : id === "byte" ? storyLines.persona[lang] : storyLines.child[lang];
     await this.say(line);
     store.rescuePet(id);
@@ -3375,6 +3578,11 @@ export class WorldScene extends Phaser.Scene {
       store.data.lang === "es" ? "La decisión es tuya." : "The choice is yours.",
     );
     if (choice !== "yes") return;
+    const farewell = this.storyText(storyLines.uninstallFarewell[store.data.lang]).map((line) => ({
+      from: (line.speaker === "player" ? "player" : "nyx") as "player" | "nyx",
+      text: line.text,
+    }));
+    await this.waitOverlay("phone", "phone:done", { messages: farewell });
     await this.waitOverlay("uninstall", "uninstall:done");
     store.setFlag("nyxGone");
     await this.waitOverlay("white", "white:done");
