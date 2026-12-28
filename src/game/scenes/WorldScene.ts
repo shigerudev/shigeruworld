@@ -167,7 +167,7 @@ export class WorldScene extends Phaser.Scene {
     void this.maybeStreetIntro();
     if (store.data.zone === "street" && this.fourPetsHome() && !store.hasFlag("rescuerNamed")) void this.meetRescuer();
     else void this.ensureRescuerName().then(() => this.continueRescuerStory()).then(() => {
-      if (store.data.zone === "apartment") void this.settleRescueHome().then(() => this.returnToHugo());
+      if (store.data.zone === "apartment") void this.settleRescueHome().then(() => this.dreamBriefing()).then(() => this.returnToHugo());
     });
     void this.maybeEscape();
     if (new URLSearchParams(window.location.search).get("smoke") === "1") {
@@ -1773,6 +1773,10 @@ export class WorldScene extends Phaser.Scene {
       await this.handGear();
       return;
     }
+    if (this.dreamBriefingDue()) {
+      await this.dreamBriefing();
+      return;
+    }
     if (store.hasFlag("therapyDone")) {
       await this.say(dialogues.hugoMenuPhilosophy[lang]);
       return;
@@ -1822,7 +1826,8 @@ export class WorldScene extends Phaser.Scene {
         return;
       }
       if (!store.hasFlag("dreamEntered")) {
-        if (!this.dreamGiftsReady()) {
+        if (this.dreamBriefingDue()) await this.dreamBriefing();
+        if (store.hasFlag("dreamItemsFirst") && !this.hasDreamItems()) {
           await this.say(storyLines.dreamGiftsWait[lang]);
           return;
         }
@@ -2319,6 +2324,7 @@ export class WorldScene extends Phaser.Scene {
       await this.ensureRescuerName();
       await this.continueRescuerStory();
       await this.settleRescueHome();
+      await this.dreamBriefing();
       await this.returnToHugo();
     }
     await this.maybeInvite();
@@ -2536,9 +2542,37 @@ export class WorldScene extends Phaser.Scene {
     return this.rugOpen() || store.data.finaleSeen;
   }
 
-  private dreamGiftsReady(): boolean {
-    if (store.hasFlag("dreamEntered") || store.hasFlag("hypnosisDone") || store.data.finaleSeen) return true;
+  private hasDreamItems(): boolean {
     return store.hasItem("vinyl") && store.hasItem("arrow") && store.hasItem("usb");
+  }
+
+  private dreamBriefingDue(): boolean {
+    if (store.hasFlag("dreamBriefed") || store.hasFlag("hypnosisDone") || store.hasFlag("dreamEntered") || store.data.finaleSeen) return false;
+    return store.hasFlag("cheekKissDone") || store.hasFlag("seeHugoAgain") || store.hasFlag("returnedWithChispita");
+  }
+
+  private async dreamBriefing(): Promise<void> {
+    if (!this.dreamBriefingDue() || this.storyBusy) return;
+    this.storyBusy = true;
+    const lang = store.data.lang;
+    await this.say(storyLines.dreamBriefing[lang]);
+    const choice = await this.ask(
+      lang === "es"
+        ? { explore: "Quiero conocer el Mundo Onírico primero.", items: "Prefiero buscar los objetos primero." }
+        : { explore: "I want to meet the Dreamworld first.", items: "I would rather look for the items first." },
+      "hugo",
+      "hugo",
+      lang === "es" ? "¿Qué prefieres hacer?" : "What would you rather do?",
+    );
+    store.setFlag("dreamBriefed");
+    if (choice === "items") {
+      store.setFlag("dreamItemsFirst");
+      await this.say(storyLines.dreamItemsFirst[lang]);
+    } else {
+      store.setFlag("dreamExploreFirst");
+      await this.say(storyLines.dreamExploreFirst[lang]);
+    }
+    this.storyBusy = false;
   }
 
   private usbReady(): boolean {

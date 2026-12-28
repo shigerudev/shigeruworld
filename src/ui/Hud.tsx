@@ -42,7 +42,9 @@ export function Hud({ zone, rave, onGear }: Props) {
         ? t(lang, "objectiveArchetypes")
         : flags.hypnosisDone
           ? t(lang, "objectiveThreshold")
-          : (flags.cheekKissDone || flags.seeHugoAgain || flags.returnedWithChispita) && !(store.data.items.includes("vinyl") && store.data.items.includes("arrow") && store.data.items.includes("usb"))
+          : (flags.cheekKissDone || flags.seeHugoAgain || flags.returnedWithChispita) && !flags.dreamBriefed && !flags.hypnosisDone && !flags.dreamEntered
+          ? t(lang, "objectiveDreamBrief")
+          : flags.dreamItemsFirst && !flags.dreamEntered && !(store.data.items.includes("vinyl") && store.data.items.includes("arrow") && store.data.items.includes("usb"))
           ? t(lang, "objectiveDreamGifts")
           : flags.cheekKissDone || flags.seeHugoAgain || flags.returnedWithChispita
           ? t(lang, "objectiveRug")

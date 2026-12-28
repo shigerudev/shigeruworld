@@ -236,6 +236,13 @@ function migrateItems(items: ItemId[], flags: Record<string, boolean>, pets: Pet
   return next;
 }
 
+function migrateDreamBrief(flags: Record<string, boolean>): Record<string, boolean> {
+  if (flags.hypnosisDone || flags.dreamEntered || flags.nyxGone || flags.nyxGoodbye) {
+    return { ...flags, dreamBriefed: true };
+  }
+  return flags;
+}
+
 function loadSave(): SaveData {
   const lang = detectLang();
   try {
@@ -249,7 +256,7 @@ function loadSave(): SaveData {
       memories: parsed.memories ?? [],
       pets: parsed.pets ?? [],
       items: migrateItems(parsed.items ?? [], parsed.flags ?? {}, parsed.pets ?? []),
-      flags: parsed.flags ?? {},
+      flags: migrateDreamBrief(parsed.flags ?? {}),
       layout: 4,
       rescuerName: cleanRescuerName(parsed.rescuerName),
       playerName: cleanPlayerName(parsed.playerName),

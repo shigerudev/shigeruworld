@@ -261,8 +261,28 @@ export const storyLines = {
     en: [line("dash", "dash_sing", "Take this Pump It Up arrow. In the Dreamworld, Noctis the owl comes closer when he recognizes it.")],
   },
   dreamGiftsWait: {
-    es: [line("system", "hugo_calm", "Antes de entrar al Mundo Onírico, pide el disco a Dax, la flecha a Dash y el núcleo USB a Orsy.")],
-    en: [line("system", "hugo_calm", "Before entering the Dreamworld, get the disc from Dax, the arrow from Dash, and the USB core from Orsy.")],
+    es: [line("hugo", "hugo_calm", "Busca primero el disco de Dax, la flecha de Dash y el núcleo USB de Orsy. Cuando los tengas, entra al Mundo Onírico.")],
+    en: [line("hugo", "hugo_calm", "First get the disc from Dax, the arrow from Dash, and the USB core from Orsy. When you have them, enter the Dreamworld.")],
+  },
+  dreamBriefing: {
+    es: [
+      line("hugo", "hugo_calm", "Me alegra que Chispita, Nube y Koda estén a salvo. Ahora debes ir al Mundo Onírico a conocer los arquetipos de tu ser."),
+      line("hugo", "hugo_think", "Para liberarlos necesitarás algunos objetos que tus amigos te darán: el disco de Dax para Axolux, la flecha de Pump It Up de Dash para Noctis y el núcleo USB de Orsy para Byte."),
+      line("hugo", "hugo", "Puedes conocer el Mundo Onírico primero, o ir a buscar esos objetos antes de entrar."),
+    ],
+    en: [
+      line("hugo", "hugo_calm", "I am glad Chispita, Nube, and Koda are safe. Now you must go to the Dreamworld to meet the archetypes of your being."),
+      line("hugo", "hugo_think", "To free them you will need some items your friends will give you: Dax's disc for Axolux, Dash's Pump It Up arrow for Noctis, and Orsy's USB core for Byte."),
+      line("hugo", "hugo", "You can meet the Dreamworld first, or go look for those items before you enter."),
+    ],
+  },
+  dreamExploreFirst: {
+    es: [line("hugo", "hugo_calm", "Entra cuando quieras. Puedes conocer a los arquetipos, salir a buscar los objetos y volver. Lo que ya avanzaste se queda contigo.")],
+    en: [line("hugo", "hugo_calm", "Enter whenever you want. You can meet the archetypes, leave to get the items, and return. What you have already done stays with you.")],
+  },
+  dreamItemsFirst: {
+    es: [line("hugo", "hugo_calm", "Busca a Dax, Dash y Orsy. Cuando tengas los tres objetos, la alfombra del tercer ojo te llevará al Mundo Onírico.")],
+    en: [line("hugo", "hugo_calm", "Find Dax, Dash, and Orsy. When you have the three items, the third-eye rug will take you to the Dreamworld.")],
   },
   axoluxNeedsDisc: {
     es: [line("axolux", "axolux", "Axolux nada lejos. El disco de Dax lo ayuda a acercarse.")],
