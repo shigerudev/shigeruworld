@@ -1,0 +1,205 @@
+{
+  "asset_set": "rave-dance",
+  "description": "Back-facing synchronized dance sprite sheets for the rave finale crowd. Every character is seen from behind, facing UP toward Dax's DJ stage, away from the camera.",
+  "frame_count": 4,
+  "frame_size": [
+    56,
+    70
+  ],
+  "fps": 5,
+  "frame_duration_ms": 200,
+  "loop": true,
+  "anchor": "bottom-center",
+  "baseline_y": 66,
+  "baseline_note": "Row index (0-based) of the lowest grounded foot pixel inside each frame; matches sprites_clean baseline convention (row 60 of 64, i.e. 3 px bottom padding). Frame 3 (bounce up) lifts the feet slightly above this baseline.",
+  "layout": "horizontal strip; frame i occupies x in [i*frame_width, (i+1)*frame_width)",
+  "sync": "Play every character at the same frame index and the same fps (5) to keep the choreography synchronized.",
+  "choreography": [
+    {
+      "frame": 0,
+      "pose": "leaning/swaying left, both arms raised up-left, left foot stepped slightly out"
+    },
+    {
+      "frame": 1,
+      "pose": "centered bounce down (knees slightly bent), both hands raised high above head"
+    },
+    {
+      "frame": 2,
+      "pose": "leaning/swaying right, both arms raised up-right, right foot stepped slightly out"
+    },
+    {
+      "frame": 3,
+      "pose": "centered bounce up, hands pumped at shoulder/head height"
+    }
+  ],
+  "view": "back (facing up)",
+  "excluded": [
+    "yonatan (removed from the game)",
+    "dax (DJ on stage)",
+    "player (walks around talking to everyone)"
+  ],
+  "characters": {
+    "hugo": {
+      "label": "Hugo",
+      "game_sheet": "game/dance_hugo_sheet.png",
+      "source_sheet": "source/dance_hugo_sheet_source.png",
+      "frame_count": 4,
+      "frame_size": [
+        56,
+        70
+      ],
+      "source_frame_size": [
+        348,
+        419
+      ],
+      "fps": 5,
+      "anchor": "bottom-center",
+      "reference_sprite": "sprites_clean/hugo_sheet.png",
+      "reference_back_frame_index": 3
+    },
+    "amelia": {
+      "label": "Amelia",
+      "game_sheet": "game/dance_amelia_sheet.png",
+      "source_sheet": "source/dance_amelia_sheet_source.png",
+      "frame_count": 4,
+      "frame_size": [
+        56,
+        70
+      ],
+      "source_frame_size": [
+        344,
+        447
+      ],
+      "fps": 5,
+      "anchor": "bottom-center",
+      "reference_sprite": "sprites_clean/amelia_sheet.png",
+      "reference_back_frame_index": 1
+    },
+    "mami": {
+      "label": "Mami",
+      "game_sheet": "game/dance_mami_sheet.png",
+      "source_sheet": "source/dance_mami_sheet_source.png",
+      "frame_count": 4,
+      "frame_size": [
+        56,
+        70
+      ],
+      "source_frame_size": [
+        336,
+        419
+      ],
+      "fps": 5,
+      "anchor": "bottom-center",
+      "reference_sprite": "sprites_clean/mami_sheet.png",
+      "reference_back_frame_index": 3
+    },
+    "saulo": {
+      "label": "Saulo",
+      "game_sheet": "game/dance_saulo_sheet.png",
+      "source_sheet": "source/dance_saulo_sheet_source.png",
+      "frame_count": 4,
+      "frame_size": [
+        56,
+        70
+      ],
+      "source_frame_size": [
+        356,
+        429
+      ],
+      "fps": 5,
+      "anchor": "bottom-center",
+      "reference_sprite": "sprites_clean/saulo_sheet.png",
+      "reference_back_frame_index": 3
+    },
+    "dash": {
+      "label": "Dash",
+      "game_sheet": "game/dance_dash_sheet.png",
+      "source_sheet": "source/dance_dash_sheet_source.png",
+      "frame_count": 4,
+      "frame_size": [
+        56,
+        70
+      ],
+      "source_frame_size": [
+        360,
+        426
+      ],
+      "fps": 5,
+      "anchor": "bottom-center",
+      "reference_sprite": "sprites_clean/dash_sheet.png",
+      "reference_back_frame_index": 3
+    },
+    "pao_dash": {
+      "label": "Pao Dash",
+      "game_sheet": "game/dance_pao_dash_sheet.png",
+      "source_sheet": "source/dance_pao_dash_sheet_source.png",
+      "frame_count": 4,
+      "frame_size": [
+        56,
+        70
+      ],
+      "source_frame_size": [
+        342,
+        409
+      ],
+      "fps": 5,
+      "anchor": "bottom-center",
+      "reference_sprite": "sprites_clean/pao_sheet.png",
+      "reference_back_frame_index": 3
+    },
+    "orsy": {
+      "label": "Orsy",
+      "game_sheet": "game/dance_orsy_sheet.png",
+      "source_sheet": "source/dance_orsy_sheet_source.png",
+      "frame_count": 4,
+      "frame_size": [
+        56,
+        70
+      ],
+      "source_frame_size": [
+        378,
+        419
+      ],
+      "fps": 5,
+      "anchor": "bottom-center",
+      "reference_sprite": "sprites_clean/orsy_sheet.png",
+      "reference_back_frame_index": 3
+    },
+    "neih": {
+      "label": "Neih",
+      "game_sheet": "game/dance_neih_sheet.png",
+      "source_sheet": "source/dance_neih_sheet_source.png",
+      "frame_count": 4,
+      "frame_size": [
+        56,
+        70
+      ],
+      "source_frame_size": [
+        326,
+        446
+      ],
+      "fps": 5,
+      "anchor": "bottom-center",
+      "reference_sprite": "sprites_clean/neih_sheet.png",
+      "reference_back_frame_index": 3
+    },
+    "girl": {
+      "label": "Girl",
+      "game_sheet": "game/dance_girl_sheet.png",
+      "source_sheet": "source/dance_girl_sheet_source.png",
+      "frame_count": 4,
+      "frame_size": [
+        56,
+        70
+      ],
+      "source_frame_size": [
+        336,
+        417
+      ],
+      "fps": 5,
+      "anchor": "bottom-center",
+      "reference_sprite": "sprites_clean/chica_rescatista_sheet.png",
+      "reference_back_frame_index": 3
+    }
+  }
+}

@@ -41,6 +41,20 @@ interface Pickup {
 
 const DIRS: Dir[] = ["down", "left", "right", "up"];
 const FEET_ORIGIN = 60 / 64;
+/** Dance sheets are 56×70 with grounded feet on row 66 (3 px bottom padding). */
+const DANCE_FEET_ORIGIN = 66 / 70;
+const RAVE_DANCE_MS = 200;
+const RAVE_DANCE_KEYS: Record<string, string> = {
+  hugo: "dance_hugo",
+  amelia: "dance_amelia",
+  mami: "dance_mami",
+  saulo: "dance_saulo",
+  dash: "dance_dash",
+  pao: "dance_pao_dash",
+  orsy: "dance_orsy",
+  neih: "dance_neih",
+  rescuer: "dance_girl",
+};
 const PET_LURE: Partial<Record<PetId, ItemId>> = {
   tutuke: "bone",
   mew: "laser",
@@ -193,7 +207,11 @@ export class WorldScene extends Phaser.Scene {
             y: actor.sprite.y,
             facing: actor.facing,
             visible: actor.sprite.visible,
+            tex: actor.sprite.texture.key,
+            frame: Number(actor.sprite.frame.name),
+            originY: actor.sprite.originY,
           })),
+        raveBeat: () => ({ beat: this.raveBeat, frame: Math.floor(this.raveBeat / RAVE_DANCE_MS) % 4, rave: this.rave }),
         item: (item: ItemId) => store.addItem(item),
         name: (name: RescuerName) => store.setRescuerName(name),
         pet: (pet: PetId) => store.rescuePet(pet),
@@ -1715,6 +1733,7 @@ export class WorldScene extends Phaser.Scene {
       { id: "neih", x: 900, y: 670 },
       { id: "rescuer", x: 740, y: 680 },
     ];
+    this.raveBeat = 0;
     crowd.forEach((spot) => {
       const actor = this.actors.find((item) => item.id === spot.id);
       if (!actor) return;
@@ -1728,7 +1747,7 @@ export class WorldScene extends Phaser.Scene {
       actor.homeX = spot.x * scale;
       actor.homeY = spot.y * scale;
       actor.facing = "up";
-      actor.sprite.setFrame(this.idleFrame(actor.sprite.texture.key, "up"));
+      this.applyRaveDanceSprite(actor);
     });
     const dax = this.actors.find((actor) => actor.id === "dax");
     if (dax) {
@@ -1740,6 +1759,27 @@ export class WorldScene extends Phaser.Scene {
       dax.homeY = dax.sprite.y;
     }
     bus.emit("rave-note", true);
+  }
+
+  private raveDanceKey(actorId: string): string | null {
+    return RAVE_DANCE_KEYS[actorId] ?? null;
+  }
+
+  private applyRaveDanceSprite(actor: Actor): void {
+    const key = this.raveDanceKey(actor.id);
+    if (!key || !this.textures.exists(key)) {
+      actor.sprite.setFrame(this.idleFrame(actor.sprite.texture.key, "up"));
+      return;
+    }
+    const scale = actor.sprite.scaleX;
+    actor.sprite.anims.stop();
+    actor.sprite.setTexture(key, 0);
+    actor.sprite.setOrigin(0.5, DANCE_FEET_ORIGIN);
+    actor.sprite.setScale(scale);
+  }
+
+  private raveDanceFrame(): number {
+    return Math.floor(this.raveBeat / RAVE_DANCE_MS) % 4;
   }
 
   private async talk(id: string): Promise<void> {
@@ -2311,11 +2351,8 @@ export class WorldScene extends Phaser.Scene {
 
   private updateRaveDance(actor: Actor, dt: number): void {
     if (!actor.sprite.visible || actor.id === "dax") return;
-    // Shared beat from update(); ready for 4-frame back-facing dance sheets later.
-    const phase = Math.floor(this.raveBeat / 280);
-    const step = phase % 4;
+    const step = this.raveDanceFrame();
     const sway = step === 1 || step === 2 ? 18 : -18;
-    const ease = Math.min(1, (dt * 1000) / 140);
     if (actor.kind === "pet") {
       const targetX = actor.homeX + sway;
       const dx = targetX - actor.sprite.x;
@@ -2326,12 +2363,19 @@ export class WorldScene extends Phaser.Scene {
       if (this.anims.exists(walk)) actor.sprite.anims.play(walk, true);
       else actor.sprite.setFrame(this.idleFrame(actor.sprite.texture.key, actor.facing));
     } else {
+      // Shared 4-frame back-facing choreography (5 fps) while facing the stage.
       actor.facing = "up";
-      const targetX = actor.homeX + sway * 0.55;
-      actor.sprite.x = Phaser.Math.Linear(actor.sprite.x, targetX, ease);
-      actor.sprite.y = actor.homeY + (step === 0 || step === 2 ? -6 : 0);
-      actor.sprite.anims.stop();
-      actor.sprite.setFrame(this.idleFrame(actor.sprite.texture.key, "up"));
+      actor.sprite.x = actor.homeX;
+      actor.sprite.y = actor.homeY;
+      const danceKey = this.raveDanceKey(actor.id);
+      if (danceKey && this.textures.exists(danceKey)) {
+        if (actor.sprite.texture.key !== danceKey) this.applyRaveDanceSprite(actor);
+        actor.sprite.anims.stop();
+        actor.sprite.setFrame(step);
+      } else {
+        actor.sprite.anims.stop();
+        actor.sprite.setFrame(this.idleFrame(actor.sprite.texture.key, "up"));
+      }
     }
     actor.sprite.setDepth(actor.sprite.y);
   }

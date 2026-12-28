@@ -68,6 +68,22 @@ export class BootScene extends Phaser.Scene {
     this.load.spritesheet("dinner_player", "./game/dinner/seated/player.png", { frameWidth: 94, frameHeight: 138 });
     this.load.spritesheet("dinner_girl", "./game/dinner/seated/girl.png", { frameWidth: 85, frameHeight: 140 });
     this.load.spritesheet("dinner_steam", "./game/dinner/steam/steam_sheet.png", { frameWidth: 23, frameHeight: 26 });
+    // Rave finale: back-facing 4-frame dance sheets (56×70, raised-arm height).
+    (
+      [
+        "dance_hugo",
+        "dance_amelia",
+        "dance_mami",
+        "dance_saulo",
+        "dance_dash",
+        "dance_pao_dash",
+        "dance_orsy",
+        "dance_neih",
+        "dance_girl",
+      ] as const
+    ).forEach((key) => {
+      this.load.spritesheet(key, `./game/rave/${key}_sheet.png`, { frameWidth: 56, frameHeight: 70 });
+    });
   }
 
   create(): void {
@@ -149,6 +165,15 @@ export class BootScene extends Phaser.Scene {
         "dinner_player",
         "dinner_girl",
         "dinner_steam",
+        "dance_hugo",
+        "dance_amelia",
+        "dance_mami",
+        "dance_saulo",
+        "dance_dash",
+        "dance_pao_dash",
+        "dance_orsy",
+        "dance_neih",
+        "dance_girl",
       ].forEach(nearest);
       // If layered scene props failed to load from app storage, keep the pack copies ready.
       if (!this.textures.exists("scene_03_street_park_props_static_park_slide_png") && this.textures.exists("prop_playground")) {
