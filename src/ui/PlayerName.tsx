@@ -11,20 +11,43 @@ const LETTERS = [
 
 interface Props {
   onDone: (name: string) => void;
+  portrait?: string;
+  prompt?: string;
+  label?: string;
+  testId?: string;
+  valueTestId?: string;
+  letterPrefix?: string;
+  caseTestId?: string;
+  backTestId?: string;
+  okTestId?: string;
+  clean?: (value: unknown) => string;
 }
 
-export function PlayerName({ onDone }: Props) {
+export function PlayerName({
+  onDone,
+  portrait = "./game/portraits/player.png",
+  prompt,
+  label,
+  testId = "player-name",
+  valueTestId = "player-name-value",
+  letterPrefix = "player-letter",
+  caseTestId = "player-name-case",
+  backTestId = "player-name-back",
+  okTestId = "player-name-ok",
+  clean = cleanPlayerName,
+}: Props) {
   const [name, setName] = useState("");
   const [lower, setLower] = useState(false);
   const lang = store.data.lang;
   const letters = lower ? LETTERS.map((letter) => letter.toLocaleLowerCase()) : LETTERS;
+  const heading = prompt ?? (lang === "es" ? "¿Cómo te llamas?" : "What is your name?");
 
   const append = (letter: string) => {
-    setName((value) => cleanPlayerName(`${value}${letter}`));
+    setName((value) => clean(`${value}${letter}`));
   };
 
   const confirm = (value: string) => {
-    const cleaned = cleanPlayerName(value);
+    const cleaned = clean(value);
     if (!cleaned) return;
     onDone(cleaned);
   };
@@ -51,18 +74,18 @@ export function PlayerName({ onDone }: Props) {
   }, [name]);
 
   return (
-    <div className="player-name" data-testid="player-name" role="dialog" aria-label={lang === "es" ? "Tu nombre" : "Your name"}>
-      <img className="player-name-hero" src="./game/portraits/player.png" alt="" />
+    <div className="player-name" data-testid={testId} role="dialog" aria-label={label ?? heading}>
+      <img className="player-name-hero" src={portrait} alt="" />
       <div className="player-name-panel">
-        <p className="player-name-prompt">{lang === "es" ? "¿Cómo te llamas?" : "What is your name?"}</p>
-        <p className="player-name-value" data-testid="player-name-value">{name || "········"}</p>
+        <p className="player-name-prompt">{heading}</p>
+        <p className="player-name-value" data-testid={valueTestId}>{name || "········"}</p>
         <div className="player-name-grid">
           {letters.map((letter) => (
             <button
               key={letter}
               type="button"
               className="btn"
-              data-testid={`player-letter-${letter}`}
+              data-testid={`${letterPrefix}-${letter}`}
               onClick={() => append(letter)}
             >
               {letter}
@@ -73,15 +96,15 @@ export function PlayerName({ onDone }: Props) {
           <button
             type="button"
             className="btn"
-            data-testid="player-name-case"
+            data-testid={caseTestId}
             onClick={() => setLower((value) => !value)}
           >
             {lower ? "ABC" : "abc"}
           </button>
-          <button type="button" className="btn" data-testid="player-name-back" onClick={() => setName((value) => value.slice(0, -1))}>
+          <button type="button" className="btn" data-testid={backTestId} onClick={() => setName((value) => value.slice(0, -1))}>
             {lang === "es" ? "Borrar" : "Delete"}
           </button>
-          <button type="button" className="btn primary" data-testid="player-name-ok" disabled={!cleanPlayerName(name)} onClick={() => confirm(name)}>
+          <button type="button" className="btn primary" data-testid={okTestId} disabled={!clean(name)} onClick={() => confirm(name)}>
             {lang === "es" ? "Listo" : "OK"}
           </button>
         </div>
