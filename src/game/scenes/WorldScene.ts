@@ -44,6 +44,8 @@ const FEET_ORIGIN = 60 / 64;
 /** Dance sheets are 56×70 with grounded feet on row 66 (3 px bottom padding). */
 const DANCE_FEET_ORIGIN = 66 / 70;
 const RAVE_DANCE_MS = 200;
+/** Horizontal dance sway from homeX; pet homes must stay far enough that these ranges never cross. */
+const RAVE_PET_SWAY = 18;
 const RAVE_DANCE_KEYS: Record<string, string> = {
   hugo: "dance_hugo",
   amelia: "dance_amelia",
@@ -220,6 +222,14 @@ export class WorldScene extends Phaser.Scene {
             originY: actor.sprite.originY,
           })),
         raveBeat: () => ({ beat: this.raveBeat, frame: Math.floor(this.raveBeat / RAVE_DANCE_MS) % 4, rave: this.rave }),
+        nearest: () => this.nearest(),
+        facing: () => this.facing,
+        setFacing: (dir: Dir) => {
+          this.facing = dir;
+          this.player.anims.stop();
+          this.player.setFrame(this.idleFrame("player", dir));
+        },
+        ravePetBounds: () => this.debugRavePetBounds(),
         item: (item: ItemId) => store.addItem(item),
         name: (name: RescuerName) => store.setRescuerName(name),
         pet: (pet: PetId) => store.rescuePet(pet),
@@ -1030,6 +1040,71 @@ export class WorldScene extends Phaser.Scene {
     return rows.sort((a, b) => a.depth - b.depth || a.logicalY - b.logicalY);
   }
 
+  /** Dance-cycle AABB check for rave pets (sprite display bounds at homeX ± sway). */
+  private debugRavePetBounds(): {
+    sway: number;
+    pets: Array<{ id: string; homeX: number; homeY: number; w: number; h: number; leftMin: number; rightMax: number }>;
+    overlaps: Array<{ a: string; b: string; step: number }>;
+  } {
+    const pets = this.actors
+      .filter((actor) => actor.kind === "pet" && actor.sprite.visible)
+      .map((actor) => {
+        const w = actor.sprite.displayWidth;
+        const h = actor.sprite.displayHeight;
+        const ox = actor.sprite.originX;
+        const oy = actor.sprite.originY;
+        return {
+          id: actor.id,
+          homeX: actor.homeX,
+          homeY: actor.homeY,
+          w,
+          h,
+          leftMin: actor.homeX - RAVE_PET_SWAY - w * ox,
+          rightMax: actor.homeX + RAVE_PET_SWAY + w * (1 - ox),
+          ox,
+          oy,
+        };
+      });
+    const overlaps: Array<{ a: string; b: string; step: number }> = [];
+    for (let step = 0; step < 4; step += 1) {
+      const sway = step === 1 || step === 2 ? RAVE_PET_SWAY : -RAVE_PET_SWAY;
+      const bounce = step % 2 ? -4 : 0;
+      const boxes = pets.map((pet) => {
+        const x = pet.homeX + sway;
+        const y = pet.homeY + bounce;
+        return {
+          id: pet.id,
+          left: x - pet.w * pet.ox,
+          right: x + pet.w * (1 - pet.ox),
+          top: y - pet.h * pet.oy,
+          bottom: y + pet.h * (1 - pet.oy),
+        };
+      });
+      for (let i = 0; i < boxes.length; i += 1) {
+        for (let j = i + 1; j < boxes.length; j += 1) {
+          const a = boxes[i];
+          const b = boxes[j];
+          if (a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top) {
+            overlaps.push({ a: a.id, b: b.id, step });
+          }
+        }
+      }
+    }
+    return {
+      sway: RAVE_PET_SWAY,
+      pets: pets.map(({ id, homeX, homeY, w, h, leftMin, rightMax }) => ({
+        id,
+        homeX,
+        homeY,
+        w,
+        h,
+        leftMin,
+        rightMax,
+      })),
+      overlaps,
+    };
+  }
+
   private allParkPetsRescued(): boolean {
     return store.hasFlag("rescued_chispita") && store.hasFlag("rescued_nube") && store.hasFlag("rescued_koda");
   }
@@ -1210,6 +1285,8 @@ export class WorldScene extends Phaser.Scene {
       (actor) =>
         actor !== ignore &&
         !(ignore === null && this.isTrailingCompanion(actor)) &&
+        // Rave pets are talk targets on the floor — walk through their bodies to stand in front of them.
+        !(ignore === null && this.rave && actor.kind === "pet") &&
         this.overlaps(x, y, halfW, halfH, actor.sprite.x, actor.sprite.y, actor.halfW, actor.halfH),
     );
   }
@@ -1223,6 +1300,8 @@ export class WorldScene extends Phaser.Scene {
 
   /** Pets and Luna walk in the player's pocket. They must not block movement or steal E from the person or pet in front of them. */
   private isTrailingCompanion(actor: Actor): boolean {
+    // On the rave floor everyone is a stationary talk target, not a pocket follower.
+    if (this.rave) return false;
     if (this.isFollowingPet(actor)) return true;
     return actor.id === "rescuer" && store.hasFlag("rescuerNamed");
   }
@@ -1260,6 +1339,16 @@ export class WorldScene extends Phaser.Scene {
     actor.paused = true;
     actor.mode = "idle";
     this.facePlayer(actor);
+    // Snap dancers home immediately so the talk pose is stable before the next frame.
+    if (this.rave) {
+      actor.sprite.x = actor.homeX;
+      actor.sprite.y = actor.homeY;
+      actor.sprite.anims.stop();
+      if (actor.kind === "pet") {
+        actor.sprite.setFrame(this.idleFrame(actor.sprite.texture.key, actor.facing));
+      }
+      actor.sprite.setDepth(actor.sprite.y);
+    }
   }
 
   private resumeActors(): void {
@@ -1423,17 +1512,27 @@ export class WorldScene extends Phaser.Scene {
     });
   }
 
+  private facingDot(x: number, y: number): number {
+    const dx = x - this.player.x;
+    const dy = y - this.player.y;
+    const len = Math.hypot(dx, dy) || 1;
+    const fx = this.facing === "left" ? -1 : this.facing === "right" ? 1 : 0;
+    const fy = this.facing === "up" ? -1 : this.facing === "down" ? 1 : 0;
+    return (dx / len) * fx + (dy / len) * fy;
+  }
+
   private nearest(): { kind: string; id: string; x: number; y: number } | null {
     const points: Array<{ kind: string; id: string; x: number; y: number; companion: boolean }> = [];
-    this.actors.forEach((actor) =>
+    this.actors.forEach((actor) => {
+      if (!actor.sprite.visible || !actor.sprite.active) return;
       points.push({
         kind: actor.kind,
         id: actor.id,
         x: actor.sprite.x,
         y: actor.sprite.y,
         companion: this.isTrailingCompanion(actor),
-      }),
-    );
+      });
+    });
     this.pickups.forEach((pickup) =>
       points.push({ kind: "item", id: pickup.id, x: pickup.sprite.x, y: pickup.sprite.y, companion: false }),
     );
@@ -1442,25 +1541,33 @@ export class WorldScene extends Phaser.Scene {
     );
     const range = this.illustratedRoom() ? 168 : 78;
     const pick = (companion: boolean): { kind: string; id: string; x: number; y: number } | null => {
-      let bestKind = "";
-      let bestId = "";
-      let bestX = 0;
-      let bestY = 0;
-      let bestDist = range;
-      let found = false;
+      type Cand = { kind: string; id: string; x: number; y: number; dist: number; facing: number };
+      const cands: Cand[] = [];
       points.forEach((point) => {
         if (point.companion !== companion) return;
         const dist = Phaser.Math.Distance.Between(this.player.x, this.player.y, point.x, point.y);
-        if (dist < bestDist) {
-          bestDist = dist;
-          bestKind = point.kind;
-          bestId = point.id;
-          bestX = point.x;
-          bestY = point.y;
-          found = true;
-        }
+        if (dist >= range) return;
+        cands.push({
+          kind: point.kind,
+          id: point.id,
+          x: point.x,
+          y: point.y,
+          dist,
+          facing: this.facingDot(point.x, point.y),
+        });
       });
-      return found ? { kind: bestKind, id: bestId, x: bestX, y: bestY } : null;
+      if (!cands.length) return null;
+      // In the rave, prefer the nearest target in the facing cone so a neighbour does not steal the talk.
+      if (this.rave) {
+        const ahead = cands.filter((cand) => cand.facing >= 0.2);
+        const pool = ahead.length ? ahead : cands;
+        pool.sort((a, b) => a.dist - b.dist || b.facing - a.facing);
+        const best = pool[0];
+        return { kind: best.kind, id: best.id, x: best.x, y: best.y };
+      }
+      cands.sort((a, b) => a.dist - b.dist);
+      const best = cands[0];
+      return { kind: best.kind, id: best.id, x: best.x, y: best.y };
     };
     const primary = pick(false);
     const rug = this.zone.rug;
@@ -2047,25 +2154,41 @@ export class WorldScene extends Phaser.Scene {
 
   private setupRaveFloor(): void {
     const scale = this.zone.mapScale ?? 1;
-    // Pets: on the floor below the DJ stairs, in the gap ahead of the third-eye rug (y≈348).
+    // Pets: two staggered rows on the floor below the DJ stairs, ahead of the third-eye rug (y≈348).
+    // Homes span the full usable stage width so each pet's ±RAVE_PET_SWAY dance range stays private.
     const partyPets: PetId[] = ["tutuke", "mew", "isis", "sajani", "chispita", "nube", "koda", "axolux", "noctis", "byte"];
     const petSpots: Array<{ x: number; y: number }> = [
-      { x: 636, y: 334 },
-      { x: 672, y: 334 },
-      { x: 708, y: 334 },
-      { x: 744, y: 334 },
-      { x: 780, y: 334 },
-      { x: 816, y: 334 },
-      { x: 654, y: 344 },
-      { x: 700, y: 344 },
-      { x: 746, y: 344 },
-      { x: 792, y: 344 },
+      // Back row (closer to stage, still south of the stage solid at y≈274)
+      { x: 560, y: 298 }, // tutuke
+      { x: 670, y: 298 }, // isis
+      { x: 780, y: 298 }, // chispita
+      { x: 890, y: 298 }, // koda
+      { x: 1000, y: 298 }, // noctis
+      // Front row (staggered; just at the north edge of the mandala so heads clear the back row)
+      { x: 615, y: 352 }, // mew
+      { x: 725, y: 352 }, // sajani
+      { x: 835, y: 352 }, // nube
+      { x: 945, y: 352 }, // axolux
+      { x: 1045, y: 352 }, // byte
     ];
+    // Keep partyPets order for dialogue/identity, but place by the layout map above.
+    const petLayout: Record<PetId, { x: number; y: number }> = {
+      tutuke: petSpots[0],
+      isis: petSpots[1],
+      chispita: petSpots[2],
+      koda: petSpots[3],
+      noctis: petSpots[4],
+      mew: petSpots[5],
+      sajani: petSpots[6],
+      nube: petSpots[7],
+      axolux: petSpots[8],
+      byte: petSpots[9],
+    };
     partyPets.forEach((pet, index) => {
       if (!this.actors.some((actor) => actor.id === pet)) this.spawnActor(pet, pet, 768 * scale, 338 * scale, "pet", 0);
       const actor = this.actors.find((item) => item.id === pet);
       if (!actor) return;
-      const spot = petSpots[index];
+      const spot = petLayout[pet];
       const px = spot.x * scale;
       const py = spot.y * scale;
       actor.paused = true;
@@ -2076,17 +2199,17 @@ export class WorldScene extends Phaser.Scene {
       actor.homeY = py;
       actor.facing = index % 2 ? "left" : "right";
     });
-    // Crowd: stand on the circular mandala rug (north/center), clear of the south lotus ring.
+    // Crowd: on the mandala rug, nudged south so the front pet row keeps walk/talk clearance.
     const crowd: Array<{ id: string; x: number; y: number }> = [
-      { id: "hugo", x: 700, y: 400 },
-      { id: "amelia", x: 780, y: 400 },
-      { id: "mami", x: 640, y: 435 },
-      { id: "saulo", x: 840, y: 435 },
-      { id: "dash", x: 680, y: 465 },
-      { id: "pao", x: 800, y: 465 },
-      { id: "orsy", x: 625, y: 490 },
-      { id: "neih", x: 855, y: 490 },
-      { id: "rescuer", x: 740, y: 480 },
+      { id: "hugo", x: 700, y: 445 },
+      { id: "amelia", x: 780, y: 445 },
+      { id: "mami", x: 640, y: 480 },
+      { id: "saulo", x: 840, y: 480 },
+      { id: "dash", x: 680, y: 510 },
+      { id: "pao", x: 800, y: 510 },
+      { id: "orsy", x: 625, y: 535 },
+      { id: "neih", x: 855, y: 535 },
+      { id: "rescuer", x: 740, y: 525 },
     ];
     this.raveBeat = 0;
     crowd.forEach((spot) => {
@@ -2969,8 +3092,26 @@ export class WorldScene extends Phaser.Scene {
 
   private updateRaveDance(actor: Actor, dt: number): void {
     if (!actor.sprite.visible || actor.id === "dax") return;
+    // Hold still while the player talks to this dancer, then resume on resumeActors().
+    if (actor.paused || this.talkingTo === actor.id) {
+      actor.sprite.x = actor.homeX;
+      actor.sprite.y = actor.homeY;
+      actor.sprite.anims.stop();
+      if (actor.kind === "pet") {
+        actor.sprite.setFrame(this.idleFrame(actor.sprite.texture.key, actor.facing));
+      } else {
+        const danceKey = this.raveDanceKey(actor.id);
+        if (danceKey && this.textures.exists(danceKey) && actor.sprite.texture.key === danceKey) {
+          actor.sprite.setFrame(this.raveDanceFrame());
+        } else {
+          actor.sprite.setFrame(this.idleFrame(actor.sprite.texture.key, actor.facing));
+        }
+      }
+      actor.sprite.setDepth(actor.sprite.y);
+      return;
+    }
     const step = this.raveDanceFrame();
-    const sway = step === 1 || step === 2 ? 18 : -18;
+    const sway = step === 1 || step === 2 ? RAVE_PET_SWAY : -RAVE_PET_SWAY;
     if (actor.kind === "pet") {
       const targetX = actor.homeX + sway;
       const dx = targetX - actor.sprite.x;
