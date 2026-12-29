@@ -233,6 +233,18 @@ export class WorldScene extends Phaser.Scene {
         pathClear: (x: number, y: number) => this.playerPathClear(x, y),
         partyFloor: () => this.debugPartyFloor(),
         arrangeParty: () => this.arrangePartyOnArrival(),
+        visibleSprites: () => this.debugVisibleSprites(),
+        camera: () => {
+          const cam = this.cameras.main;
+          return {
+            scrollX: cam.scrollX,
+            scrollY: cam.scrollY,
+            zoom: cam.zoom,
+            width: cam.width,
+            height: cam.height,
+            worldView: { x: cam.worldView.x, y: cam.worldView.y, w: cam.worldView.width, h: cam.worldView.height },
+          };
+        },
         spots: () => this.zone.spots.map((spot) => ({ ...spot })),
         briefing: () => ({
           es: storyLines.dreamBriefing.es.map((line) => line.text),
@@ -800,34 +812,85 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private directionFrames(char: string, dir: Dir): number[] {
+    // Koda sheet: columns labeled left/right in the manifest are drawn the other way.
+    if (char === "koda" || char === "koda_fly") {
+      const swapped: Dir = dir === "left" ? "right" : dir === "right" ? "left" : dir;
+      if (char === "koda_fly") {
+        const base = { down: 0, up: 3, left: 6, right: 9 }[swapped];
+        return [base];
+      }
+      const frames = this.cleanManifest().characters.koda?.frames[swapped];
+      return frames && frames.length > 0 ? frames : [0];
+    }
     const frames = this.cleanManifest().characters[char]?.frames[dir];
     return frames && frames.length > 0 ? frames : [0];
   }
 
   private walkFrames(char: string, dir: Dir): number[] {
+    if (char === "koda" || char === "koda_fly") {
+      const swapped: Dir = dir === "left" ? "right" : dir === "right" ? "left" : dir;
+      if (char === "koda_fly") {
+        const base = { down: 0, up: 3, left: 6, right: 9 }[swapped];
+        return [base, base + 1, base + 2];
+      }
+      const walk = this.cleanManifest().characters.koda?.walk?.[swapped];
+      if (walk && walk.length > 0) return walk;
+      return this.directionFrames(char, dir);
+    }
     const walk = this.cleanManifest().characters[char]?.walk?.[dir];
     if (walk && walk.length > 0) return walk;
     return this.directionFrames(char, dir);
   }
 
   private idleFrame(char: string, dir: Dir): number {
-    if (char === "koda_fly") return { down: 0, up: 3, left: 6, right: 9 }[dir];
     return this.directionFrames(char, dir)[0];
   }
 
   private ensureKodaFlyAnims(): void {
-    const bases = { down: 0, up: 3, left: 6, right: 9 };
     DIRS.forEach((dir) => {
       const key = `koda_fly-${dir}`;
-      if (this.anims.exists(key)) return;
-      const base = bases[dir];
+      if (this.anims.exists(key)) this.anims.remove(key);
+      const frames = this.walkFrames("koda_fly", dir);
       this.anims.create({
         key,
-        frames: [base, base + 1, base + 2].map((frame) => ({ key: "koda_fly", frame })),
+        frames: frames.map((frame) => ({ key: "koda_fly", frame })),
         frameRate: 8,
         repeat: -1,
       });
     });
+  }
+
+  private ensureAnims(char: string): void {
+    DIRS.forEach((dir) => {
+      const key = `${char}-${dir}`;
+      if (this.anims.exists(key)) {
+        // Koda side columns were remapped — rebuild so stale left/right clips cannot linger.
+        if (char === "koda") this.anims.remove(key);
+        else return;
+      }
+      const frames = PET_CONTENT_H[char] ? this.walkFrames(char, dir) : this.directionFrames(char, dir);
+      this.anims.create({
+        key,
+        frames: frames.map((frame) => ({ key: char, frame })),
+        frameRate: PET_CONTENT_H[char] ? 8 : frames.length > 2 ? 7 : 4,
+        repeat: -1,
+      });
+    });
+  }
+
+  /** Koda keeps the last left/right when moving mostly vertical so side views do not flicker. */
+  private facingFromDelta(actor: Actor, dx: number, dy: number): Dir {
+    if (actor.id === "koda") {
+      // While the player walks only up/down, keep Koda's last side — slot chase would otherwise flicker L/R.
+      if ((this.facing === "up" || this.facing === "down") && (actor.facing === "left" || actor.facing === "right")) {
+        return actor.facing;
+      }
+      if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 2) return dx < 0 ? "left" : "right";
+      if (actor.facing === "left" || actor.facing === "right") return actor.facing;
+      return dx < 0 ? "left" : "right";
+    }
+    if (Math.abs(dx) > Math.abs(dy)) return dx < 0 ? "left" : "right";
+    return dy < 0 ? "up" : "down";
   }
 
   private parkPetFollows(id: string): boolean {
@@ -894,26 +957,85 @@ export class WorldScene extends Phaser.Scene {
     });
   }
 
+  /** Every visible GameObject with a texture — logical pos vs camera-space rendered bounds. */
+  private debugVisibleSprites(): Array<{
+    name: string;
+    tex: string;
+    frame: string | number;
+    logicalX: number;
+    logicalY: number;
+    depth: number;
+    visible: boolean;
+    active: boolean;
+    flipX: boolean;
+    screenX: number;
+    screenY: number;
+    screenW: number;
+    screenH: number;
+    actorId: string | null;
+  }> {
+    const cam = this.cameras.main;
+    const rows: Array<{
+      name: string;
+      tex: string;
+      frame: string | number;
+      logicalX: number;
+      logicalY: number;
+      depth: number;
+      visible: boolean;
+      active: boolean;
+      flipX: boolean;
+      screenX: number;
+      screenY: number;
+      screenW: number;
+      screenH: number;
+      actorId: string | null;
+    }> = [];
+    const zoom = cam.zoom;
+    const view = cam.worldView;
+    const project = (wx: number, wy: number) => ({
+      x: (wx - view.x) * zoom,
+      y: (wy - view.y) * zoom,
+    });
+    this.children.each((child) => {
+      const any = child as Phaser.GameObjects.Sprite & Phaser.GameObjects.Image;
+      if (!any || typeof any.getBounds !== "function") return;
+      if (!("texture" in any) || !any.texture) return;
+      if (!any.visible || !any.active) return;
+      const tex = any.texture.key;
+      if (!tex || tex === "__MISSING" || tex === "__DEFAULT") return;
+      const bounds = any.getBounds();
+      const tl = project(bounds.x, bounds.y);
+      const br = project(bounds.right, bounds.bottom);
+      const actor = this.actors.find((item) => item.sprite === any);
+      const isPlayer = this.player === any;
+      rows.push({
+        name: any.name || tex,
+        tex,
+        frame: any.frame?.name ?? (any.frame as { sourceIndex?: number } | undefined)?.sourceIndex ?? 0,
+        logicalX: any.x,
+        logicalY: any.y,
+        depth: any.depth,
+        visible: any.visible,
+        active: any.active,
+        flipX: Boolean(any.flipX),
+        screenX: tl.x,
+        screenY: tl.y,
+        screenW: br.x - tl.x,
+        screenH: br.y - tl.y,
+        actorId: isPlayer ? "player" : actor?.id ?? null,
+      });
+      return true;
+    });
+    return rows.sort((a, b) => a.depth - b.depth || a.logicalY - b.logicalY);
+  }
+
   private allParkPetsRescued(): boolean {
     return store.hasFlag("rescued_chispita") && store.hasFlag("rescued_nube") && store.hasFlag("rescued_koda");
   }
 
   private storyAlreadyPastRescue(): boolean {
     return store.hasFlag("returnedWithChispita") || store.hasFlag("dreamEntered") || store.hasFlag("hypnosisDone") || store.data.finaleSeen;
-  }
-
-  private ensureAnims(char: string): void {
-    DIRS.forEach((dir) => {
-      const key = `${char}-${dir}`;
-      if (this.anims.exists(key)) return;
-      const frames = PET_CONTENT_H[char] ? this.walkFrames(char, dir) : this.directionFrames(char, dir);
-      this.anims.create({
-        key,
-        frames: frames.map((frame) => ({ key: char, frame })),
-        frameRate: PET_CONTENT_H[char] ? 8 : frames.length > 2 ? 7 : 4,
-        repeat: -1,
-      });
-    });
   }
 
   private safeSpawn(x: number, y: number, width: number, height: number): { x: number; y: number } {
@@ -1125,9 +1247,10 @@ export class WorldScene extends Phaser.Scene {
   private facePlayer(actor: Actor): void {
     const dx = this.player.x - actor.sprite.x;
     const dy = this.player.y - actor.sprite.y;
-    actor.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : dy < 0 ? "up" : "down";
+    actor.facing = this.facingFromDelta(actor, dx, dy);
     actor.sprite.anims.stop();
-    actor.sprite.setFrame(this.idleFrame(actor.sprite.texture.key, actor.facing));
+    const tex = actor.sprite.texture.key === "koda_fly" ? "koda_fly" : actor.sprite.texture.key;
+    actor.sprite.setFrame(this.idleFrame(tex, actor.facing));
   }
 
   private pauseActor(id: string): void {
@@ -1743,7 +1866,7 @@ export class WorldScene extends Phaser.Scene {
           finish();
           return;
         }
-        actor.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : dy < 0 ? "up" : "down";
+        actor.facing = this.facingFromDelta(actor, dx, dy);
         const travel = Math.min(speed / 60, dist);
         const nx = actor.sprite.x + (dx / dist) * travel;
         const ny = actor.sprite.y + (dy / dist) * travel;
@@ -2876,9 +2999,15 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private followPlayer(actor: Actor, dt: number): void {
+    // Hold still only while the player has not moved — cancel as soon as they walk so
+    // the party is not left frozen near the door/façade while the camera follows south.
     if (this.time.now < this.partySettleUntil) {
-      actor.sprite.setDepth(actor.sprite.y);
-      return;
+      const moved = this.trail.length > 1 && Math.hypot(this.player.x - this.trail[0].x, this.player.y - this.trail[0].y) > 18;
+      if (!moved) {
+        actor.sprite.setDepth(actor.sprite.y);
+        return;
+      }
+      this.partySettleUntil = 0;
     }
     const ids = this.followerIds();
     const index = Math.max(0, ids.indexOf(actor.id));
@@ -2924,7 +3053,7 @@ export class WorldScene extends Phaser.Scene {
     if (!moved && Math.hypot(actor.sprite.x - this.player.x, actor.sprite.y - this.player.y) > 280) {
       this.recoverFollower(actor, slot);
     }
-    actor.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : dy < 0 ? "up" : "down";
+    actor.facing = this.facingFromDelta(actor, dx, dy);
     if (actor.id === "koda") {
       this.ensureKodaFlyAnims();
       if (actor.sprite.texture.key !== "koda_fly") {
@@ -3559,11 +3688,20 @@ export class WorldScene extends Phaser.Scene {
           finish();
           return;
         }
-        actor.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : dy < 0 ? "up" : "down";
+        actor.facing = this.facingFromDelta(actor, dx, dy);
         const travel = Math.min(speed / 60, dist);
         actor.sprite.x += (dx / dist) * travel;
         actor.sprite.y += (dy / dist) * travel;
-        actor.sprite.anims.play(`${actor.sprite.texture.key}-${actor.facing}`, true);
+        if (actor.id === "koda") {
+          this.ensureKodaFlyAnims();
+          if (actor.sprite.texture.key !== "koda_fly") {
+            actor.sprite.setTexture("koda_fly", this.idleFrame("koda_fly", actor.facing));
+            actor.sprite.setScale(this.scaleFor("koda"));
+          }
+          actor.sprite.anims.play(`koda_fly-${actor.facing}`, true);
+        } else {
+          actor.sprite.anims.play(`${actor.sprite.texture.key}-${actor.facing}`, true);
+        }
         actor.sprite.setDepth(actor.sprite.y);
         this.time.delayedCall(16, step);
       };
