@@ -3365,10 +3365,10 @@ export const SCENES: Record<string, SceneDef> = {
         "phase": 0,
         "solids": [
           {
-            "x": 679,
-            "y": 542,
-            "w": 178,
-            "h": 60
+            "x": 710,
+            "y": 558,
+            "w": 116,
+            "h": 36
           }
         ]
       },
@@ -3449,10 +3449,10 @@ export const SCENES: Record<string, SceneDef> = {
         "phase": 2,
         "solids": [
           {
-            "x": 117,
-            "y": 621,
-            "w": 92,
-            "h": 33
+            "x": 132,
+            "y": 632,
+            "w": 54,
+            "h": 22
           }
         ]
       },
@@ -3470,10 +3470,10 @@ export const SCENES: Record<string, SceneDef> = {
         "phase": 3,
         "solids": [
           {
-            "x": 1263,
-            "y": 664,
-            "w": 97,
-            "h": 36
+            "x": 1280,
+            "y": 678,
+            "w": 56,
+            "h": 22
           }
         ]
       },
@@ -3512,10 +3512,10 @@ export const SCENES: Record<string, SceneDef> = {
         "phase": 0,
         "solids": [
           {
-            "x": 1156,
-            "y": 707,
-            "w": 86,
-            "h": 27
+            "x": 1164,
+            "y": 714,
+            "w": 70,
+            "h": 18
           }
         ]
       },

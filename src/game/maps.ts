@@ -389,8 +389,8 @@ export const ZONES: Record<ZoneId, ZoneMap> = {
     npcs: [],
     pets: [
       { id: "axolux", x: 133, y: 533 },
-      // East bright plateau: old (1400,200) sat on near-black void so the owl was invisible.
-      { id: "noctis", x: 1318, y: 738 },
+      // East plateau open grass: inland of the cliff rim, clear of bench/crystals.
+      { id: "noctis", x: 1205, y: 698 },
       { id: "byte", x: 1067, y: 533 },
     ],
     items: [],

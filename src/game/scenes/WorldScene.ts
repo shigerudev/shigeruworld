@@ -1515,6 +1515,33 @@ export class WorldScene extends Phaser.Scene {
     store.setDreamPetPos(id, { x: actor.sprite.x / scale, y: actor.sprite.y / scale });
   }
 
+  /** Keep dream archetypes on reachable floor (never rim/void/water). */
+  private snapDreamArchetypesToFloor(): void {
+    if (this.zone.id !== "dream" || !this.player) return;
+    for (const id of ARCHETYPES) {
+      const actor = this.actors.find((item) => item.id === id);
+      if (!actor) continue;
+      const solid = this.solidBodyFor(actor.sprite.texture.key, "pet");
+      const blockedHere = this.hitsSolid(actor.sprite.x, actor.sprite.y, solid.halfW, solid.halfH);
+      const reachable = !blockedHere && this.playerPathClear(actor.sprite.x, actor.sprite.y);
+      if (reachable) continue;
+      const home = this.zone.pets.find((pet) => pet.id === id);
+      const target = home ?? { x: actor.homeX, y: actor.homeY };
+      const spot = this.freeSpot(target.x, target.y, actor.sprite.texture.key, "pet");
+      let land = spot;
+      if (!this.playerPathClear(land.x, land.y)) {
+        const rescue = this.findWalkableNear(this.player.x, this.player.y, actor, 900);
+        if (rescue) land = rescue;
+      }
+      actor.sprite.x = land.x;
+      actor.sprite.y = land.y;
+      actor.sprite.setDepth(land.y);
+      actor.homeX = land.x;
+      actor.homeY = land.y;
+      this.persistDreamPetPos(id);
+    }
+  }
+
   private reachableFleeSpot(actor: Actor): { x: number; y: number } {
     const park = this.zone.id === "street";
     const dream = this.zone.id === "dream";
@@ -1549,9 +1576,12 @@ export class WorldScene extends Phaser.Scene {
     return fallback;
   }
 
-  /** Coarse terrain/solid flood from the player so fled pets stay reachable (ignores actors). */
+  /**
+   * Terrain/solid flood using the real player body so flee/path checks match walking.
+   * Dream uses a finer step so pond water and thin bridges cannot be skipped.
+   */
   private playerPathClear(tx: number, ty: number): boolean {
-    const step = 48;
+    const step = this.zone.id === "dream" ? 16 : 48;
     const solid = this.solidBodyFor("player", "npc");
     const walkable = (x: number, y: number) => {
       const { w, h } = zoneSize(this.zone);
@@ -1561,20 +1591,23 @@ export class WorldScene extends Phaser.Scene {
     const key = (x: number, y: number) => `${Math.round(x / step)},${Math.round(y / step)}`;
     const goals = new Set<string>([key(tx, ty)]);
     // Accept standing beside the target so a pet body on the cell does not fail the check.
+    const beside = this.zone.id === "dream" ? 24 : 36;
     for (const [dx, dy] of [
-      [0, 36],
-      [36, 0],
-      [-36, 0],
-      [0, -36],
+      [0, beside],
+      [beside, 0],
+      [-beside, 0],
+      [0, -beside],
     ] as const) {
-      goals.add(key(tx + dx, ty + dy));
+      if (walkable(tx + dx, ty + dy)) goals.add(key(tx + dx, ty + dy));
     }
+    if (!walkable(this.player.x, this.player.y)) return false;
     const start = key(this.player.x, this.player.y);
     if (goals.has(start)) return true;
     const seen = new Set<string>([start]);
     const queue: Array<{ x: number; y: number }> = [{ x: this.player.x, y: this.player.y }];
     let guard = 0;
-    while (queue.length && guard < 20000) {
+    const guardLimit = this.zone.id === "dream" ? 80000 : 20000;
+    while (queue.length && guard < guardLimit) {
       guard += 1;
       const cur = queue.shift()!;
       for (const [dx, dy] of [
@@ -2317,11 +2350,20 @@ export class WorldScene extends Phaser.Scene {
       this.zone.pets.forEach((pet) => {
         if (store.data.pets.includes(pet.id)) return;
         const saved = store.data.dreamPetPos[pet.id as "axolux" | "noctis" | "byte"];
-        const x = saved ? saved.x * scale : pet.x;
-        const y = saved ? saved.y * scale : pet.y;
+        // pet.x is already world-scaled via activeZone; dreamPetPos is stored in map pixels.
+        let x = saved ? saved.x * scale : pet.x;
+        let y = saved ? saved.y * scale : pet.y;
+        const solid = this.solidBodyFor(pet.id, "pet");
+        // Snap invalid saves / rim spawns onto real walkable floor.
+        if (this.hitsSolid(x, y, solid.halfW, solid.halfH)) {
+          const rescue = this.freeSpot(pet.x, pet.y, pet.id, "pet");
+          x = rescue.x;
+          y = rescue.y;
+        }
         // Light wander so fled/home spots stay findable; following clears wander on contact.
         this.spawnActor(pet.id, pet.id, x, y, "pet", Math.round(openWander * 0.35));
       });
+      this.snapDreamArchetypesToFloor();
     }
     if (store.data.following && (this.zone.id === "street" || this.zone.id === "apartment" || this.zone.id === "mami" || this.zone.id === "brossnet" || this.zone.id === "capitol")) {
       if (!this.actors.some((actor) => actor.id === store.data.following)) {
