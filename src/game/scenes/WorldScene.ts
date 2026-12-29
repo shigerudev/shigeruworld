@@ -104,6 +104,14 @@ export class WorldScene extends Phaser.Scene {
   private raveBeat = 0;
   /** Dream archetype currently trailing the player until item outcome. */
   private dreamFollower: PetId | null = null;
+  /** Blocks re-entrant interact / door exits while an archetype item+flee resolves. */
+  private petActionLock = false;
+  /** Bumped to cancel a superseded flee mid-run. */
+  private fleeSeq = 0;
+  /** Last landed flee spot per pet so the next flee never picks the same cell. */
+  private lastFleePos: Partial<Record<PetId, { x: number; y: number }>> = {};
+  /** Y-sorted scene props that can hide a pet drawn behind them. */
+  private sceneOccluders: Array<{ x: number; y: number; w: number; h: number; baseline: number }> = [];
   private portals: Array<{
     body: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image;
     upper: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image;
@@ -263,6 +271,102 @@ export class WorldScene extends Phaser.Scene {
           es: storyLines.dreamBriefing.es.map((line) => line.text),
           en: storyLines.dreamBriefing.en.map((line) => line.text),
         }),
+        petDebug: (id: PetId) => {
+          const actor = this.actors.find((item) => item.id === id);
+          if (!actor) return { missing: true };
+          const scale = this.zone.mapScale ?? 1;
+          const solid = this.solidBodyFor(actor.sprite.texture.key, "pet");
+          const tweens = this.tweens.getTweensOf(actor.sprite);
+          return {
+            missing: false,
+            id: actor.id,
+            x: actor.sprite.x,
+            y: actor.sprite.y,
+            mapX: actor.sprite.x / scale,
+            mapY: actor.sprite.y / scale,
+            homeX: actor.homeX,
+            homeY: actor.homeY,
+            visible: actor.sprite.visible,
+            active: actor.sprite.active,
+            alpha: actor.sprite.alpha,
+            depth: actor.sprite.depth,
+            paused: actor.paused,
+            wander: actor.wander,
+            facing: actor.facing,
+            tex: actor.sprite.texture.key,
+            frame: Number(actor.sprite.frame.name),
+            dreamFollower: this.dreamFollower,
+            following: store.data.following,
+            dreamPetPos: store.data.dreamPetPos[id as "axolux" | "noctis" | "byte"] ?? null,
+            blockedHere: this.blocked(actor.sprite.x, actor.sprite.y, actor),
+            hitsSolid: this.hitsSolid(actor.sprite.x, actor.sprite.y, solid.halfW, solid.halfH),
+            pathClear: this.playerPathClear(actor.sprite.x, actor.sprite.y),
+            tweenCount: tweens.length,
+            tweenActive: tweens.some((tw) => tw.isPlaying()),
+          };
+        },
+        fleeProbe: (id: PetId) => {
+          const actor = this.actors.find((item) => item.id === id);
+          if (!actor) return { missing: true };
+          const dream = this.zone.id === "dream";
+          const step = dream ? 96 : 72;
+          const near = dream ? 720 : 520;
+          const far = dream ? 480 : 320;
+          const collect = (minAway: number) => {
+            const { w, h } = zoneSize(this.zone);
+            const options: Array<{ x: number; y: number; away: number }> = [];
+            const minY = dream ? 120 : 80;
+            const maxY = h - 40;
+            for (let y = minY; y < maxY; y += step) {
+              for (let x = 80; x < w - 40; x += step) {
+                const away = Math.hypot(x - actor.sprite.x, y - actor.sprite.y);
+                if (away < minAway) continue;
+                if (Math.hypot(x - this.player.x, y - this.player.y) < (dream ? 240 : 180)) continue;
+                if (this.blocked(x, y, actor)) continue;
+                if (!this.playerCanStandNear(x, y)) continue;
+                if (dream && !this.playerPathClear(x, y)) continue;
+                options.push({ x, y, away });
+              }
+            }
+            return options;
+          };
+          const nearOpts = collect(near);
+          const farOpts = nearOpts.length ? nearOpts : collect(far);
+          return {
+            player: { x: this.player.x, y: this.player.y },
+            pet: { x: actor.sprite.x, y: actor.sprite.y },
+            nearCount: nearOpts.length,
+            farCount: farOpts.length,
+            sample: farOpts.slice(0, 5),
+          };
+        },
+        snapDreamPets: () => this.snapDreamArchetypesToFloor(),
+        lastFleePos: () => ({ ...this.lastFleePos }),
+        petActionLock: () => this.petActionLock,
+        simulateFleeSpot: (id: PetId) => {
+          const actor = this.actors.find((item) => item.id === id);
+          if (!actor) return null;
+          return this.reachableFleeSpot(actor);
+        },
+        /** Instant flee land for batch validation (skips the walk tween). */
+        landFlee: (id: PetId) => {
+          const actor = this.actors.find((item) => item.id === id);
+          if (!actor?.sprite?.active) return null;
+          if (this.dreamFollower === id) this.dreamFollower = null;
+          const spot = this.reachableFleeSpot(actor);
+          const land = this.resolveFleeLand(actor, spot);
+          actor.sprite.setVisible(true).setAlpha(1);
+          actor.sprite.x = land.x;
+          actor.sprite.y = land.y;
+          actor.sprite.setDepth(land.y);
+          actor.homeX = land.x;
+          actor.homeY = land.y;
+          actor.wander = this.zone.id === "dream" ? 48 : actor.wander;
+          actor.paused = false;
+          this.lastFleePos[id] = { x: land.x, y: land.y };
+          this.persistDreamPetPos(id);
+          return { spot, land };
+        },
       };
     }
   }
@@ -371,6 +475,7 @@ export class WorldScene extends Phaser.Scene {
     this.actors = [];
     this.pickups = [];
     this.portals = [];
+    this.sceneOccluders = [];
     this.leafTimers.forEach((timer) => timer.remove(false));
     this.leafTimers = [];
     this.children.removeAll(true);
@@ -543,7 +648,43 @@ export class WorldScene extends Phaser.Scene {
         placement.depth ??
         (placement.role === "tabletop" ? placement.baseline * scale + 2 : placement.baseline * scale);
       this.addSceneSprite(placement, scale, depth);
+      // Tall y-sorted props hide anything drawn behind them (lower depth / north of baseline).
+      if (placement.role === "ysort" && placement.h >= 40) {
+        this.sceneOccluders.push({
+          x: placement.x * scale,
+          y: placement.y * scale,
+          w: placement.w * scale,
+          h: placement.h * scale,
+          baseline: placement.baseline * scale,
+        });
+      }
     });
+  }
+
+  /** True when a foot-position would render underneath a taller y-sorted prop. */
+  private isOccludedAt(x: number, y: number): boolean {
+    // Generous pet footprint so "just beside" a tall sprite still counts as hidden.
+    const halfW = 40;
+    const height = 56;
+    const left = x - halfW;
+    const top = y - height;
+    const right = x + halfW;
+    const bottom = y;
+    // Inflate prop bounds slightly — authored boxes are tighter than the painted pixels.
+    const pad = 12;
+    for (const prop of this.sceneOccluders) {
+      if (prop.baseline <= y + 2) continue;
+      if (
+        right < prop.x - pad ||
+        left > prop.x + prop.w + pad ||
+        bottom < prop.y - pad ||
+        top > prop.y + prop.h + pad
+      ) {
+        continue;
+      }
+      return true;
+    }
+    return false;
   }
 
   /** Park sandbox is ground. Keep it small, walkable, and under every character. */
@@ -1602,6 +1743,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private async interact(): Promise<void> {
+    if (this.petActionLock || this.transitioning) return;
     const target = this.nearest();
     if (!target) return;
     this.playSfx("sfx_ui_select", 0.5);
@@ -1777,30 +1919,62 @@ export class WorldScene extends Phaser.Scene {
   private async fleePet(id: PetId): Promise<void> {
     if (this.dreamFollower === id) this.dreamFollower = null;
     const actor = this.actors.find((item) => item.id === id);
-    if (!actor) return;
-    const spot = this.reachableFleeSpot(actor);
-    actor.paused = true;
-    actor.wander = 0;
-    await this.runActorTo(actor, spot.x, spot.y, 260);
-    const land = !this.blocked(spot.x, spot.y, actor) ? spot : this.freeSpot(spot.x, spot.y, actor.sprite.texture.key, "pet");
-    if (!this.blocked(land.x, land.y, actor)) {
+    if (!actor?.sprite?.active) return;
+    const nestedLock = this.petActionLock;
+    this.petActionLock = true;
+    const seq = ++this.fleeSeq;
+    try {
+      actor.paused = true;
+      actor.wander = 0;
+      actor.sprite.setVisible(true).setAlpha(1);
+      const spot = this.reachableFleeSpot(actor);
+      // Face the flee direction so the player sees which way they leave.
+      actor.facing = this.facingFromDelta(actor, spot.x - actor.sprite.x, spot.y - actor.sprite.y);
+      actor.sprite.anims.play(`${actor.sprite.texture.key}-${actor.facing}`, true);
+      await this.runActorTo(actor, spot.x, spot.y, 280);
+      if (seq !== this.fleeSeq || !actor.sprite?.active) return;
+      const land = this.resolveFleeLand(actor, spot);
+      actor.sprite.setVisible(true).setAlpha(1);
       actor.sprite.x = land.x;
       actor.sprite.y = land.y;
       actor.sprite.setDepth(land.y);
-    } else {
-      // Last resort: spiral search for any walkable cell near the intended flee spot.
-      const rescue = this.findWalkableNear(spot.x, spot.y, actor, 420);
-      if (rescue) {
-        actor.sprite.x = rescue.x;
-        actor.sprite.y = rescue.y;
-        actor.sprite.setDepth(rescue.y);
-      }
+      actor.homeX = land.x;
+      actor.homeY = land.y;
+      actor.wander = this.zone.id === "dream" ? 48 : actor.wander;
+      actor.paused = false;
+      this.lastFleePos[id] = { x: land.x, y: land.y };
+      this.persistDreamPetPos(id);
+    } finally {
+      if (!nestedLock) this.petActionLock = false;
     }
-    actor.homeX = actor.sprite.x;
-    actor.homeY = actor.sprite.y;
-    actor.wander = this.zone.id === "dream" ? 48 : actor.wander;
-    actor.paused = false;
-    this.persistDreamPetPos(id);
+  }
+
+  /** Final flee cell: intended spot if valid, else a reachable rescue — never a void/island/under a prop. */
+  private resolveFleeLand(actor: Actor, spot: { x: number; y: number }): { x: number; y: number } {
+    const dream = this.zone.id === "dream";
+    const usable = (x: number, y: number) => {
+      if (this.blocked(x, y, actor)) return false;
+      if (dream && !this.playerPathClear(x, y)) return false;
+      if (!this.playerCanStandNear(x, y)) return false;
+      if (dream && this.isOccludedAt(x, y)) return false;
+      return true;
+    };
+    if (usable(spot.x, spot.y)) return spot;
+    const nearSpot = this.findWalkableNear(spot.x, spot.y, actor, 520);
+    if (nearSpot && usable(nearSpot.x, nearSpot.y)) return nearSpot;
+    const nearPlayer = this.findWalkableNear(this.player.x, this.player.y, actor, 900);
+    if (nearPlayer && usable(nearPlayer.x, nearPlayer.y)) {
+      // Still keep some distance from the player when possible.
+      const away = Math.hypot(nearPlayer.x - this.player.x, nearPlayer.y - this.player.y);
+      if (away >= (dream ? 200 : 120)) return nearPlayer;
+    }
+    const home = this.zone.pets.find((pet) => pet.id === actor.id);
+    if (home && usable(home.x, home.y)) return { x: home.x, y: home.y };
+    if (home) {
+      const rescued = this.findWalkableNear(home.x, home.y, actor, 600);
+      if (rescued) return rescued;
+    }
+    return { x: actor.sprite.x, y: actor.sprite.y };
   }
 
   private findWalkableNear(x: number, y: number, actor: Actor, radius: number): { x: number; y: number } | null {
@@ -1811,6 +1985,8 @@ export class WorldScene extends Phaser.Scene {
         const ny = y + Math.sin(rad) * r;
         if (this.blocked(nx, ny, actor)) continue;
         if (this.zone.id === "dream" && !this.playerPathClear(nx, ny)) continue;
+        if (!this.playerCanStandNear(nx, ny)) continue;
+        if (this.zone.id === "dream" && this.isOccludedAt(nx, ny)) continue;
         return { x: nx, y: ny };
       }
     }
@@ -1821,27 +1997,46 @@ export class WorldScene extends Phaser.Scene {
     if (this.zone.id !== "dream") return;
     if (id !== "axolux" && id !== "noctis" && id !== "byte") return;
     const actor = this.actors.find((item) => item.id === id);
-    if (!actor) return;
+    if (!actor?.sprite?.active) return;
     const scale = this.zone.mapScale ?? 1;
     store.setDreamPetPos(id, { x: actor.sprite.x / scale, y: actor.sprite.y / scale });
   }
 
-  /** Keep dream archetypes on reachable floor (never rim/void/water). */
+  /** Keep dream archetypes visible on reachable floor (never rim/void/water/hidden). */
   private snapDreamArchetypesToFloor(): void {
-    if (this.zone.id !== "dream" || !this.player) return;
+    if (this.zone.id !== "dream" || !this.player || this.rave) return;
+    const scale = this.zone.mapScale ?? 1;
     for (const id of ARCHETYPES) {
-      const actor = this.actors.find((item) => item.id === id);
-      if (!actor) continue;
+      if (store.data.pets.includes(id)) continue;
+      let actor = this.actors.find((item) => item.id === id);
+      if (!actor?.sprite?.active) {
+        const home = this.zone.pets.find((pet) => pet.id === id);
+        if (!home) continue;
+        const openWander = Math.round(64 * scale * 0.72 * 0.35);
+        this.spawnActor(id, id, home.x, home.y, "pet", openWander);
+        actor = this.actors.find((item) => item.id === id);
+        if (!actor) continue;
+      }
+      actor.sprite.setVisible(true).setAlpha(1);
       const solid = this.solidBodyFor(actor.sprite.texture.key, "pet");
       const blockedHere = this.hitsSolid(actor.sprite.x, actor.sprite.y, solid.halfW, solid.halfH);
-      const reachable = !blockedHere && this.playerPathClear(actor.sprite.x, actor.sprite.y);
-      if (reachable) continue;
+      const occluded = this.isOccludedAt(actor.sprite.x, actor.sprite.y);
+      const reachable =
+        !blockedHere &&
+        !occluded &&
+        this.playerPathClear(actor.sprite.x, actor.sprite.y) &&
+        this.playerCanStandNear(actor.sprite.x, actor.sprite.y);
+      if (reachable) {
+        this.persistDreamPetPos(id);
+        continue;
+      }
       const home = this.zone.pets.find((pet) => pet.id === id);
       const target = home ?? { x: actor.homeX, y: actor.homeY };
-      const spot = this.freeSpot(target.x, target.y, actor.sprite.texture.key, "pet");
-      let land = spot;
-      if (!this.playerPathClear(land.x, land.y)) {
-        const rescue = this.findWalkableNear(this.player.x, this.player.y, actor, 900);
+      let land = this.freeSpot(target.x, target.y, actor.sprite.texture.key, "pet");
+      if (!this.playerPathClear(land.x, land.y) || !this.playerCanStandNear(land.x, land.y)) {
+        const rescue =
+          this.findWalkableNear(target.x, target.y, actor, 700) ??
+          this.findWalkableNear(this.player.x, this.player.y, actor, 900);
         if (rescue) land = rescue;
       }
       actor.sprite.x = land.x;
@@ -1849,6 +2044,7 @@ export class WorldScene extends Phaser.Scene {
       actor.sprite.setDepth(land.y);
       actor.homeX = land.x;
       actor.homeY = land.y;
+      this.lastFleePos[id] = { x: land.x, y: land.y };
       this.persistDreamPetPos(id);
     }
   }
@@ -1857,7 +2053,9 @@ export class WorldScene extends Phaser.Scene {
     const park = this.zone.id === "street";
     const dream = this.zone.id === "dream";
     const step = dream ? 96 : 72;
-    const collect = (minAway: number) => {
+    const last = this.lastFleePos[actor.id as PetId];
+    const minFromLast = dream ? 360 : 220;
+    const collect = (minAway: number, avoidLast: boolean) => {
       const { w, h } = zoneSize(this.zone);
       const options: Array<{ x: number; y: number }> = [];
       const minY = park ? 1500 : dream ? 120 : 80;
@@ -1869,9 +2067,11 @@ export class WorldScene extends Phaser.Scene {
           const away = Math.hypot(x - actor.sprite.x, y - actor.sprite.y);
           if (away < minAway) continue;
           if (Math.hypot(x - this.player.x, y - this.player.y) < (dream ? 240 : 180)) continue;
+          if (avoidLast && last && Math.hypot(x - last.x, y - last.y) < minFromLast) continue;
           if (this.blocked(x, y, actor)) continue;
           if (!this.playerCanStandNear(x, y)) continue;
           if (dream && !this.playerPathClear(x, y)) continue;
+          if (dream && this.isOccludedAt(x, y)) continue;
           options.push({ x, y });
         }
       }
@@ -1879,12 +2079,20 @@ export class WorldScene extends Phaser.Scene {
     };
     const near = dream ? 720 : 520;
     const far = dream ? 480 : 320;
-    const options = collect(near);
-    const pool = options.length > 0 ? options : collect(far);
+    const nearAvoid = collect(near, true);
+    const nearAny = nearAvoid.length ? nearAvoid : collect(near, false);
+    const farAvoid = nearAny.length ? nearAny : collect(far, true);
+    const pool = farAvoid.length ? farAvoid : collect(far, false);
     const pick = pool[Math.floor(Math.random() * pool.length)];
     if (pick) return pick;
-    const fallback = this.freeSpot(actor.homeX, actor.homeY, actor.sprite.texture.key, "pet");
-    return fallback;
+    // Prefer a reachable rescue near home over landing on the current (possibly bad) cell.
+    const home = this.zone.pets.find((pet) => pet.id === actor.id);
+    const anchor = home ?? { x: actor.homeX, y: actor.homeY };
+    const rescued = this.findWalkableNear(anchor.x, anchor.y, actor, 700);
+    if (rescued) return rescued;
+    const nearPlayer = this.findWalkableNear(this.player.x, this.player.y, actor, 900);
+    if (nearPlayer) return nearPlayer;
+    return this.freeSpot(actor.homeX, actor.homeY, actor.sprite.texture.key, "pet");
   }
 
   /**
@@ -2522,7 +2730,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private checkDoors(): void {
-    if (this.transitioning || this.threshold || this.storyBusy) return;
+    if (this.transitioning || this.threshold || this.storyBusy || this.petActionLock) return;
     const door = this.zone.doors.find(
       (item) =>
         this.player.x > item.x &&
@@ -2534,7 +2742,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private changeZone(zone: ZoneId, x: number, y: number): void {
-    if (this.transitioning) return;
+    if (this.transitioning || this.petActionLock) return;
     this.transitioning = true;
     this.cameras.main.fadeOut(220, 11, 15, 20);
     this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => {
@@ -2681,8 +2889,12 @@ export class WorldScene extends Phaser.Scene {
         let x = saved ? saved.x * scale : pet.x;
         let y = saved ? saved.y * scale : pet.y;
         const solid = this.solidBodyFor(pet.id, "pet");
-        // Snap invalid saves / rim spawns onto real walkable floor.
-        if (this.hitsSolid(x, y, solid.halfW, solid.halfH)) {
+        const badSave =
+          !Number.isFinite(x) ||
+          !Number.isFinite(y) ||
+          this.hitsSolid(x, y, solid.halfW, solid.halfH);
+        // Coarse snap for NaN / solid saves; full path+visibility restore is snapDreamArchetypesToFloor.
+        if (badSave) {
           const rescue = this.freeSpot(pet.x, pet.y, pet.id, "pet");
           x = rescue.x;
           y = rescue.y;
@@ -4758,42 +4970,55 @@ export class WorldScene extends Phaser.Scene {
       await this.say([{ speaker: "system", portrait: id, text: t(lang, "petAlready") }]);
       return;
     }
+    if (this.petActionLock) return;
     const lure: ItemId | null = id === "axolux" ? "vinyl" : id === "noctis" ? "arrow" : id === "byte" ? "usb" : null;
     const needLine =
       id === "axolux" ? storyLines.axoluxNeedsDisc[lang] : id === "noctis" ? storyLines.noctisNeedsArrow[lang] : storyLines.byteNeedsUsb[lang];
     if (!lure) return;
-    const actor = this.actors.find((item) => item.id === id);
-    if (actor) {
-      actor.wander = 0;
-      actor.paused = false;
+    this.petActionLock = true;
+    try {
+      const actor = this.actors.find((item) => item.id === id);
+      if (actor) {
+        // Stay paused while the item menu is open so follow cannot yank the pet mid-choice.
+        actor.wander = 0;
+        actor.paused = true;
+        actor.sprite.setVisible(true).setAlpha(1);
+      }
+      this.dreamFollower = id;
+      if (!store.hasItem(lure)) {
+        await this.say(needLine);
+        await this.fleePet(id);
+        return;
+      }
+      const chosen = await this.choosePetItem(id);
+      if (!chosen) {
+        await this.fleePet(id);
+        return;
+      }
+      if (chosen !== lure || !store.hasItem(lure)) {
+        await this.rejectPetItem(id);
+        return;
+      }
+      store.removeItem(lure);
+      this.dreamFollower = null;
+      if (id === "axolux" || id === "noctis" || id === "byte") {
+        store.setDreamPetPos(id, null);
+        delete this.lastFleePos[id];
+      }
+      const line = id === "noctis" ? storyLines.shadow[lang] : id === "byte" ? storyLines.persona[lang] : storyLines.child[lang];
+      await this.say(line);
+      store.rescuePet(id);
+      const live = this.actors.find((item) => item.id === id);
+      if (live) {
+        live.sprite.destroy();
+        this.actors = this.actors.filter((item) => item.id !== id);
+      }
+      this.paintDreamMood();
+      if (ARCHETYPES.every((pet) => store.data.pets.includes(pet))) await this.offerUninstall();
+    } finally {
+      if (this.dreamFollower === id) this.dreamFollower = null;
+      this.petActionLock = false;
     }
-    this.dreamFollower = id;
-    if (!store.hasItem(lure)) {
-      await this.say(needLine);
-      await this.fleePet(id);
-      return;
-    }
-    const chosen = await this.choosePetItem(id);
-    if (!chosen) {
-      await this.fleePet(id);
-      return;
-    }
-    if (chosen !== lure || !store.hasItem(lure)) {
-      await this.rejectPetItem(id);
-      return;
-    }
-    store.removeItem(lure);
-    this.dreamFollower = null;
-    if (id === "axolux" || id === "noctis" || id === "byte") store.setDreamPetPos(id, null);
-    const line = id === "noctis" ? storyLines.shadow[lang] : id === "byte" ? storyLines.persona[lang] : storyLines.child[lang];
-    await this.say(line);
-    store.rescuePet(id);
-    if (actor) {
-      actor.sprite.destroy();
-      this.actors = this.actors.filter((item) => item.id !== id);
-    }
-    this.paintDreamMood();
-    if (ARCHETYPES.every((pet) => store.data.pets.includes(pet))) await this.offerUninstall();
   }
 
   private allArchetypesRescued(): boolean {
