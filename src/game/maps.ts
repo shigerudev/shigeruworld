@@ -389,12 +389,14 @@ export const ZONES: Record<ZoneId, ZoneMap> = {
     npcs: [],
     pets: [
       { id: "axolux", x: 133, y: 533 },
-      { id: "noctis", x: 1400, y: 200 },
+      // East bright plateau: old (1400,200) sat on near-black void so the owl was invisible.
+      { id: "noctis", x: 1318, y: 738 },
       { id: "byte", x: 1067, y: 533 },
     ],
     items: [],
     spots: [
-      { id: "shrine", x: 310, y: 430 },
+      // Stand south of the brain capsule solid so Ataraxia is reachable on foot.
+      { id: "shrine", x: 404, y: 490 },
     ],
     doors: [{ id: "returnPortal", x: 700, y: 930, w: 140, h: 70, to: "apartment", spawnX: 899, spawnY: 690 }],
     solids: [],

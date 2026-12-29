@@ -98,6 +98,8 @@ export class WorldScene extends Phaser.Scene {
   private dinnerBits: Phaser.GameObjects.GameObject[] = [];
   private dinnerHidden: Array<Phaser.GameObjects.Sprite | Phaser.GameObjects.Image> = [];
   private raveBeat = 0;
+  /** Dream archetype currently trailing the player until item outcome. */
+  private dreamFollower: PetId | null = null;
   private portals: Array<{
     body: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image;
     upper: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image;
@@ -215,6 +217,19 @@ export class WorldScene extends Phaser.Scene {
         item: (item: ItemId) => store.addItem(item),
         name: (name: RescuerName) => store.setRescuerName(name),
         pet: (pet: PetId) => store.rescuePet(pet),
+        parkFollows: (id: string) => this.parkPetFollows(id),
+        dreamFollower: () => this.dreamFollower,
+        setDreamFollower: (id: PetId | null) => {
+          this.dreamFollower = id;
+        },
+        fleePet: (id: PetId) => this.fleePet(id),
+        blocked: (x: number, y: number) => this.blocked(x, y, null),
+        pathClear: (x: number, y: number) => this.playerPathClear(x, y),
+        spots: () => this.zone.spots.map((spot) => ({ ...spot })),
+        briefing: () => ({
+          es: storyLines.dreamBriefing.es.map((line) => line.text),
+          en: storyLines.dreamBriefing.en.map((line) => line.text),
+        }),
       };
     }
   }
@@ -311,6 +326,8 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private loadZone(id: ZoneId, x: number, y: number, fade: boolean): void {
+    // Dream followers never leave the dream with the player.
+    if (id !== "dream") this.dreamFollower = null;
     this.rave = id === "dream" && store.data.finaleSeen;
     this.zone = activeZone(id, this.rave);
     this.actors = [];
@@ -800,8 +817,8 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private parkPetFollows(id: string): boolean {
-    // Keep following after the cheek kiss until the party is settled back home.
-    return (id === "chispita" || id === "nube" || id === "koda") && store.hasFlag(`rescued_${id}`) && !store.hasFlag("returnedWithChispita");
+    // After rescue they keep trailing the girl in every roam zone (hidden only in dream).
+    return (id === "chispita" || id === "nube" || id === "koda") && store.hasFlag(`rescued_${id}`);
   }
 
   private allParkPetsRescued(): boolean {
@@ -1000,6 +1017,7 @@ export class WorldScene extends Phaser.Scene {
   private isFollowingPet(actor: Actor): boolean {
     if (actor.kind !== "pet") return false;
     if (store.data.following === actor.id) return true;
+    if (this.dreamFollower === actor.id) return true;
     return this.parkPetFollows(actor.id);
   }
 
@@ -1418,9 +1436,9 @@ export class WorldScene extends Phaser.Scene {
       chispita: { es: "¡Guau! Ese no es el plato de doña Tala. Me voy a otra parte del parque.", en: "Woof! That is not doña Tala's plate. I am going somewhere else in the park." },
       nube: { es: "¡Miau! Ese no es el Churu de la tía Paola. Me voy a otra parte del parque.", en: "Meow! That is not Tía Paola's Churu. I am going somewhere else in the park." },
       koda: { es: "", en: "" },
-      axolux: { es: "", en: "" },
-      noctis: { es: "", en: "" },
-      byte: { es: "", en: "" },
+      axolux: { es: "Eso no es el disco de Dax. Axolux nada hacia otra orilla del sueño.", en: "That is not Dax's disc. Axolux swims to another shore of the dream." },
+      noctis: { es: "Eso no es la flecha de Dash. Noctis alza el vuelo a otra parte del mapa.", en: "That is not Dash's arrow. Noctis flies to another part of the map." },
+      byte: { es: "Eso no es el USB de Orsy. Byte parpadea y se muda a otra zona.", en: "That is not Orsy's USB. Byte blinks and moves to another zone." },
     };
     await this.say([{ speaker: id, portrait: id, text: lines[id][lang] }]);
     await this.fleePet(id);
@@ -1446,48 +1464,136 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private async fleePet(id: PetId): Promise<void> {
+    if (this.dreamFollower === id) this.dreamFollower = null;
     const actor = this.actors.find((item) => item.id === id);
     if (!actor) return;
     const spot = this.reachableFleeSpot(actor);
     actor.paused = true;
+    actor.wander = 0;
     await this.runActorTo(actor, spot.x, spot.y, 260);
-    if (Math.hypot(actor.sprite.x - spot.x, actor.sprite.y - spot.y) > 24 && !this.blocked(spot.x, spot.y, actor)) {
-      actor.sprite.x = spot.x;
-      actor.sprite.y = spot.y;
-      actor.sprite.setDepth(spot.y);
+    const land = !this.blocked(spot.x, spot.y, actor) ? spot : this.freeSpot(spot.x, spot.y, actor.sprite.texture.key, "pet");
+    if (!this.blocked(land.x, land.y, actor)) {
+      actor.sprite.x = land.x;
+      actor.sprite.y = land.y;
+      actor.sprite.setDepth(land.y);
+    } else {
+      // Last resort: spiral search for any walkable cell near the intended flee spot.
+      const rescue = this.findWalkableNear(spot.x, spot.y, actor, 420);
+      if (rescue) {
+        actor.sprite.x = rescue.x;
+        actor.sprite.y = rescue.y;
+        actor.sprite.setDepth(rescue.y);
+      }
     }
     actor.homeX = actor.sprite.x;
     actor.homeY = actor.sprite.y;
+    actor.wander = this.zone.id === "dream" ? 48 : actor.wander;
     actor.paused = false;
+    this.persistDreamPetPos(id);
+  }
+
+  private findWalkableNear(x: number, y: number, actor: Actor, radius: number): { x: number; y: number } | null {
+    for (let r = 16; r <= radius; r += 16) {
+      for (let angle = 0; angle < 360; angle += 30) {
+        const rad = (angle * Math.PI) / 180;
+        const nx = x + Math.cos(rad) * r;
+        const ny = y + Math.sin(rad) * r;
+        if (this.blocked(nx, ny, actor)) continue;
+        if (this.zone.id === "dream" && !this.playerPathClear(nx, ny)) continue;
+        return { x: nx, y: ny };
+      }
+    }
+    return null;
+  }
+
+  private persistDreamPetPos(id: PetId): void {
+    if (this.zone.id !== "dream") return;
+    if (id !== "axolux" && id !== "noctis" && id !== "byte") return;
+    const actor = this.actors.find((item) => item.id === id);
+    if (!actor) return;
+    const scale = this.zone.mapScale ?? 1;
+    store.setDreamPetPos(id, { x: actor.sprite.x / scale, y: actor.sprite.y / scale });
   }
 
   private reachableFleeSpot(actor: Actor): { x: number; y: number } {
     const park = this.zone.id === "street";
+    const dream = this.zone.id === "dream";
+    const step = dream ? 96 : 72;
     const collect = (minAway: number) => {
       const { w, h } = zoneSize(this.zone);
       const options: Array<{ x: number; y: number }> = [];
-      const minY = park ? 1500 : 80;
+      const minY = park ? 1500 : dream ? 120 : 80;
       const maxY = park ? Math.min(h - 80, 2940) : h - 40;
       const minX = park ? 180 : 80;
       const maxX = park ? w - 180 : w - 40;
-      for (let y = minY; y < maxY; y += 72) {
-        for (let x = minX; x < maxX; x += 72) {
+      for (let y = minY; y < maxY; y += step) {
+        for (let x = minX; x < maxX; x += step) {
           const away = Math.hypot(x - actor.sprite.x, y - actor.sprite.y);
           if (away < minAway) continue;
-          if (Math.hypot(x - this.player.x, y - this.player.y) < 180) continue;
+          if (Math.hypot(x - this.player.x, y - this.player.y) < (dream ? 240 : 180)) continue;
           if (this.blocked(x, y, actor)) continue;
           if (!this.playerCanStandNear(x, y)) continue;
+          if (dream && !this.playerPathClear(x, y)) continue;
           options.push({ x, y });
         }
       }
       return options;
     };
-    const options = collect(520);
-    const pool = options.length > 0 ? options : collect(320);
+    const near = dream ? 720 : 520;
+    const far = dream ? 480 : 320;
+    const options = collect(near);
+    const pool = options.length > 0 ? options : collect(far);
     const pick = pool[Math.floor(Math.random() * pool.length)];
     if (pick) return pick;
     const fallback = this.freeSpot(actor.homeX, actor.homeY, actor.sprite.texture.key, "pet");
     return fallback;
+  }
+
+  /** Coarse terrain/solid flood from the player so fled pets stay reachable (ignores actors). */
+  private playerPathClear(tx: number, ty: number): boolean {
+    const step = 48;
+    const solid = this.solidBodyFor("player", "npc");
+    const walkable = (x: number, y: number) => {
+      const { w, h } = zoneSize(this.zone);
+      if (x < solid.halfW + 8 || y < solid.halfH + 8 || x > w - solid.halfW - 8 || y > h - 8) return false;
+      return !this.hitsSolid(x, y, solid.halfW, solid.halfH);
+    };
+    const key = (x: number, y: number) => `${Math.round(x / step)},${Math.round(y / step)}`;
+    const goals = new Set<string>([key(tx, ty)]);
+    // Accept standing beside the target so a pet body on the cell does not fail the check.
+    for (const [dx, dy] of [
+      [0, 36],
+      [36, 0],
+      [-36, 0],
+      [0, -36],
+    ] as const) {
+      goals.add(key(tx + dx, ty + dy));
+    }
+    const start = key(this.player.x, this.player.y);
+    if (goals.has(start)) return true;
+    const seen = new Set<string>([start]);
+    const queue: Array<{ x: number; y: number }> = [{ x: this.player.x, y: this.player.y }];
+    let guard = 0;
+    while (queue.length && guard < 20000) {
+      guard += 1;
+      const cur = queue.shift()!;
+      for (const [dx, dy] of [
+        [step, 0],
+        [-step, 0],
+        [0, step],
+        [0, -step],
+      ] as const) {
+        const nx = cur.x + dx;
+        const ny = cur.y + dy;
+        const k = key(nx, ny);
+        if (seen.has(k)) continue;
+        if (!walkable(nx, ny)) continue;
+        if (goals.has(k)) return true;
+        seen.add(k);
+        queue.push({ x: nx, y: ny });
+      }
+    }
+    return false;
   }
 
   private playerCanStandNear(x: number, y: number): boolean {
@@ -2207,8 +2313,14 @@ export class WorldScene extends Phaser.Scene {
       });
     }
     if (this.zone.id === "dream") {
+      const scale = this.zone.mapScale ?? 1;
       this.zone.pets.forEach((pet) => {
-        if (!store.data.pets.includes(pet.id)) this.spawnActor(pet.id, pet.id, pet.x, pet.y, "pet", Math.round(openWander * 0.8));
+        if (store.data.pets.includes(pet.id)) return;
+        const saved = store.data.dreamPetPos[pet.id as "axolux" | "noctis" | "byte"];
+        const x = saved ? saved.x * scale : pet.x;
+        const y = saved ? saved.y * scale : pet.y;
+        // Light wander so fled/home spots stay findable; following clears wander on contact.
+        this.spawnActor(pet.id, pet.id, x, y, "pet", Math.round(openWander * 0.35));
       });
     }
     if (store.data.following && (this.zone.id === "street" || this.zone.id === "apartment" || this.zone.id === "mami" || this.zone.id === "brossnet" || this.zone.id === "capitol")) {
@@ -2237,6 +2349,7 @@ export class WorldScene extends Phaser.Scene {
   private followerIds(): string[] {
     const ids: string[] = [];
     if (store.data.following) ids.push(store.data.following);
+    if (this.dreamFollower) ids.push(this.dreamFollower);
     if (store.hasFlag("rescuerNamed") && !this.rave && this.zone.id !== "dream") ids.push("rescuer");
     if (this.zone.id !== "dream") {
       (["chispita", "nube", "koda"] as const).forEach((id) => {
@@ -2358,7 +2471,7 @@ export class WorldScene extends Phaser.Scene {
       this.updateRaveDance(actor, dt);
       return;
     }
-    const followingPet = store.data.following === actor.id;
+    const followingPet = store.data.following === actor.id || this.dreamFollower === actor.id;
     const companion = (actor.id === "rescuer" && store.hasFlag("rescuerNamed")) || this.parkPetFollows(actor.id);
     if (followingPet || companion) {
       this.followPlayer(actor, dt);
@@ -3607,21 +3720,32 @@ export class WorldScene extends Phaser.Scene {
     const needLine =
       id === "axolux" ? storyLines.axoluxNeedsDisc[lang] : id === "noctis" ? storyLines.noctisNeedsArrow[lang] : storyLines.byteNeedsUsb[lang];
     if (!lure) return;
+    const actor = this.actors.find((item) => item.id === id);
+    if (actor) {
+      actor.wander = 0;
+      actor.paused = false;
+    }
+    this.dreamFollower = id;
     if (!store.hasItem(lure)) {
       await this.say(needLine);
+      await this.fleePet(id);
       return;
     }
     const chosen = await this.choosePetItem(id);
-    if (!chosen) return;
+    if (!chosen) {
+      await this.fleePet(id);
+      return;
+    }
     if (chosen !== lure || !store.hasItem(lure)) {
-      await this.say(needLine);
+      await this.rejectPetItem(id);
       return;
     }
     store.removeItem(lure);
+    this.dreamFollower = null;
+    if (id === "axolux" || id === "noctis" || id === "byte") store.setDreamPetPos(id, null);
     const line = id === "noctis" ? storyLines.shadow[lang] : id === "byte" ? storyLines.persona[lang] : storyLines.child[lang];
     await this.say(line);
     store.rescuePet(id);
-    const actor = this.actors.find((item) => item.id === id);
     if (actor) {
       actor.sprite.destroy();
       this.actors = this.actors.filter((item) => item.id !== id);

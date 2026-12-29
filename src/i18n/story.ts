@@ -267,12 +267,12 @@ export const storyLines = {
   dreamBriefing: {
     es: [
       line("hugo", "hugo_calm", "Me alegra que Chispita, Nube y Koda estén a salvo. Ahora debes ir al Mundo Onírico a conocer los arquetipos de tu ser."),
-      line("hugo", "hugo_think", "Para liberarlos necesitarás algunos objetos que tus amigos te darán: el disco de Dax para Axolux, la flecha de Pump It Up de Dash para Noctis y el núcleo USB de Orsy para Byte."),
+      line("hugo", "hugo_think", "Para liberarlos necesitarás algunos objetos que mis amigos te darán: el disco de Dax para Axolux, la flecha de Pump It Up de Dash para Noctis y el núcleo USB de Orsy para Byte."),
       line("hugo", "hugo", "Puedes conocer el Mundo Onírico primero, o ir a buscar esos objetos antes de entrar."),
     ],
     en: [
       line("hugo", "hugo_calm", "I am glad Chispita, Nube, and Koda are safe. Now you must go to the Dreamworld to meet the archetypes of your being."),
-      line("hugo", "hugo_think", "To free them you will need some items your friends will give you: Dax's disc for Axolux, Dash's Pump It Up arrow for Noctis, and Orsy's USB core for Byte."),
+      line("hugo", "hugo_think", "To free them you will need some items my friends will give you: Dax's disc for Axolux, Dash's Pump It Up arrow for Noctis, and Orsy's USB core for Byte."),
       line("hugo", "hugo", "You can meet the Dreamworld first, or go look for those items before you enter."),
     ],
   },

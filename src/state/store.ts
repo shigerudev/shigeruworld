@@ -80,6 +80,8 @@ export type MemoryId = (typeof MEMORY_IDS)[number];
 export type PetId = (typeof PET_IDS)[number];
 export type ItemId = (typeof ITEM_IDS)[number];
 
+export type DreamArchetypeId = "axolux" | "noctis" | "byte";
+
 export interface SaveData {
   lang: Lang;
   muted: boolean;
@@ -98,6 +100,8 @@ export interface SaveData {
   playerName: PlayerName;
   playerNamePending: boolean;
   following: PetId | null;
+  /** Unscaled dream-map positions after an archetype flees (survives leave/return). */
+  dreamPetPos: Partial<Record<DreamArchetypeId, { x: number; y: number }>>;
   nyxName: string;
   prologue: PrologueSave;
 }
@@ -136,6 +140,7 @@ function freshSave(lang: Lang, muted: boolean): SaveData {
     playerName: "",
     playerNamePending: false,
     following: null,
+    dreamPetPos: {},
     nyxName: "Nyx",
     prologue: freshPrologue(),
   };
@@ -197,6 +202,23 @@ export function cleanNyxName(value: unknown): string {
   if (typeof value !== "string") return "Nyx";
   const cleaned = value.replace(/\s+/g, " ").trim().slice(0, 16);
   return cleaned || "Nyx";
+}
+
+const DREAM_ARCHETYPE_IDS: DreamArchetypeId[] = ["axolux", "noctis", "byte"];
+
+function readDreamPetPos(raw: unknown): Partial<Record<DreamArchetypeId, { x: number; y: number }>> {
+  if (!raw || typeof raw !== "object") return {};
+  const out: Partial<Record<DreamArchetypeId, { x: number; y: number }>> = {};
+  for (const id of DREAM_ARCHETYPE_IDS) {
+    const spot = (raw as Record<string, unknown>)[id];
+    if (!spot || typeof spot !== "object") continue;
+    const x = (spot as { x?: unknown }).x;
+    const y = (spot as { y?: unknown }).y;
+    if (typeof x === "number" && typeof y === "number" && Number.isFinite(x) && Number.isFinite(y)) {
+      out[id] = { x, y };
+    }
+  }
+  return out;
 }
 
 export function nyxDisplayName(data: SaveData = store.data): string {
@@ -262,6 +284,7 @@ function loadSave(): SaveData {
       playerName: cleanPlayerName(parsed.playerName),
       playerNamePending: Boolean(parsed.playerNamePending) && !cleanPlayerName(parsed.playerName),
       following: parsed.following ?? null,
+      dreamPetPos: readDreamPetPos(parsed.dreamPetPos),
       nyxName: cleanNyxName(parsed.nyxName),
       prologue: readPrologue(parsed),
     };
@@ -438,6 +461,15 @@ class GameStore {
   setFollowing(pet: PetId | null): void {
     this.data.following = pet;
     this.notify();
+  }
+
+  setDreamPetPos(pet: DreamArchetypeId, pos: { x: number; y: number } | null): void {
+    if (!pos) {
+      delete this.data.dreamPetPos[pet];
+    } else {
+      this.data.dreamPetPos[pet] = { x: pos.x, y: pos.y };
+    }
+    this.persist();
   }
 
   hasFlag(flag: string): boolean {
