@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { bus } from "../game/bus";
 import { nyxDisplayName, playerDisplayName, store, withNyxName } from "../state/store";
 import { NyxPhone } from "./NyxPhone";
@@ -6,7 +6,7 @@ import { PumpGame } from "./PumpGame";
 
 type Overlay =
   | { kind: "phone"; text: string; messages?: Array<{ from: "nyx" | "player"; text: string }> }
-  | { kind: "eyelids" }
+  | { kind: "eyelids"; mode: "close" | "blink" }
   | { kind: "breath" }
   | { kind: "polaroid" }
   | { kind: "dinner" }
@@ -33,7 +33,10 @@ export function StoryOverlays() {
         const data = payload as { text?: string; messages?: Array<{ from: "nyx" | "player"; text: string }> };
         setOverlay({ kind: "phone", text: String(data?.text ?? ""), messages: data?.messages });
       }),
-      bus.on("eyelids", () => setOverlay({ kind: "eyelids" })),
+      bus.on("eyelids", (payload) => {
+        const mode = (payload as { mode?: string } | undefined)?.mode === "blink" ? "blink" : "close";
+        setOverlay({ kind: "eyelids", mode });
+      }),
       bus.on("breath", () => setOverlay({ kind: "breath" })),
       bus.on("polaroid", () => setOverlay({ kind: "polaroid" })),
       bus.on("dinner", () => setOverlay({ kind: "dinner" })),
@@ -69,7 +72,17 @@ export function StoryOverlays() {
       />
     );
   }
-  if (overlay.kind === "eyelids") return <Eyelids onDone={() => { setOverlay(null); bus.emit("eyelids:done"); }} />;
+  if (overlay.kind === "eyelids") {
+    return (
+      <Eyelids
+        mode={overlay.mode}
+        onDone={() => {
+          setOverlay(null);
+          bus.emit("eyelids:done");
+        }}
+      />
+    );
+  }
   if (overlay.kind === "breath") {
     return (
       <Breath
@@ -375,15 +388,79 @@ function CatharsisScene({ cast, onDone }: { cast: CatharsisCastMember[]; onDone:
   );
 }
 
-function Eyelids({ onDone }: { onDone: () => void }) {
+function Eyelids({ mode = "close", onDone }: { mode?: "close" | "blink"; onDone: () => void }) {
+  const [phase, setPhase] = useState<"closing" | "black" | "opening">("closing");
+  const [painted, setPainted] = useState(false);
+  const closedEmitted = useRef(false);
+  const finished = useRef(false);
+  const openArmed = useRef(false);
+
+  const finish = () => {
+    if (finished.current) return;
+    finished.current = true;
+    onDone();
+  };
+
   useEffect(() => {
-    const timer = window.setTimeout(onDone, 1800);
+    if (mode !== "blink") {
+      const timer = window.setTimeout(finish, 1800);
+      return () => window.clearTimeout(timer);
+    }
+    closedEmitted.current = false;
+    finished.current = false;
+    openArmed.current = false;
+    setPainted(false);
+    // Let the lid-close animation finish, then switch to the solid black curtain.
+    const timer = window.setTimeout(() => setPhase("black"), 300);
     return () => window.clearTimeout(timer);
-  }, [onDone]);
+  }, [mode, onDone]);
+
+  useEffect(() => {
+    if (mode !== "blink" || phase !== "black") return;
+    let cancelled = false;
+    // Double rAF: the solid #000 curtain is in the DOM and has been painted.
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (cancelled || closedEmitted.current) return;
+        closedEmitted.current = true;
+        setPainted(true);
+        bus.emit("eyelids:closed");
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [mode, phase]);
+
+  useEffect(() => {
+    if (mode !== "blink") return;
+    return bus.on("eyelids:open", () => {
+      if (openArmed.current) return;
+      openArmed.current = true;
+      // Hold the painted black curtain after the scene swap, then open the lids.
+      window.setTimeout(() => {
+        setPainted(false);
+        setPhase("opening");
+      }, 280);
+    });
+  }, [mode]);
+
+  useEffect(() => {
+    if (mode !== "blink" || phase !== "opening") return;
+    const timer = window.setTimeout(finish, 320);
+    return () => window.clearTimeout(timer);
+  }, [mode, phase]);
+
   return (
-    <div className="story-eyelids" aria-hidden="true">
-      <div className="lid lid-top" />
-      <div className="lid lid-bottom" />
+    <div
+      className={`story-eyelids${mode === "blink" ? " blink" : ""}`}
+      data-phase={phase}
+      data-fully-black={painted ? "1" : "0"}
+      data-testid="eyelids"
+      aria-hidden="true"
+    >
+      <div className={`lid lid-top ${mode === "blink" ? phase : "closing"}`} />
+      <div className={`lid lid-bottom ${mode === "blink" ? phase : "closing"}`} />
     </div>
   );
 }

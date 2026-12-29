@@ -204,6 +204,7 @@ export class WorldScene extends Phaser.Scene {
         },
         offerUninstall: () => void this.offerUninstall(),
         resumeUninstall: () => void this.resumeUninstallIfNeeded(),
+        dinner: () => void this.runDinner(),
         actors: () =>
           this.actors.map((actor) => ({
             id: actor.id,
@@ -257,6 +258,11 @@ export class WorldScene extends Phaser.Scene {
     }
     if (store.uiLock) {
       if (this.player?.anims) this.player.anims.stop();
+      this.suppressInteract = true;
+      return;
+    }
+    if (this.storyBusy) {
+      // Scripted walks (dinner entrance, etc.) keep playing; only freeze player input.
       this.suppressInteract = true;
       return;
     }
@@ -2519,6 +2525,10 @@ export class WorldScene extends Phaser.Scene {
     const followingPet = store.data.following === actor.id || this.dreamFollower === actor.id;
     const companion = (actor.id === "rescuer" && store.hasFlag("rescuerNamed")) || this.parkPetFollows(actor.id);
     if (followingPet || companion) {
+      if (actor.paused) {
+        actor.sprite.setDepth(actor.sprite.y);
+        return;
+      }
       this.followPlayer(actor, dt);
       return;
     }
@@ -3192,18 +3202,29 @@ export class WorldScene extends Phaser.Scene {
 
   private walkSceneActor(actor: Actor, tx: number, ty: number, speed: number): Promise<void> {
     return new Promise((resolve) => {
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        if (actor.sprite?.active) {
+          actor.sprite.anims.stop();
+          actor.sprite.setFrame(this.idleFrame(actor.sprite.texture.key, actor.facing));
+          actor.sprite.setDepth(actor.sprite.y);
+        }
+        resolve();
+      };
       const step = () => {
-        if (!actor.sprite.active) {
-          resolve();
+        if (finished || !actor.sprite?.active) {
+          finish();
           return;
         }
         const dx = tx - actor.sprite.x;
         const dy = ty - actor.sprite.y;
         const dist = Math.hypot(dx, dy);
         if (dist < 8) {
-          actor.sprite.anims.stop();
-          actor.sprite.setFrame(this.idleFrame(actor.sprite.texture.key, actor.facing));
-          resolve();
+          actor.sprite.x = tx;
+          actor.sprite.y = ty;
+          finish();
           return;
         }
         actor.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : dy < 0 ? "up" : "down";
@@ -3215,6 +3236,12 @@ export class WorldScene extends Phaser.Scene {
         this.time.delayedCall(16, step);
       };
       step();
+      this.time.delayedCall(5000, () => {
+        if (!finished && actor.sprite?.active) {
+          actor.sprite.setPosition(tx, ty);
+        }
+        finish();
+      });
     });
   }
 
@@ -3364,47 +3391,403 @@ export class WorldScene extends Phaser.Scene {
     if (store.addItem("churu")) await this.presentItem("churu");
   }
 
+  private dinnerStandingSpots(sauloAway: boolean): {
+    mami: { x: number; y: number };
+    player: { x: number; y: number };
+    rescuer: { x: number; y: number };
+    dax: { x: number; y: number };
+    saulo?: { x: number; y: number };
+  } {
+    // Open floor around the solid dining table (442–890 × 478–772). Never stand inside it.
+    return {
+      mami: { x: 380, y: 560 },
+      player: { x: 640, y: 830 },
+      rescuer: { x: 820, y: 830 },
+      dax: { x: 980, y: 650 },
+      ...(sauloAway ? {} : { saulo: { x: 360, y: 720 } }),
+    };
+  }
+
   private async runDinner(): Promise<void> {
     if (!store.dateReady() || store.hasFlag("dinnerDone") || this.storyBusy) return;
     this.storyBusy = true;
     const sauloAway = store.hasFlag("sauloLaunched");
-    this.prepareDinnerGuests(sauloAway);
-    const lines = sauloAway ? storyLines.dinnerAway[store.data.lang] : storyLines.dinnerHome[store.data.lang];
-    await this.say(this.storyText(lines));
-    await this.waitOverlay("eyelids", "eyelids:done");
-    await this.waitOverlay("breath", "breath:done");
-    this.showDinnerScene(sauloAway);
-    bus.emit("story:clear");
-    await this.waitOverlay("dinner", "dinner:done");
-    this.clearDinnerScene();
-    store.setFlag("dinnerDone");
-    this.storyBusy = false;
+    try {
+      await this.prepareDinnerEntrance(sauloAway);
+      store.setUiLock(true);
+      const lines = sauloAway ? storyLines.dinnerAway[store.data.lang] : storyLines.dinnerHome[store.data.lang];
+      await this.sayDinnerLines(this.storyText(lines));
+      await this.ensureDinnerTextures();
+      await this.blinkTransition(() => {
+        this.showDinnerScene(sauloAway);
+      });
+      await this.waitOverlay("dinner", "dinner:done");
+      await this.blinkTransition(() => {
+        this.clearDinnerScene();
+        this.placeDinnerStandingCast(sauloAway);
+      });
+      this.releaseDinnerCast();
+      store.setFlag("dinnerDone");
+    } finally {
+      store.setUiLock(false);
+      this.storyBusy = false;
+    }
     await this.maybeInvite();
   }
 
-  private prepareDinnerGuests(sauloAway: boolean): void {
-    const spots: Array<{ id: string; char: string; x: number; y: number }> = [
-      { id: "mami", char: "mami", x: 620, y: 620 },
-      { id: "dax", char: "dax", x: 760, y: 610 },
-      { id: "rescuer", char: "chica_rescatista", x: 860, y: 700 },
+  private async blinkTransition(duringBlack: () => void | Promise<void>): Promise<void> {
+    store.setUiLock(true);
+    await new Promise<void>((resolve) => {
+      let closed = false;
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        offClosed();
+        offDone();
+        resolve();
+      };
+      const runBlack = () => {
+        if (closed) return;
+        closed = true;
+        // Overlay already painted solid black before eyelids:closed; swap, hold, then open.
+        void Promise.resolve(duringBlack())
+          .catch(() => undefined)
+          .then(() => this.waitMs(520))
+          .then(() => bus.emit("eyelids:open"));
+      };
+      const offClosed = bus.on("eyelids:closed", () => runBlack());
+      const offDone = bus.on("eyelids:done", () => finish());
+      bus.emit("eyelids", { mode: "blink" });
+      this.time.delayedCall(5000, () => {
+        runBlack();
+        this.time.delayedCall(800, finish);
+      });
+    });
+  }
+
+  private async ensureDinnerTextures(): Promise<void> {
+    const keys = [
+      "dinner_table",
+      "dinner_mami",
+      "dinner_dax",
+      "dinner_saulo",
+      "dinner_player",
+      "dinner_girl",
+      "dinner_mami_angry",
+      "dinner_steam",
+      "dinner_chair_far_left",
+      "dinner_chair_far_right",
+      "dinner_chair_side_left",
+      "dinner_chair_side_right",
+      "dinner_chair_near_left_seat",
+      "dinner_chair_near_right_seat",
+      "dinner_chair_near_left_back",
+      "dinner_chair_near_right_back",
     ];
-    if (!sauloAway) spots.push({ id: "saulo", char: "saulo", x: 520, y: 680 });
-    spots.forEach((spot) => {
-      let actor = this.actors.find((item) => item.id === spot.id);
-      if (!actor) {
-        this.spawnActor(spot.id, spot.char, spot.x, spot.y, "npc", 0);
-        actor = this.actors.find((item) => item.id === spot.id);
-      }
-      if (!actor) return;
+    if (keys.every((key) => this.textures.exists(key))) return;
+    await new Promise<void>((resolve) => {
+      this.load.once(Phaser.Loader.Events.COMPLETE, () => resolve());
+      keys.forEach((key) => {
+        if (this.textures.exists(key)) return;
+        if (key.startsWith("dinner_chair") || key === "dinner_table") {
+          /* already registered in BootScene — nothing to reload */
+        }
+      });
+      if (this.load.isLoading()) this.load.start();
+      else resolve();
+    });
+  }
+
+  private async prepareDinnerEntrance(sauloAway: boolean): Promise<void> {
+    const spots = this.dinnerStandingSpots(sauloAway);
+    this.clearPetsFromDinnerEntrance();
+    this.cameras.main.stopFollow();
+    this.cameras.main.centerOn(700, 780);
+
+    await this.walkActorOrPlayerToSpot("mami", "mami", spots.mami.x, spots.mami.y, 140);
+    if (this.actors.some((actor) => actor.id === "rescuer") || store.hasFlag("rescuerNamed")) {
+      await this.walkActorOrPlayerToSpot("rescuer", "chica_rescatista", spots.rescuer.x, spots.rescuer.y, 150);
+    }
+    await this.walkPlayerAlong(this.dinnerRoute(this.player.x, this.player.y, spots.player.x, spots.player.y), 150);
+
+    const door = { x: 778, y: 900 };
+    this.ensureDinnerGuest("dax", "dax", door.x + 24, door.y);
+    if (!sauloAway) this.ensureDinnerGuest("saulo", "saulo", door.x - 28, door.y);
+
+    const dax = this.actors.find((actor) => actor.id === "dax");
+    const saulo = sauloAway ? undefined : this.actors.find((actor) => actor.id === "saulo");
+    const walks: Promise<void>[] = [];
+    if (dax) {
+      dax.paused = true;
+      dax.wander = 0;
+      dax.sprite.setVisible(true);
+      walks.push(
+        this.walkActorAlong(dax, this.dinnerRoute(dax.sprite.x, dax.sprite.y, spots.dax.x, spots.dax.y), 165),
+      );
+    }
+    if (saulo && spots.saulo) {
+      saulo.paused = true;
+      saulo.wander = 0;
+      saulo.sprite.setVisible(true);
+      walks.push(
+        this.walkActorAlong(saulo, this.dinnerRoute(saulo.sprite.x, saulo.sprite.y, spots.saulo.x, spots.saulo.y), 165),
+      );
+    }
+    await Promise.all(walks);
+    this.placeDinnerStandingCast(sauloAway);
+  }
+
+  private clearPetsFromDinnerEntrance(): void {
+    const park = [
+      { x: 280, y: 860 },
+      { x: 1120, y: 860 },
+      { x: 240, y: 780 },
+      { x: 1160, y: 780 },
+    ];
+    let slot = 0;
+    this.actors.forEach((actor) => {
+      if (actor.kind !== "pet" || !actor.sprite.visible) return;
+      const inCorridor = actor.sprite.x > 620 && actor.sprite.x < 920 && actor.sprite.y > 780;
+      const inTable =
+        actor.sprite.x > 430 && actor.sprite.x < 900 && actor.sprite.y > 470 && actor.sprite.y < 780;
+      if (!inCorridor && !inTable) return;
+      const spot = park[slot % park.length];
+      slot += 1;
       actor.paused = true;
       actor.wander = 0;
       actor.sprite.setPosition(spot.x, spot.y);
-      actor.sprite.setVisible(true);
-      actor.sprite.setFrame(this.idleFrame(spot.char, spot.x < this.player.x ? "right" : "left"));
+      actor.homeX = spot.x;
+      actor.homeY = spot.y;
+      actor.sprite.setDepth(spot.y);
     });
-    this.player.setPosition(780, 760);
+  }
+
+  private ensureDinnerGuest(id: string, char: string, x: number, y: number): void {
+    let actor = this.actors.find((item) => item.id === id);
+    if (!actor) {
+      this.spawnActor(id, char, x, y, "npc", 0);
+      actor = this.actors.find((item) => item.id === id);
+    }
+    if (!actor) return;
+    actor.paused = true;
+    actor.wander = 0;
+    actor.sprite.setVisible(true);
+    actor.sprite.setPosition(x, y);
+    actor.homeX = x;
+    actor.homeY = y;
+    actor.sprite.setDepth(y);
+    actor.sprite.setFrame(this.idleFrame(char, "up"));
+  }
+
+  private dinnerRoute(fromX: number, fromY: number, toX: number, toY: number): Array<{ x: number; y: number }> {
+    const table = { left: 430, right: 900, top: 470, bottom: 780 };
+    const inside = (x: number, y: number) => x > table.left && x < table.right && y > table.top && y < table.bottom;
+    const southY = 840;
+    const path: Array<{ x: number; y: number }> = [];
+    if (inside(fromX, fromY)) {
+      path.push({ x: fromX < 665 ? table.left - 40 : table.right + 40, y: Math.max(fromY, southY) });
+    }
+    const start = path[path.length - 1] ?? { x: fromX, y: fromY };
+    const crossesTable =
+      (start.y < table.bottom && toY < table.bottom && start.y > table.top && toY > table.top &&
+        ((start.x < table.left && toX > table.right) || (start.x > table.right && toX < table.left))) ||
+      (start.x > table.left && start.x < table.right && toX > table.left && toX < table.right &&
+        ((start.y < table.top && toY > table.bottom) || (start.y > table.bottom && toY < table.top))) ||
+      inside(toX, toY);
+    if (crossesTable || (start.y > table.bottom) !== (toY > table.bottom) || Math.abs(start.x - toX) > 120) {
+      if (start.y < southY - 8) path.push({ x: start.x, y: southY });
+      if (Math.abs((path[path.length - 1]?.x ?? start.x) - toX) > 8) path.push({ x: toX, y: southY });
+    } else if (start.y < table.bottom && toY < table.bottom && Math.abs(start.x - toX) > 40) {
+      // Stay on the same side (east/west corridor) — go via south to avoid clipping chairs.
+      path.push({ x: start.x, y: southY }, { x: toX, y: southY });
+    }
+    path.push({ x: toX, y: toY });
+    return path.filter((point, index, list) => {
+      if (index === 0) return Math.hypot(point.x - fromX, point.y - fromY) > 10;
+      const prev = list[index - 1];
+      return Math.hypot(point.x - prev.x, point.y - prev.y) > 8;
+    });
+  }
+
+  private async walkActorAlong(actor: Actor, path: Array<{ x: number; y: number }>, speed: number): Promise<void> {
+    for (const point of path) {
+      await this.walkSceneActor(actor, point.x, point.y, speed);
+    }
+  }
+
+  private async walkPlayerAlong(path: Array<{ x: number; y: number }>, speed: number): Promise<void> {
+    for (const point of path) {
+      await this.walkPlayerTo(point.x, point.y, speed);
+    }
+  }
+
+  private walkPlayerTo(tx: number, ty: number, speed: number): Promise<void> {
+    return new Promise((resolve) => {
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        if (this.player?.active) {
+          this.player.anims.stop();
+          this.player.setFrame(this.idleFrame("player", this.facing));
+          this.player.setDepth(this.player.y);
+        }
+        resolve();
+      };
+      const step = () => {
+        if (finished || !this.player?.active) {
+          finish();
+          return;
+        }
+        const dx = tx - this.player.x;
+        const dy = ty - this.player.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 8) {
+          this.player.x = tx;
+          this.player.y = ty;
+          finish();
+          return;
+        }
+        this.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : dy < 0 ? "up" : "down";
+        const travel = Math.min(speed / 60, dist);
+        this.player.x += (dx / dist) * travel;
+        this.player.y += (dy / dist) * travel;
+        this.player.anims.play(`player-${this.facing}`, true);
+        this.player.setDepth(this.player.y);
+        this.time.delayedCall(16, step);
+      };
+      step();
+      this.time.delayedCall(5000, () => {
+        if (!finished && this.player?.active) {
+          this.player.setPosition(tx, ty);
+        }
+        finish();
+      });
+    });
+  }
+
+  private async walkActorOrPlayerToSpot(
+    id: string,
+    char: string,
+    x: number,
+    y: number,
+    speed: number,
+  ): Promise<void> {
+    if (id === "player") {
+      await this.walkPlayerAlong(this.dinnerRoute(this.player.x, this.player.y, x, y), speed);
+      return;
+    }
+    let actor = this.actors.find((item) => item.id === id);
+    if (!actor && id === "mami") {
+      this.spawnActor("mami", "mami", x, y, "npc", 0);
+      actor = this.actors.find((item) => item.id === id);
+    }
+    if (!actor && id === "rescuer") {
+      this.spawnActor("rescuer", "chica_rescatista", x, y, "npc", 0);
+      actor = this.actors.find((item) => item.id === id);
+    }
+    if (!actor) return;
+    actor.paused = true;
+    actor.wander = 0;
+    actor.sprite.setVisible(true);
+    await this.walkActorAlong(actor, this.dinnerRoute(actor.sprite.x, actor.sprite.y, x, y), speed);
+    void char;
+  }
+
+  private placeDinnerStandingCast(sauloAway: boolean): void {
+    const spots = this.dinnerStandingSpots(sauloAway);
+    const place = (id: string, char: string, x: number, y: number, facing: Dir) => {
+      const actor = this.actors.find((item) => item.id === id);
+      if (!actor) return;
+      actor.paused = true;
+      actor.wander = 0;
+      actor.sprite.setVisible(true);
+      actor.sprite.setPosition(x, y);
+      actor.homeX = x;
+      actor.homeY = y;
+      actor.facing = facing;
+      actor.sprite.anims.stop();
+      actor.sprite.setFrame(this.idleFrame(char, facing));
+      actor.sprite.setDepth(y);
+    };
+    place("mami", "mami", spots.mami.x, spots.mami.y, "right");
+    place("rescuer", "chica_rescatista", spots.rescuer.x, spots.rescuer.y, "up");
+    place("dax", "dax", spots.dax.x, spots.dax.y, "left");
+    if (!sauloAway && spots.saulo) place("saulo", "saulo", spots.saulo.x, spots.saulo.y, "right");
+    this.player.setVisible(true);
+    this.player.setPosition(spots.player.x, spots.player.y);
+    this.facing = "up";
+    this.player.anims.stop();
     this.player.setFrame(this.idleFrame("player", "up"));
-    this.cameras.main.centerOn(700, 650);
+    this.player.setDepth(spots.player.y);
+    store.setPosition("mami", spots.player.x, spots.player.y);
+    this.cameras.main.centerOn(700, 720);
+  }
+
+  private releaseDinnerCast(): void {
+    // Reset companion trail so followers do not cut through the table from pre-dinner path history.
+    this.trail = [{ x: this.player.x, y: this.player.y, t: this.time.now, facing: this.facing }];
+    const mami = this.actors.find((actor) => actor.id === "mami");
+    if (mami) {
+      mami.paused = false;
+      mami.wander = this.illustratedRoom() ? 64 : 42;
+    }
+    const girl = this.actors.find((actor) => actor.id === "rescuer");
+    if (girl) {
+      const gap = this.gapFor("rescuer", 0);
+      const slot = this.clearOfPlayer(this.behind(this.player, gap, this.facing), gap);
+      const safe =
+        slot.x > 430 && slot.x < 900 && slot.y > 470 && slot.y < 780
+          ? { x: this.player.x + 80, y: Math.max(this.player.y, 840) }
+          : slot;
+      girl.sprite.setPosition(safe.x, safe.y);
+      girl.homeX = safe.x;
+      girl.homeY = safe.y;
+      girl.sprite.setDepth(safe.y);
+      girl.paused = false;
+    }
+    this.actors.forEach((actor) => {
+      if (actor.kind !== "pet") return;
+      actor.paused = false;
+    });
+    // Dax / Saulo stay paused on open floor so they do not wander into the table.
+  }
+
+  private async sayDinnerLines(lines: DialogueLine[]): Promise<void> {
+    for (const line of lines) {
+      this.faceDinnerSpeaker(line.speaker);
+      await this.say([line]);
+      store.setUiLock(true);
+    }
+  }
+
+  private faceDinnerSpeaker(speaker: string): void {
+    const speakerActor = speaker === "player" ? null : this.actors.find((item) => item.id === speaker);
+    const target =
+      speaker === "player"
+        ? { x: 700, y: 700 }
+        : speakerActor
+          ? { x: speakerActor.sprite.x, y: speakerActor.sprite.y }
+          : null;
+    if (!target) return;
+    const lookAt = (sprite: Phaser.GameObjects.Sprite, char: string, x: number, y: number): Dir => {
+      const dir = this.faceToward(sprite, x, y);
+      sprite.anims.stop();
+      sprite.setFrame(this.idleFrame(char, dir));
+      return dir;
+    };
+    this.facing = lookAt(this.player, "player", target.x, target.y);
+    (["mami", "dax", "saulo", "rescuer"] as const).forEach((id) => {
+      const actor = this.actors.find((item) => item.id === id);
+      if (!actor?.sprite.visible) return;
+      const char = actor.sprite.texture.key;
+      if (actor.id === speaker) {
+        actor.facing = lookAt(actor.sprite, char, this.player.x, this.player.y);
+      } else {
+        actor.facing = lookAt(actor.sprite, char, target.x, target.y);
+      }
+    });
   }
 
   private showDinnerScene(sauloAway: boolean): void {
@@ -3501,10 +3884,6 @@ export class WorldScene extends Phaser.Scene {
     this.dinnerHidden = [];
     if (!this.player) return;
     this.player.setVisible(true);
-    if (this.blocked(this.player.x, this.player.y, null)) {
-      this.player.setPosition(778, 900);
-      store.setPosition("mami", 778, 900);
-    }
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
     this.applyMaxZoomOut();
   }

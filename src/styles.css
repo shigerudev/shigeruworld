@@ -460,10 +460,27 @@ canvas { image-rendering: pixelated; }
   cursor: pointer;
 }
 .story-eyelids { background: transparent; pointer-events: none; }
-.lid { position: absolute; left: 0; right: 0; height: 0; background: #000; animation: lid-close 1.6s ease forwards; }
+.story-eyelids.blink { pointer-events: auto; background: transparent; z-index: 40; }
+/* Solid curtain once lids meet — scene swap only after data-fully-black=1 (post-paint). */
+.story-eyelids.blink[data-phase="black"],
+.story-eyelids.blink[data-fully-black="1"] { background: #000; }
+.lid { position: absolute; left: 0; right: 0; height: 0; background: #000; }
+.story-eyelids:not(.blink) .lid { animation: lid-close 1.6s ease forwards; }
+.story-eyelids.blink .lid.closing { animation: lid-close-fast 0.3s ease forwards; }
+.story-eyelids.blink .lid.black { height: 50%; animation: none; }
+.story-eyelids.blink .lid.opening { height: 50%; animation: lid-open-fast 0.3s ease forwards; }
 .lid-top { top: 0; }
 .lid-bottom { bottom: 0; }
 @keyframes lid-close { to { height: 50%; } }
+@keyframes lid-close-fast { from { height: 0; } to { height: 50%; } }
+@keyframes lid-open-fast { from { height: 50%; } to { height: 0; } }
+.app:has(.story-eyelids.blink) .dialogue,
+.app:has(.story-eyelids.blink) .story-dinner,
+.app:has(.story-eyelids.blink) .hud,
+.app:has(.story-eyelids.blink) .toast {
+  visibility: hidden;
+  pointer-events: none;
+}
 .story-breath, .story-white, .story-uninstall, .story-polaroid, .story-pump {
   background: #000;
   display: grid;
