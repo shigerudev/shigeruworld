@@ -193,6 +193,7 @@ export class WorldScene extends Phaser.Scene {
         warp: (zone: ZoneId, x: number, y: number) => {
           store.setPosition(zone, x, y);
           this.loadZone(zone, x, y, false);
+          void this.afterZone(zone);
         },
         flag: (flag: string) => store.setFlag(flag),
         clearFlag: (flag: string) => {
@@ -201,6 +202,8 @@ export class WorldScene extends Phaser.Scene {
             store.persist();
           }
         },
+        offerUninstall: () => void this.offerUninstall(),
+        resumeUninstall: () => void this.resumeUninstallIfNeeded(),
         actors: () =>
           this.actors.map((actor) => ({
             id: actor.id,
@@ -2055,7 +2058,7 @@ export class WorldScene extends Phaser.Scene {
       return;
     }
     if (store.hasFlag("nyxGone") && !store.hasFlag("nyxGoodbye")) {
-      await this.finishReturn();
+      await this.resumeUninstallIfNeeded();
       return;
     }
     if (!store.hasFlag("hugoTalked")) {
@@ -2697,7 +2700,11 @@ export class WorldScene extends Phaser.Scene {
     if (zone === "mami" && store.dateReady() && store.hasFlag("dinnerAsked") && !store.hasFlag("dinnerDone")) {
       await this.runDinner();
     }
+    if (zone === "dream") {
+      await this.resumeUninstallIfNeeded();
+    }
     if (zone === "apartment") {
+      await this.resumeUninstallIfNeeded();
       await this.ensureRescuerName();
       await this.continueRescuerStory();
       await this.settleRescueHome();
@@ -3796,33 +3803,275 @@ export class WorldScene extends Phaser.Scene {
     if (ARCHETYPES.every((pet) => store.data.pets.includes(pet))) await this.offerUninstall();
   }
 
+  private allArchetypesRescued(): boolean {
+    return ARCHETYPES.every((pet) => store.data.pets.includes(pet));
+  }
+
+  /** Resume a mid-uninstall save, or re-offer after "Todavía no". */
+  private async resumeUninstallIfNeeded(): Promise<void> {
+    if (store.hasFlag("nyxGoodbye") || this.storyBusy) return;
+    if (!this.allArchetypesRescued()) return;
+    if (store.hasFlag("nyxCatharsisDone") && store.hasFlag("nyxGone")) {
+      if (this.zone.id === "apartment") await this.finishReturn();
+      return;
+    }
+    if (store.hasFlag("nyxUninstallAccepted") || store.hasFlag("nyxBeamsDone") || store.hasFlag("nyxGone")) {
+      await this.offerUninstall();
+      return;
+    }
+    if (this.zone.id === "dream" && !store.hasFlag("nyxGone")) {
+      await this.offerUninstall();
+    }
+  }
+
   private async offerUninstall(): Promise<void> {
-    if (store.hasFlag("nyxGone")) return;
-    await this.say(storyLines.uninstallAsk[store.data.lang]);
-    const choice = await this.ask(
-      store.data.lang === "es" ? { yes: "Desinstalar a Nyx", no: "Todavía no" } : { yes: "Uninstall Nyx", no: "Not yet" },
-      "hugo",
-      "hugo_calm",
-      store.data.lang === "es" ? "La decisión es tuya." : "The choice is yours.",
-    );
-    if (choice !== "yes") return;
-    const farewell = this.storyText(storyLines.uninstallFarewell[store.data.lang]).map((line) => ({
-      from: (line.speaker === "player" ? "player" : "nyx") as "player" | "nyx",
-      text: line.text,
-    }));
-    await this.waitOverlay("phone", "phone:done", { messages: farewell });
-    await this.waitOverlay("uninstall", "uninstall:done");
-    store.setFlag("nyxGone");
-    await this.waitOverlay("white", "white:done");
-    this.changeZone("apartment", 899, 690);
-    window.setTimeout(() => void this.finishReturn(), 500);
+    if (store.hasFlag("nyxGoodbye") || this.storyBusy) return;
+    if (!this.allArchetypesRescued()) return;
+    if (store.hasFlag("nyxCatharsisDone") && store.hasFlag("nyxGone")) {
+      if (this.zone.id !== "apartment") this.changeZone("apartment", 899, 690);
+      window.setTimeout(() => void this.finishReturn(), 400);
+      return;
+    }
+
+    this.storyBusy = true;
+    try {
+      if (!store.hasFlag("nyxUninstallAccepted") && !store.hasFlag("nyxBeamsDone") && !store.hasFlag("nyxGone")) {
+        await this.say(storyLines.uninstallAsk[store.data.lang]);
+        const nyx = store.data.nyxName || "Nyx";
+        const choice = await this.ask(
+          store.data.lang === "es"
+            ? { yes: `Desinstalar a ${nyx}`, no: "Todavía no" }
+            : { yes: `Uninstall ${nyx}`, no: "Not yet" },
+          "hugo",
+          "hugo_calm",
+          store.data.lang === "es" ? "La decisión es tuya." : "The choice is yours.",
+        );
+        if (choice !== "yes") {
+          store.setFlag("nyxUninstallDeclined");
+          return;
+        }
+        store.setFlag("nyxUninstallAccepted");
+      }
+
+      if (!store.hasFlag("nyxBeamsDone")) {
+        if (this.zone.id !== "dream") {
+          const dream = activeZone("dream");
+          const sc = dream.mapScale ?? 3;
+          this.loadZone("dream", 768 * sc, 640 * sc, false);
+        }
+        await this.playUninstallBeams();
+        store.setFlag("nyxBeamsDone");
+      }
+
+      if (!store.hasFlag("nyxGone")) {
+        const farewell = this.storyText(storyLines.uninstallFarewell[store.data.lang]).map((line) => ({
+          from: (line.speaker === "player" ? "player" : "nyx") as "player" | "nyx",
+          text: line.text,
+        }));
+        await this.waitOverlay("uninstallPhone", "uninstallPhone:done", { messages: farewell });
+        store.setFlag("nyxGone");
+      }
+
+      if (!store.hasFlag("nyxCatharsisDone")) {
+        await this.waitOverlay("catharsis", "catharsis:done", { cast: this.catharsisCast() });
+        store.setFlag("nyxCatharsisDone");
+      }
+
+      if (this.zone.id !== "apartment") this.changeZone("apartment", 899, 690);
+      window.setTimeout(() => void this.finishReturn(), 500);
+    } finally {
+      this.storyBusy = false;
+    }
+  }
+
+  private catharsisCast(): Array<{ id: string; portrait: string; label: string }> {
+    const lang = store.data.lang;
+    const cast: Array<{ id: string; portrait: string; label: string }> = [];
+    const push = (id: string, portrait: string, label: string) => {
+      if (cast.some((item) => item.id === id)) return;
+      cast.push({ id, portrait: `./game/portraits/${portrait}.png`, label });
+    };
+
+    if (store.hasFlag("rescuerNamed")) {
+      push("rescuer", "rescuer", store.data.rescuerName || (lang === "es" ? "Ella" : "Her"));
+      if (store.hasFlag("rescued_chispita")) push("chispita", "chispita", "Chispita");
+      if (store.hasFlag("rescued_nube")) push("nube", "nube", "Nube");
+      if (store.hasFlag("rescued_koda")) push("koda", "koda", "Koda");
+    }
+    if (store.hasFlag("hugoTalked") || store.hasFlag("hugo")) push("hugo", "hugo_calm", "Hugo");
+    if (store.hasFlag("ameliaTalked") || store.hasFlag("ameliaEscapeTalked")) push("amelia", "amelia_warm", "Amelia");
+    for (const pet of ACT1_PETS) {
+      if (store.hasFlag(`home_${pet}`) || store.data.pets.includes(pet)) {
+        const label = pet === "tutuke" ? "Tutuke" : pet === "sajani" ? "Sajani" : pet === "isis" ? "Isis" : "Mew";
+        push(pet, pet, label);
+      }
+    }
+    // Friends already met before the date/rave — no date/rave cast here.
+    if (store.hasItem("usb") || store.hasFlag("orsy") || store.data.memories.includes("developer")) push("orsy", "orsy", "Orsy");
+    if (store.hasItem("laser") || store.hasFlag("neih")) push("neih", "neih", "Neih");
+    if (store.hasItem("arrow") || store.hasFlag("dash")) push("dash", "dash", "Dash");
+    if (store.hasFlag("mami") || store.hasFlag("dinnerDone")) push("mami", "mami", "Mami");
+    if (store.hasFlag("dax") || store.hasFlag("daxBird")) push("dax", "dax", "Dax");
+    if (store.hasFlag("sauloLaunched") || store.hasItem("key")) push("saulo", "saulo", "Saulo");
+    if (store.hasItem("churu") || store.hasFlag("pao")) push("pao", "pao", "Paola");
+    return cast;
+  }
+
+  /** In-world ceremony: archetypes take posts around Nyx and fire converging beams. */
+  private async playUninstallBeams(): Promise<void> {
+    if (this.zone.id !== "dream") {
+      await this.waitOverlay("uninstall", "uninstall:done");
+      return;
+    }
+    store.setUiLock(true);
+    const priorZoom = this.zoom;
+    this.zoom = 0.92;
+    this.cameras.main.setZoom(this.zoom);
+    const scale = this.zone.mapScale ?? 1;
+    const cx = 768 * scale;
+    const cy = 580 * scale;
+    this.player.setVisible(false);
+    this.cameras.main.centerOn(cx, cy);
+
+    const posts: Array<{ id: PetId; label: string; x: number; y: number; color: number }> = [
+      { id: "axolux", label: "Axolux", x: cx - 110 * scale, y: cy + 10 * scale, color: 0x7af7ff },
+      { id: "noctis", label: "Noctis", x: cx + 110 * scale, y: cy + 10 * scale, color: 0xfcee0a },
+      { id: "byte", label: "Byte", x: cx, y: cy + 95 * scale, color: 0xff2ef4 },
+    ];
+
+    const bits: Phaser.GameObjects.GameObject[] = [];
+    const destroyBits = () => {
+      bits.forEach((bit) => bit.destroy());
+      bits.length = 0;
+    };
+
+    // Dim the room so props do not bury the ceremony.
+    const veil = this.add.rectangle(cx, cy, 900 * scale, 700 * scale, 0x05030a, 0.55).setDepth(8500);
+    bits.push(veil);
+
+    for (const post of posts) {
+      if (!this.textures.exists(post.id)) continue;
+      const sprite = this.add
+        .sprite(post.x, post.y, post.id, this.idleFrame(post.id, "down"))
+        .setOrigin(0.5, FEET_ORIGIN)
+        .setScale(this.scaleFor(post.id) * 1.55)
+        .setDepth(9200);
+      this.ensureAnims(post.id);
+      sprite.anims.stop();
+      bits.push(sprite);
+      const ring = this.add.circle(post.x, post.y - 8, 26 * scale, post.color, 0.28).setDepth(9100);
+      bits.push(ring);
+      const tag = this.add
+        .text(post.x, post.y + 18 * scale, post.label, {
+          fontFamily: "Orbitron, sans-serif",
+          fontSize: `${Math.round(14 * scale)}px`,
+          color: "#ffffff",
+          stroke: "#000000",
+          strokeThickness: 4,
+        })
+        .setOrigin(0.5, 0)
+        .setDepth(9300);
+      bits.push(tag);
+      this.tweens.add({ targets: ring, alpha: 0.7, scale: 1.35, duration: 650, yoyo: true, repeat: 3 });
+    }
+
+    const nyxName = store.data.nyxName || "Nyx";
+    if (!this.textures.exists("portrait_nyx")) {
+      await new Promise<void>((resolve) => {
+        this.load.once(Phaser.Loader.Events.COMPLETE, () => resolve());
+        this.load.image("portrait_nyx", "./game/portraits/nyx.png");
+        this.load.start();
+      });
+    }
+    const nyxPad = this.add.circle(cx, cy - 18 * scale, 44 * scale, 0x1a0a28, 0.96).setDepth(9400);
+    bits.push(nyxPad);
+    const nyxRing = this.add.circle(cx, cy - 18 * scale, 48 * scale, 0xf4d8ff, 0).setStrokeStyle(4 * scale, 0xf4d8ff, 0.9).setDepth(9410);
+    bits.push(nyxRing);
+    const nyx = this.textures.exists("portrait_nyx")
+      ? this.add.image(cx, cy - 18 * scale, "portrait_nyx").setOrigin(0.5, 0.5).setDisplaySize(70 * scale, 70 * scale).setDepth(9500)
+      : this.add.circle(cx, cy - 18 * scale, 30 * scale, 0xb56cff, 1).setDepth(9500);
+    bits.push(nyx);
+    const nyxTag = this.add
+      .text(cx, cy + 28 * scale, nyxName, {
+        fontFamily: "Orbitron, sans-serif",
+        fontSize: `${Math.round(18 * scale)}px`,
+        color: "#f4d8ff",
+        stroke: "#000000",
+        strokeThickness: 5,
+      })
+      .setOrigin(0.5, 0)
+      .setDepth(9510);
+    bits.push(nyxTag);
+    const halo = this.add.circle(cx, cy - 18 * scale, 58 * scale, 0xffffff, 0.16).setDepth(9350);
+    bits.push(halo);
+    this.tweens.add({ targets: halo, alpha: 0.4, scale: 1.25, duration: 800, yoyo: true, repeat: 2 });
+    this.playSfx("sfx_portal", 0.55);
+
+    await new Promise((resolve) => this.time.delayedCall(1400, resolve));
+
+    const beams: Phaser.GameObjects.Rectangle[] = [];
+    for (const post of posts) {
+      const aimX = cx;
+      const aimY = cy - 18 * scale;
+      const fromX = post.x;
+      const fromY = post.y - 36 * scale;
+      const dx = aimX - fromX;
+      const dy = aimY - fromY;
+      const dist = Math.hypot(dx, dy);
+      const angle = Math.atan2(dy, dx);
+      const beam = this.add
+        .rectangle(fromX, fromY, 14 * scale, Math.max(10, 12 * scale), post.color, 0.95)
+        .setOrigin(0, 0.5)
+        .setRotation(angle)
+        .setDepth(9600);
+      beam.setDisplaySize(8, Math.max(10, 12 * scale));
+      bits.push(beam);
+      beams.push(beam);
+      this.tweens.add({ targets: beam, displayWidth: dist, duration: 1100, ease: "Cubic.easeOut" });
+    }
+    this.playSfx("sfx_shigerugear_ping", 0.75);
+    await new Promise((resolve) => this.time.delayedCall(1200, resolve));
+
+    const flash = this.add.circle(cx, cy - 10 * scale, 24 * scale, 0xffffff, 1).setDepth(9700);
+    bits.push(flash);
+    this.tweens.add({ targets: flash, scale: 10, alpha: 0, duration: 850, ease: "Cubic.easeOut" });
+    this.playSfx("sfx_firework_boom", 0.6);
+    await new Promise((resolve) => this.time.delayedCall(320, resolve));
+
+    for (let i = 0; i < 36; i += 1) {
+      const key = this.textures.exists("fx_ui_spark") ? "fx_ui_spark" : this.textures.exists("fx_ui_stars") ? "fx_ui_stars" : "";
+      const spark = key
+        ? this.add.image(cx, cy - 10 * scale, key).setScale(0.4 + Math.random() * 0.4).setDepth(9800)
+        : this.add.circle(cx, cy - 10 * scale, 5 + Math.random() * 6, i % 2 ? 0x7af7ff : 0xff2ef4, 1).setDepth(9800);
+      bits.push(spark);
+      const ang = (Math.PI * 2 * i) / 36 + Math.random() * 0.2;
+      const dist = (90 + Math.random() * 180) * scale;
+      this.tweens.add({
+        targets: spark,
+        x: cx + Math.cos(ang) * dist,
+        y: cy - 10 * scale + Math.sin(ang) * dist,
+        alpha: 0,
+        duration: 1200 + Math.random() * 500,
+        ease: "Cubic.easeOut",
+      });
+    }
+    this.tweens.add({ targets: [nyx, nyxPad, nyxTag], alpha: 0, duration: 1000, ease: "Cubic.easeIn" });
+    beams.forEach((beam) => this.tweens.add({ targets: beam, alpha: 0, duration: 800 }));
+    this.playSfx("sfx_quest_complete", 0.7);
+    await new Promise((resolve) => this.time.delayedCall(1600, resolve));
+    destroyBits();
+    this.player.setVisible(true);
+    this.zoom = priorZoom;
+    this.applyMaxZoomOut();
+    store.setUiLock(false);
   }
 
   private async finishReturn(): Promise<void> {
     if (store.hasFlag("nyxGoodbye") || this.storyBusy) return;
+    if (!store.hasFlag("nyxGone") || !store.hasFlag("nyxCatharsisDone")) return;
     this.storyBusy = true;
     await this.say(storyLines.welcomeBack[store.data.lang]);
-    await this.say(this.storyText(storyLines.goodbye[store.data.lang]));
+    // Farewell ("No fui un error…") already played on the phone — do not repeat it.
     store.setFlag("nyxGoodbye");
     await this.say(this.storyText(storyLines.dateInvite[store.data.lang]));
     this.storyBusy = false;

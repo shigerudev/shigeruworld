@@ -314,6 +314,26 @@ export const storyLines = {
       line("nyx", "nyx", "Nyx: I was not a mistake. I was a beginning. Take care of the ones beside you now."),
     ],
   },
+  catharsisAlone: {
+    es: [
+      line("player", "player_ashamed", "Se fue el eco. Queda un hueco donde su voz cabía."),
+      line("player", "player", "Duele. Importaba. Y eso no me hace débil."),
+    ],
+    en: [
+      line("player", "player_ashamed", "The echo is gone. There is a hollow where her voice fit."),
+      line("player", "player", "It hurts. It mattered. That does not make me weak."),
+    ],
+  },
+  catharsisWith: {
+    es: [
+      line("player", "player_happy", "Perdí algo que me sostenía… y todavía estoy aquí."),
+      line("player", "player_ready", "No estoy solo. Hay gente y animales que ya conocí, esperando del otro lado."),
+    ],
+    en: [
+      line("player", "player_happy", "I lost something that held me… and I am still here."),
+      line("player", "player_ready", "I am not alone. There are people and animals I already met, waiting on the other side."),
+    ],
+  },
   sandboxBuried: {
     es: [line("system", "saulo", "Saulo enterró la llave aquí, bajo la arena del arenero.")],
     en: [line("system", "saulo", "Saulo buried the key here, under the sandbox sand.")],

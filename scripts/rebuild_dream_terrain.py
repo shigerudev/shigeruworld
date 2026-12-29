@@ -31,46 +31,49 @@ HALF_W = 12
 HALF_H = 14
 
 # East stepping stones (map px), N/NW bank → SE plateau. Centers sit on the art disks.
+# Radius stays tight so only the visible stones are walkable — not the pond water beside them.
 EAST_STONES = [
     (1178, 552),
     (1198, 574),
     (1220, 600),
     (1240, 622),
 ]
-# Soft bank ramps where stones meet grass/path.
+STONE_RADIUS = 12
+# Short connectors from grass/path onto the first/last stone (kept off open water).
 EAST_BANKS = [
-    # NW bank: keep the approach from the stone path onto the first stepping stone.
-    (1120, 535),
-    (1135, 538),
-    (1150, 542),
-    (1162, 540),
-    (1168, 555),
-    (1178, 552),
-    # SE bank onto plateau + Noctis floor.
-    (1235, 640),
-    (1228, 620),
-    (1220, 640),
-    (1220, 655),
-    (1210, 670),
-    (1205, 655),
-    (1200, 685),
-    (1200, 660),
-    (1190, 675),
-    (1215, 680),
-    (1185, 700),
-    (1205, 698),
-    (1225, 710),
+    # NW: path → first stone
+    (1155, 540),
+    (1165, 545),
+    (1172, 550),
+    # SE: last stone → plateau grass (inland)
+    (1245, 630),
+    (1250, 645),
+    (1255, 665),
+    (1260, 690),
+    (1268, 715),
+    (1260, 760),
+    (1260, 785),
 ]
 
 # West pond crossing toward axolux bank (mirror of east).
+# West lilac stepping pads (map-bright disks across the west pond).
 WEST_STONES = [
-    (310, 575),
-    (288, 565),
-    (266, 558),
-    (244, 555),
-    (222, 558),
+    (330, 568),
+    (300, 560),
+    (270, 555),
+    (240, 550),
+    (210, 545),
+    (180, 540),
 ]
-WEST_BANKS = [(330, 585), (315, 575), (280, 560), (250, 555), (220, 555), (205, 555), (190, 565), (165, 545)]
+WEST_BANKS = [
+    (350, 580),
+    (340, 572),
+    (335, 568),
+    (165, 538),
+    (150, 534),
+    (140, 532),
+    (133, 533),
+]
 
 
 def dilate(mask: np.ndarray, iters: int = 1) -> np.ndarray:
@@ -348,12 +351,20 @@ def main() -> None:
     # Block open water in pond bowls only.
     walk[water] = False
 
-    # Open stepping-stone crossings (player-body width).
-    bridges = np.zeros((h, w), dtype=bool)
-    paint_capsule(bridges, EAST_STONES, 15, True)
-    paint_capsule(bridges, WEST_STONES, 15, True)
+    # Stone capsules pierce water; bank disks only open grass/path (not pond).
+    stone_only = np.zeros((h, w), dtype=bool)
+    paint_capsule(stone_only, EAST_STONES, STONE_RADIUS, True)
+    paint_capsule(stone_only, WEST_STONES, STONE_RADIUS, True)
+    # Thin links between consecutive stones so the body can cross the gaps.
+    paint_capsule(stone_only, EAST_STONES, max(8, STONE_RADIUS - 3), True)
+    paint_capsule(stone_only, WEST_STONES, max(8, STONE_RADIUS - 3), True)
+
+    bank = np.zeros((h, w), dtype=bool)
     for cx, cy in EAST_BANKS + WEST_BANKS:
-        paint_disk(bridges, cx, cy, 18, True)
+        paint_disk(bank, cx, cy, 14, True)
+    bank &= ~water
+
+    bridges = stone_only | bank
     walk |= bridges
 
     # Re-assert void never walkable; light rim block on east plateau only.
@@ -362,13 +373,15 @@ def main() -> None:
     void = (bright < 28) & (rgb[:, :, 2] < 45)
     walk &= ~void
     walk[east_rim_roi & rim] = False
-    # Keep bridges even if a rim heuristic overlaps a bank ramp.
     walk |= bridges & ~void
+    # Hard rule: pond water stays blocked except the stone capsules.
+    walk[water & ~stone_only] = False
 
     # Preserve original walkable floor outside pond bowls / SE rim (path regressions).
     preserve = orig_walk & ~water & ~(east_rim_roi & rim) & ~void
     walk |= preserve
     walk |= bridges & ~void
+    walk[water & ~stone_only] = False
 
     # Downsample to cells: blocked if mostly non-walkable.
     cols, rows = w // CELL, h // CELL
@@ -376,52 +389,42 @@ def main() -> None:
     for gy in range(rows):
         for gx in range(cols):
             patch = walk[gy * CELL : (gy + 1) * CELL, gx * CELL : (gx + 1) * CELL]
-            # Prefer walkable when a cell straddles a bridge edge so body-wide
-            # corridors survive encoding.
-            if patch.mean() >= 0.45:
+            if patch.mean() >= 0.48:
                 blocked[gy, gx] = 0
 
-    # Force bridge cells open after encode (belt-and-suspenders).
-    for points, rad in ((EAST_STONES, 15), (WEST_STONES, 15)):
-        tmp = np.zeros((h, w), dtype=bool)
-        paint_capsule(tmp, points, rad, True)
-        for cy, cx in zip(*np.where(tmp)):
-            blocked[cy // CELL, cx // CELL] = 0
-    for cx, cy in EAST_BANKS + WEST_BANKS:
-        for dy in range(-16, 17):
-            for dx in range(-16, 17):
-                if dx * dx + dy * dy > 16 * 16:
-                    continue
-                x, y = cx + dx, cy + dy
-                if 0 <= x < w and 0 <= y < h:
-                    blocked[y // CELL, x // CELL] = 0
+    # Force stone + bank grass open after encode.
+    for cy, cx in zip(*np.where(stone_only | bank)):
+        blocked[cy // CELL, cx // CELL] = 0
 
-    # Force water cells blocked (except bridge).
-    bridge_cells = np.zeros((rows, cols), dtype=bool)
-    for gy in range(rows):
-        for gx in range(cols):
-            if blocked[gy, gx] == 0:
-                # mark later
-                pass
-    tmp = np.zeros((h, w), dtype=bool)
-    paint_capsule(tmp, EAST_STONES, 15, True)
-    paint_capsule(tmp, WEST_STONES, 15, True)
-    for cx, cy in EAST_BANKS + WEST_BANKS:
-        paint_disk(tmp, cx, cy, 16, True)
+    # Force water cells blocked except stone capsules.
     for gy in range(rows):
         for gx in range(cols):
             y0, x0 = gy * CELL, gx * CELL
             patch_water = water[y0 : y0 + CELL, x0 : x0 + CELL]
-            patch_bridge = tmp[y0 : y0 + CELL, x0 : x0 + CELL]
-            if patch_water.mean() >= 0.35 and patch_bridge.mean() < 0.2:
-                blocked[gy, gx] = 1
+            patch_stone = stone_only[y0 : y0 + CELL, x0 : x0 + CELL]
+            if patch_water.any() and patch_stone.mean() < 0.2:
+                # If the cell is mostly water and not a stone, block it.
+                if patch_water.mean() >= 0.2:
+                    blocked[gy, gx] = 1
 
-    # Bridges / banks always win after water forcing.
-    paint_capsule(tmp, EAST_STONES, 15, True)
-    paint_capsule(tmp, WEST_STONES, 15, True)
-    for cx, cy in EAST_BANKS + WEST_BANKS:
-        paint_disk(tmp, cx, cy, 18, True)
-    for cy, cx in zip(*np.where(tmp)):
+    # Stones always win after water forcing.
+    for cy, cx in zip(*np.where(stone_only)):
+        blocked[cy // CELL, cx // CELL] = 0
+    for cy, cx in zip(*np.where(bank)):
+        blocked[cy // CELL, cx // CELL] = 0
+
+    # Final scrub: any water pixel outside the stone capsules must encode blocked,
+    # so the player cannot stand half-on water beside the stepping stones.
+    for gy in range(rows):
+        for gx in range(cols):
+            y0, x0 = gy * CELL, gx * CELL
+            if stone_only[y0 : y0 + CELL, x0 : x0 + CELL].any():
+                continue
+            if water[y0 : y0 + CELL, x0 : x0 + CELL].mean() >= 0.15:
+                blocked[gy, gx] = 1
+    for cy, cx in zip(*np.where(stone_only)):
+        blocked[cy // CELL, cx // CELL] = 0
+    for cy, cx in zip(*np.where(bank)):
         blocked[cy // CELL, cx // CELL] = 0
 
     solids = load_dream_solids()
@@ -438,9 +441,10 @@ def main() -> None:
         "byte": (1067, 533),
         "shrine": (404, 490),
         "stone_mid": (1198, 574),
-        "plateau": (1205, 698),
+        "plateau": (1260, 785),
         "water_open": (1080, 600),
         "old_noctis": (1318, 738),
+        "bench_spot": (1205, 698),
         "hugo_water": (1060, 600),
         "hugo_lily": (1040, 590),
     }
@@ -449,28 +453,42 @@ def main() -> None:
         ok = any(abs(x - ax) <= 24 and abs(y - ay) <= 24 for ax, ay in reach)
         print(f"{name:12s} stand={stand} reach={ok}")
 
-    # Choose Noctis on open east plateau floor, away from rim/props/water.
-    preferred = (1205, 698)
-    if (
-        not body_blocked_cells(blocked, *preferred)
-        and not hits_solid(solids, *preferred)
-        and any(abs(preferred[0] - ax) <= 24 and abs(preferred[1] - ay) <= 24 for ax, ay in reach)
-    ):
-        noctis = preferred
-    else:
+    # Noctis: open east plateau grass, clear of dream bench (1148–1250, 662–734),
+    # crystals, books, and cliff rim — fully visible at normal zoom.
+    preferred = (1260, 785)
+    # Visual footprints to avoid: bench/books/crystals on the plateau.
+    props = [
+        (1140, 650, 1265, 750),  # bench + books
+        (1260, 650, 1340, 720),  # crystal cluster
+    ]
+
+    def on_props(ax: int, ay: int) -> bool:
+        return any(x0 <= ax <= x1 and y0 <= ay <= y1 for x0, y0, x1, y1 in props)
+
+    def score_noctis(ax: int, ay: int) -> float | None:
+        if ax < 1220 or ax > 1310 or ay < 760 or ay > 820:
+            return None
+        if on_props(ax, ay):
+            return None
+        if water[min(h - 1, ay), min(w - 1, ax)] or void[min(h - 1, ay + 24), min(w - 1, ax)]:
+            return None
+        if hits_solid(solids, ax, ay) or body_blocked_cells(blocked, ax, ay):
+            return None
+        bright_v = float(base[ay, ax, :3].astype(np.float32).mean())
+        if bright_v < 55:
+            return None
+        pen = abs(ax - preferred[0]) * 0.2 + abs(ay - preferred[1]) * 0.25 + max(0, ax - 1300) * 0.5
+        return bright_v - pen
+
+    noctis = preferred
+    preferred_score = score_noctis(*preferred)
+    if preferred_score is None or not any(abs(preferred[0] - ax) <= 24 and abs(preferred[1] - ay) <= 24 for ax, ay in reach):
         noctis_cands: list[tuple[float, int, int]] = []
         for ax, ay in reach:
-            if ax < 1160 or ax > 1280 or ay < 670 or ay > 740:
+            sc = score_noctis(ax, ay)
+            if sc is None:
                 continue
-            if water[min(h - 1, ay), min(w - 1, ax)] or void[min(h - 1, ay + 24), min(w - 1, ax)]:
-                continue
-            if hits_solid(solids, ax, ay):
-                continue
-            bright_v = float(base[ay, ax, :3].astype(np.float32).mean())
-            if bright_v < 65:
-                continue
-            pen = abs(ax - 1205) * 0.15 + abs(ay - 698) * 0.25
-            noctis_cands.append((bright_v - pen, ax, ay))
+            noctis_cands.append((sc, ax, ay))
         noctis_cands.sort(reverse=True)
         if not noctis_cands:
             raise SystemExit("no noctis candidates on east plateau")

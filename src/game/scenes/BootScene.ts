@@ -47,6 +47,9 @@ export class BootScene extends Phaser.Scene {
     this.load.spritesheet("street_car", "./game/props/car_sheet.png", { frameWidth: 256, frameHeight: 152 });
     this.load.spritesheet("street_car_honk", "./game/props/honk_sheet.png", { frameWidth: 64, frameHeight: 64 });
     this.load.image("street_car_beam", "./game/props/headlight_beam.png");
+    this.load.image("portrait_nyx", "./game/portraits/nyx.png");
+    this.load.image("fx_ui_spark", "./game/fx/fx_spark.png");
+    this.load.image("fx_ui_stars", "./game/fx/fx_stars.png");
     this.load.spritesheet("koda_cage", "./game/props/koda_cage.png", { frameWidth: 48, frameHeight: 72 });
     this.load.spritesheet("koda_cage_bird", "./assets/sprites_clean/koda_cage_sheet.png", { frameWidth: 64, frameHeight: 64 });
     this.load.spritesheet("chispita_scared", "./assets/sprites_clean/chispita_scared_sheet.png", { frameWidth: 64, frameHeight: 64 });

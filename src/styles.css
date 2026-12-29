@@ -571,6 +571,119 @@ canvas { image-rendering: pixelated; }
 .nyx-core { color: #fff; letter-spacing: 0.2em; animation: nyx-fade 2.4s ease forwards; }
 @keyframes beam-in { from { opacity: 0; height: 8%; } to { opacity: 1; height: 42%; } }
 @keyframes nyx-fade { 70% { opacity: 1; } to { opacity: 0; } }
+
+.uninstall-panel { gap: 12px; text-align: center; color: #f4d8ff; }
+.uninstall-portrait {
+  width: min(120px, 28cqw);
+  height: auto;
+  image-rendering: pixelated;
+  transition: opacity 0.2s linear;
+}
+.uninstall-quiet { margin: 0; opacity: 0.75; font-size: 13px; }
+
+.story-catharsis {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  place-items: center;
+  gap: 12px;
+  padding: 24px 16px 28px;
+  background: #07060c;
+  overflow: hidden;
+  cursor: pointer;
+}
+.story-catharsis.quiet { background: #07060c; }
+.story-catharsis.lit {
+  background:
+    radial-gradient(ellipse at 50% 38%, rgba(122, 247, 255, 0.18) 0%, transparent 42%),
+    radial-gradient(ellipse at 50% 45%, #3a2a55 0%, #120c1c 55%, #07060c 100%);
+}
+.catharsis-glow {
+  position: absolute;
+  inset: 18% 10% 28%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(122, 247, 255, 0.22), transparent 70%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.8s ease;
+}
+.story-catharsis.lit .catharsis-glow { opacity: 1; animation: catharsis-pulse 2.8s ease-in-out infinite; }
+@keyframes catharsis-pulse {
+  0%, 100% { transform: scale(0.92); opacity: 0.55; }
+  50% { transform: scale(1.06); opacity: 1; }
+}
+.catharsis-stage {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  width: min(920px, 100%);
+}
+.catharsis-player {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.catharsis-player img {
+  width: min(140px, 28vw);
+  height: auto;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.45));
+}
+.catharsis-player figcaption,
+.catharsis-member figcaption {
+  color: #f4efe6;
+  font-size: clamp(12px, 2.2vw, 15px);
+  letter-spacing: 0.03em;
+}
+.catharsis-cast {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px 18px;
+  max-width: 100%;
+}
+.catharsis-member {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  animation: catharsis-in 0.55s ease both;
+}
+.catharsis-member img {
+  width: min(96px, 18vw);
+  height: auto;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.4));
+}
+@keyframes catharsis-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.92); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.catharsis-line {
+  position: relative;
+  z-index: 2;
+  width: min(640px, 100%);
+  display: grid;
+  gap: 10px;
+  padding: 14px 16px;
+  background: rgba(8, 10, 18, 0.88);
+  border: 1px solid #7af7ff66;
+}
+.catharsis-line p {
+  margin: 0;
+  color: #f4efe6;
+  line-height: 1.45;
+  font-size: clamp(14px, 2.4vw, 18px);
+}
+.catharsis-line .nyx-advance { justify-self: end; }
 .toast {
   position: absolute;
   right: 12px;
