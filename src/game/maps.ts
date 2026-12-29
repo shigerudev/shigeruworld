@@ -183,7 +183,8 @@ export const ZONES: Record<ZoneId, ZoneMap> = {
       { id: "console", x: 1228, y: 432 },
       { id: "rug", x: 899, y: 563 },
     ],
-    doors: [{ id: "toStreet", x: 708, y: 938, w: 120, h: 78, to: "street", spawnX: 672, spawnY: 1120 }],
+    // Spawn south of the sidewalk planter collision (clear at y>=1400).
+    doors: [{ id: "toStreet", x: 708, y: 938, w: 120, h: 78, to: "street", spawnX: 672, spawnY: 1400 }],
     rug: { x: 707, y: 410, w: 384, h: 307 },
     solids: [
       { x: 0, y: 0, w: 1536, h: 228 },
@@ -221,7 +222,8 @@ export const ZONES: Record<ZoneId, ZoneMap> = {
     pets: [],
     items: [],
     spots: [{ id: "photos", x: 1368, y: 640 }],
-    doors: [{ id: "toStreet", x: 708, y: 952, w: 140, h: 68, to: "street", spawnX: 1752, spawnY: 1152 }],
+    // Spawn on open sidewalk south of the Comedor Mami planter collision (clear at y>=1400).
+    doors: [{ id: "toStreet", x: 708, y: 952, w: 140, h: 68, to: "street", spawnX: 1752, spawnY: 1400 }],
     solids: [
       { x: 0, y: 0, w: 1536, h: 78 },
       { x: 0, y: 0, w: 56, h: 1024 },
@@ -250,7 +252,8 @@ export const ZONES: Record<ZoneId, ZoneMap> = {
     mapScale: 3,
     zoom: 0.5,
     speed: 210,
-    spawn: { x: 224, y: 346 },
+    // Keep the fallback spawn on open sidewalk — not inside a building door rect.
+    spawn: { x: 224, y: 480 },
     props: [],
     npcs: [
       { id: "saulo", char: "saulo", x: 430, y: 780 },
@@ -311,7 +314,7 @@ export const ZONES: Record<ZoneId, ZoneMap> = {
     pets: [],
     items: [],
     spots: [],
-    doors: [{ id: "toStreet", x: 700, y: 948, w: 140, h: 70, to: "street", spawnX: 3108, spawnY: 1152 }],
+    doors: [{ id: "toStreet", x: 700, y: 948, w: 140, h: 70, to: "street", spawnX: 3108, spawnY: 1400 }],
     solids: [
       { x: 0, y: 0, w: 1536, h: 72 },
       { x: 0, y: 0, w: 48, h: 1024 },
@@ -349,7 +352,7 @@ export const ZONES: Record<ZoneId, ZoneMap> = {
     pets: [],
     items: [],
     spots: [],
-    doors: [{ id: "toStreet", x: 700, y: 948, w: 140, h: 70, to: "street", spawnX: 4134, spawnY: 1152 }],
+    doors: [{ id: "toStreet", x: 700, y: 948, w: 140, h: 70, to: "street", spawnX: 4134, spawnY: 1400 }],
     solids: [
       { x: 0, y: 0, w: 1536, h: 262 },
       { x: 0, y: 0, w: 52, h: 1024 },

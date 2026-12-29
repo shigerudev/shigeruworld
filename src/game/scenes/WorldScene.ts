@@ -93,6 +93,8 @@ export class WorldScene extends Phaser.Scene {
   private introWalkResolve: (() => void) | null = null;
   private pumpArmed = true;
   private trail: Array<{ x: number; y: number; t: number; facing: Dir }> = [];
+  /** After a zone load, hold followers still while arrival spots settle. */
+  private partySettleUntil = 0;
   private shiftHeld = { left: false, right: false };
   private leafTimers: Phaser.Time.TimerEvent[] = [];
   private dinnerBits: Phaser.GameObjects.GameObject[] = [];
@@ -229,6 +231,8 @@ export class WorldScene extends Phaser.Scene {
         fleePet: (id: PetId) => this.fleePet(id),
         blocked: (x: number, y: number) => this.blocked(x, y, null),
         pathClear: (x: number, y: number) => this.playerPathClear(x, y),
+        partyFloor: () => this.debugPartyFloor(),
+        arrangeParty: () => this.arrangePartyOnArrival(),
         spots: () => this.zone.spots.map((spot) => ({ ...spot })),
         briefing: () => ({
           es: storyLines.dreamBriefing.es.map((line) => line.text),
@@ -408,6 +412,7 @@ export class WorldScene extends Phaser.Scene {
       this.spawnStoryCast(openWander);
       this.zone.items.forEach((item) => this.spawnPickup(item.id, item.x, item.y));
       this.separatePlayer();
+      this.arrangePartyOnArrival();
       if (this.zone.id === "dream") this.paintDreamMood();
       if (this.zone.id === "dream" && store.hasFlag("hypnosisDone") && !store.hasFlag("dreamEntered") && !store.finaleReady()) {
         this.beginThreshold();
@@ -830,6 +835,65 @@ export class WorldScene extends Phaser.Scene {
     return (id === "chispita" || id === "nube" || id === "koda") && store.hasFlag(`rescued_${id}`);
   }
 
+  private debugPartyFloor(): Array<{
+    id: string;
+    x: number;
+    y: number;
+    walkable: boolean;
+    reachable: boolean;
+    overlapPlayer: boolean;
+    overlapPeer: boolean;
+  }> {
+    const player = this.actorBodyFor("player", "npc");
+    const ids = ["player", ...this.followerIds()];
+    return ids.map((id) => {
+      if (id === "player") {
+        const solid = this.solidBodyFor("player", "npc");
+        return {
+          id,
+          x: this.player.x,
+          y: this.player.y,
+          walkable: !this.hitsSolid(this.player.x, this.player.y, solid.halfW, solid.halfH),
+          reachable: true,
+          overlapPlayer: false,
+          overlapPeer: false,
+        };
+      }
+      const actor = this.actors.find((item) => item.id === id);
+      if (!actor) {
+        return { id, x: 0, y: 0, walkable: false, reachable: false, overlapPlayer: false, overlapPeer: false };
+      }
+      const solid = this.solidBodyFor(actor.sprite.texture.key === "koda_fly" ? "koda" : actor.sprite.texture.key, actor.kind);
+      const walkable = !this.hitsSolid(actor.sprite.x, actor.sprite.y, solid.halfW, solid.halfH);
+      const reachable = this.playerPathClear(actor.sprite.x, actor.sprite.y);
+      const overlapPlayer = this.overlaps(
+        actor.sprite.x,
+        actor.sprite.y,
+        actor.halfW,
+        actor.halfH,
+        this.player.x,
+        this.player.y,
+        player.halfW,
+        player.halfH,
+      );
+      const overlapPeer = this.actors.some(
+        (other) =>
+          other !== actor &&
+          this.isTrailingCompanion(other) &&
+          this.overlaps(actor.sprite.x, actor.sprite.y, actor.halfW, actor.halfH, other.sprite.x, other.sprite.y, other.halfW, other.halfH),
+      );
+      return {
+        id,
+        x: actor.sprite.x,
+        y: actor.sprite.y,
+        walkable,
+        reachable,
+        overlapPlayer,
+        overlapPeer,
+      };
+    });
+  }
+
   private allParkPetsRescued(): boolean {
     return store.hasFlag("rescued_chispita") && store.hasFlag("rescued_nube") && store.hasFlag("rescued_koda");
   }
@@ -855,6 +919,11 @@ export class WorldScene extends Phaser.Scene {
   private safeSpawn(x: number, y: number, width: number, height: number): { x: number; y: number } {
     const inside = x > 24 && y > 24 && x < width - 24 && y < height - 16;
     if (inside && !this.hits(x, y)) return { x, y };
+    // Prefer a nearby open cell over the zone default (street default used to sit in the apartment door).
+    if (inside) {
+      const rescued = this.freeSpot(x, this.zone.id === "street" ? Math.max(y, 1400) : y, "player", "npc");
+      if (!this.hits(rescued.x, rescued.y)) return rescued;
+    }
     if (this.zone.id === "apartment") return { ...APARTMENT_SPAWN };
     return { x: this.zone.spawn.x, y: this.zone.spawn.y };
   }
@@ -2490,12 +2559,207 @@ export class WorldScene extends Phaser.Scene {
       traveled += seg;
       cursor = { x: prev.x, y: prev.y, facing: prev.facing };
     }
+    // Street door columns have no solid — never fall back to "behind" (north into façades).
+    if (this.zone.id === "street") {
+      const side = index % 2 === 0 ? -1 : 1;
+      return this.clampPoint({ x: delayed.x + side * gap, y: Math.max(delayed.y, this.player.y) });
+    }
     return this.clampPoint(this.behind(delayed, gap, delayed.facing));
   }
 
+  private followerChar(id: string): { char: string; kind: "npc" | "pet" } {
+    if (id === "rescuer") return { char: "chica_rescatista", kind: "npc" };
+    return { char: id, kind: "pet" };
+  }
+
+  private followerSpotClear(
+    x: number,
+    y: number,
+    char: string,
+    kind: "npc" | "pet",
+    reserved: Array<{ x: number; y: number }>,
+  ): boolean {
+    const solid = this.solidBodyFor(char, kind);
+    const body = this.actorBodyFor(char, kind);
+    const { w, h } = zoneSize(this.zone);
+    if (x < solid.halfW + 8 || y < solid.halfH + 8 || x > w - solid.halfW - 8 || y > h - 8) return false;
+    if (this.hitsSolid(x, y, solid.halfW, solid.halfH)) return false;
+    // Street door columns have no solid — still forbid stacking up the façade / into windows.
+    if (this.zone.id === "street") {
+      if (y < 1220) return false;
+      if (y < this.player.y - 24) return false;
+    }
+    const player = this.actorBodyFor("player", "npc");
+    const minPlayer = kind === "npc" ? 72 : 48;
+    if (Math.hypot(x - this.player.x, y - this.player.y) < minPlayer) return false;
+    if (this.overlaps(x, y, body.halfW, body.halfH, this.player.x, this.player.y, player.halfW, player.halfH)) return false;
+    const minPeer = kind === "npc" ? 72 : 56;
+    for (const spot of reserved) {
+      if (Math.hypot(x - spot.x, y - spot.y) < minPeer) return false;
+    }
+    return true;
+  }
+
+  /** Sidewalk-first candidates so zone exits never stack followers up a façade. */
+  private followerArrivalCandidates(index: number): Array<{ x: number; y: number }> {
+    const gap = 56 + index * 48;
+    const px = this.player.x;
+    const py = this.player.y;
+    const street = this.zone.id === "street";
+    const spots: Array<{ x: number; y: number }> = [
+      { x: px - gap, y: py },
+      { x: px + gap, y: py },
+      { x: px - gap, y: py + 48 },
+      { x: px + gap, y: py + 48 },
+      { x: px, y: py + gap },
+      { x: px - gap * 1.4, y: py + gap * 0.6 },
+      { x: px + gap * 1.4, y: py + gap * 0.6 },
+      { x: px - gap * 0.75, y: py + gap },
+      { x: px + gap * 0.75, y: py + gap },
+      { x: px - gap * 2, y: py + 24 },
+      { x: px + gap * 2, y: py + 24 },
+    ];
+    if (!street) {
+      spots.push({ x: px - gap, y: py - 36 }, { x: px + gap, y: py - 36 }, { x: px, y: py - gap * 0.7 });
+    }
+    return spots.map((spot) => this.clampPoint(spot));
+  }
+
+  private followerArrivalSpot(id: string, index: number, reserved: Array<{ x: number; y: number }>): { x: number; y: number } {
+    const { char, kind } = this.followerChar(id);
+    for (const candidate of this.followerArrivalCandidates(index)) {
+      if (!this.followerSpotClear(candidate.x, candidate.y, char, kind, reserved)) continue;
+      if (!this.playerPathClear(candidate.x, candidate.y)) continue;
+      return candidate;
+    }
+    // Expand around the player (prefer south on the street) until a walkable cell appears.
+    const originY = this.zone.id === "street" ? this.player.y + 48 : this.player.y;
+    for (let radius = 24; radius <= 280; radius += 16) {
+      for (const [dx, dy] of [
+        [0, radius],
+        [radius, 0],
+        [-radius, 0],
+        [radius, radius],
+        [-radius, radius],
+        [0, -radius],
+        [radius, -radius],
+        [-radius, -radius],
+      ]) {
+        const spot = this.clampPoint({ x: this.player.x + dx, y: originY + dy });
+        if (!this.followerSpotClear(spot.x, spot.y, char, kind, reserved)) continue;
+        if (!this.playerPathClear(spot.x, spot.y)) continue;
+        return spot;
+      }
+    }
+    const fallback = this.freeSpot(this.player.x, originY + 40 + index * 28, char, kind);
+    return this.clampPoint(fallback);
+  }
+
   private followerSpawn(index: number, id?: string): { x: number; y: number } {
-    const slot = this.followTarget(index, id ? this.gapFor(id, index) : this.followerGap(index));
-    return id === "rescuer" ? this.clearOfPlayer(slot, this.gapFor(id, index)) : slot;
+    const reserved = [{ x: this.player.x, y: this.player.y }];
+    this.followerIds().forEach((other, otherIndex) => {
+      if (otherIndex >= index) return;
+      const actor = this.actors.find((item) => item.id === other);
+      if (actor) reserved.push({ x: actor.sprite.x, y: actor.sprite.y });
+    });
+    return this.followerArrivalSpot(id ?? this.followerIds()[index] ?? "tutuke", index, reserved);
+  }
+
+  private ensurePlayerOnOpenFloor(): void {
+    if (!this.player) return;
+    const solid = this.solidBodyFor("player", "npc");
+    const blocked = this.hitsSolid(this.player.x, this.player.y, solid.halfW, solid.halfH);
+    // Building exits that land inside planter solids (~1281–1356). Do not nudge the clear sidewalk band used to walk into doors.
+    const exitPlanterClip =
+      this.zone.id === "street" &&
+      this.player.y >= 1280 &&
+      this.player.y < 1400 &&
+      this.zone.doors.some((door) => Math.abs(this.player.x - (door.x + door.w / 2)) < 220);
+    if (!blocked && !exitPlanterClip) return;
+    const preferY = exitPlanterClip ? 1400 : this.player.y;
+    const spot = this.freeSpot(this.player.x, preferY, "player", "npc");
+    const finalY = exitPlanterClip ? Math.max(spot.y, 1400) : spot.y;
+    this.player.setPosition(spot.x, finalY);
+    this.player.setDepth(finalY);
+    store.setPosition(this.zone.id, spot.x, finalY);
+  }
+
+  /** Mouth of the nearest street door — used when the party must file out onto the sidewalk. */
+  private nearestStreetDoorMouth(): { x: number; y: number } | null {
+    if (this.zone.id !== "street") return null;
+    let best: { x: number; y: number } | null = null;
+    let bestDist = Infinity;
+    for (const door of this.zone.doors) {
+      const x = door.x + door.w / 2;
+      const y = door.y + door.h + 36;
+      const dist = Math.hypot(x - this.player.x, y - this.player.y);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = { x, y };
+      }
+    }
+    return bestDist < 1100 ? best : null;
+  }
+
+  /** After every zone load (and save restore), put the party on walkable floor near the player. */
+  private arrangePartyOnArrival(): void {
+    if (this.rave || this.zone.id === "dream") return;
+    this.ensurePlayerOnOpenFloor();
+    const reserved: Array<{ x: number; y: number }> = [{ x: this.player.x, y: this.player.y }];
+    const ids = this.followerIds();
+    const door = this.nearestStreetDoorMouth();
+    const crowded =
+      this.zone.id === "street" &&
+      !this.followerArrivalCandidates(0).some((candidate) => {
+        const { char, kind } = this.followerChar(ids[0] ?? "rescuer");
+        return this.followerSpotClear(candidate.x, candidate.y, char, kind, reserved) && this.playerPathClear(candidate.x, candidate.y);
+      });
+    this.partySettleUntil = this.time.now + (crowded && door ? 900 + ids.length * 220 : 480);
+    ids.forEach((id, index) => {
+      const actor = this.actors.find((item) => item.id === id);
+      if (!actor?.sprite.active) return;
+      const spot = this.followerArrivalSpot(id, index, reserved);
+      reserved.push(spot);
+      actor.wander = 0;
+      actor.sprite.setVisible(true);
+      actor.facing = "down";
+      actor.sprite.anims.stop();
+      const tex = actor.id === "koda" ? "koda" : actor.sprite.texture.key === "koda_fly" ? "koda" : actor.sprite.texture.key;
+      if (actor.id === "koda") {
+        this.ensureKodaFlyAnims();
+        actor.sprite.setTexture("koda_fly", this.idleFrame("koda_fly", "down"));
+        actor.sprite.setScale(this.scaleFor("koda"));
+        actor.sprite.anims.play("koda_fly-down", true);
+      } else {
+        actor.sprite.setFrame(this.idleFrame(tex, "down"));
+      }
+      actor.homeX = spot.x;
+      actor.homeY = spot.y;
+      // No room beside the exit: file out through the door one by one, then walk to open floor.
+      if (crowded && door) {
+        const entry = this.clampPoint({ x: door.x + (index - (ids.length - 1) / 2) * 18, y: door.y + index * 10 });
+        actor.sprite.setPosition(entry.x, entry.y);
+        actor.sprite.setDepth(entry.y);
+        actor.paused = true;
+        const delay = index * 200;
+        this.time.delayedCall(delay, () => {
+          if (!actor.sprite.active) return;
+          void this.walkSceneActor(actor, spot.x, spot.y, 150).then(() => {
+            if (!actor.sprite.active) return;
+            actor.paused = false;
+            actor.homeX = spot.x;
+            actor.homeY = spot.y;
+            actor.sprite.setDepth(spot.y);
+          });
+        });
+      } else {
+        actor.paused = false;
+        actor.sprite.setPosition(spot.x, spot.y);
+        actor.sprite.setDepth(spot.y);
+      }
+    });
+    this.facing = "down";
+    this.trail = [{ x: this.player.x, y: this.player.y, t: this.time.now, facing: "down" }];
   }
 
   private clearOfPlayer(slot: { x: number; y: number }, minGap: number): { x: number; y: number } {
@@ -2513,6 +2777,51 @@ export class WorldScene extends Phaser.Scene {
       x: this.player.x + (dx / dist) * minGap,
       y: this.player.y + (dy / dist) * minGap,
     });
+  }
+
+  private walkableFollowSlot(actor: Actor, index: number): { x: number; y: number } {
+    const raw =
+      actor.id === "rescuer"
+        ? this.clearOfPlayer(this.followTarget(index, this.gapFor(actor.id, index)), this.gapFor(actor.id, index))
+        : this.followTarget(index, this.gapFor(actor.id, index));
+    const { char, kind } = this.followerChar(actor.id);
+    const reserved: Array<{ x: number; y: number }> = [{ x: this.player.x, y: this.player.y }];
+    this.followerIds().forEach((id) => {
+      if (id === actor.id) return;
+      const peer = this.actors.find((item) => item.id === id);
+      if (peer?.sprite.active) reserved.push({ x: peer.sprite.x, y: peer.sprite.y });
+    });
+    if (this.followerSpotClear(raw.x, raw.y, char, kind, reserved) && this.playerPathClear(raw.x, raw.y)) {
+      return raw;
+    }
+    return this.followerArrivalSpot(actor.id, index, reserved);
+  }
+
+  private followerTerrainBlocked(actor: Actor, x: number, y: number): boolean {
+    const key = actor.sprite.texture.key === "koda_fly" ? "koda" : actor.sprite.texture.key;
+    const solid = this.solidBodyFor(key, actor.kind);
+    const { w, h } = zoneSize(this.zone);
+    if (x < solid.halfW + 8 || y < solid.halfH + 8 || x > w - solid.halfW - 8 || y > h - 8) return true;
+    return this.hitsSolid(x, y, solid.halfW, solid.halfH);
+  }
+
+  private recoverFollower(actor: Actor, spot: { x: number; y: number }): void {
+    const cam = this.cameras.main;
+    const view = cam.worldView;
+    const margin = 48;
+    const offCamera =
+      actor.sprite.x < view.x - margin ||
+      actor.sprite.x > view.x + view.width + margin ||
+      actor.sprite.y < view.y - margin ||
+      actor.sprite.y > view.y + view.height + margin;
+    const far = Math.hypot(actor.sprite.x - this.player.x, actor.sprite.y - this.player.y) > 420;
+    const stuckOnWall = this.followerTerrainBlocked(actor, actor.sprite.x, actor.sprite.y);
+    if (offCamera || far || stuckOnWall) {
+      actor.sprite.setPosition(spot.x, spot.y);
+      actor.homeX = spot.x;
+      actor.homeY = spot.y;
+      actor.sprite.setDepth(spot.y);
+    }
   }
 
   private updateStoryActor(actor: Actor, dt: number): void {
@@ -2567,9 +2876,13 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private followPlayer(actor: Actor, dt: number): void {
+    if (this.time.now < this.partySettleUntil) {
+      actor.sprite.setDepth(actor.sprite.y);
+      return;
+    }
     const ids = this.followerIds();
     const index = Math.max(0, ids.indexOf(actor.id));
-    const slot = actor.id === "rescuer" ? this.clearOfPlayer(this.followTarget(index, this.gapFor(actor.id, index)), this.gapFor(actor.id, index)) : this.followTarget(index, this.gapFor(actor.id, index));
+    const slot = this.walkableFollowSlot(actor, index);
     const dx = slot.x - actor.sprite.x;
     const dy = slot.y - actor.sprite.y;
     const dist = Math.hypot(dx, dy);
@@ -2585,13 +2898,32 @@ export class WorldScene extends Phaser.Scene {
         actor.sprite.anims.play(`koda_fly-${actor.facing}`, true);
         return;
       }
-      actor.sprite.setFrame(this.idleFrame(actor.sprite.texture.key, actor.facing));
+      const idleKey = actor.sprite.texture.key === "koda_fly" ? "koda" : actor.sprite.texture.key;
+      actor.sprite.setFrame(this.idleFrame(idleKey, actor.facing));
       return;
     }
     const speed = (this.zone.speed ?? 92) * 1.05;
-    const step = Math.min(dist, speed * dt);
-    actor.sprite.x += (dx / dist) * step;
-    actor.sprite.y += (dy / dist) * step;
+    const travel = Math.min(dist, speed * dt);
+    const nx = actor.sprite.x + (dx / dist) * travel;
+    const ny = actor.sprite.y + (dy / dist) * travel;
+    let moved = false;
+    // Terrain only — companions may soft-overlap; they must not cut through walls/buildings.
+    if (!this.followerTerrainBlocked(actor, nx, ny)) {
+      actor.sprite.x = nx;
+      actor.sprite.y = ny;
+      moved = true;
+    } else if (!this.followerTerrainBlocked(actor, nx, actor.sprite.y)) {
+      actor.sprite.x = nx;
+      moved = true;
+    } else if (!this.followerTerrainBlocked(actor, actor.sprite.x, ny)) {
+      actor.sprite.y = ny;
+      moved = true;
+    } else {
+      this.recoverFollower(actor, slot);
+    }
+    if (!moved && Math.hypot(actor.sprite.x - this.player.x, actor.sprite.y - this.player.y) > 280) {
+      this.recoverFollower(actor, slot);
+    }
     actor.facing = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : dy < 0 ? "up" : "down";
     if (actor.id === "koda") {
       this.ensureKodaFlyAnims();
