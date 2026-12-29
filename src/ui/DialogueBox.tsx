@@ -10,13 +10,44 @@ interface DialoguePayload {
   choices?: Record<string, string>;
 }
 
+const RESCUER_PORTRAITS = [
+  "rescuer",
+  "rescuer_friendly",
+  "rescuer_shy",
+  "rescuer_worried",
+  "rescuer_relieved",
+  "rescuer_happy",
+  "rescuer_laughing",
+  "rescuer_tender",
+  "rescuer_playful",
+] as const;
+
+const preloadedPortraits = new Set<string>();
+
+function preloadPortrait(key: string): void {
+  if (!key || preloadedPortraits.has(key)) return;
+  preloadedPortraits.add(key);
+  const img = new Image();
+  img.src = `./game/portraits/${key}.png`;
+}
+
+function preloadRescuerPortraits(): void {
+  RESCUER_PORTRAITS.forEach((key) => preloadPortrait(key));
+}
+
 export function DialogueBox() {
   const [payload, setPayload] = useState<DialoguePayload | null>(null);
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
+    preloadRescuerPortraits();
+  }, []);
+
+  useEffect(() => {
     return bus.on("dialogue", (raw) => {
-      setPayload(raw as DialoguePayload);
+      const next = raw as DialoguePayload;
+      next.lines.forEach((line) => preloadPortrait(line.portrait));
+      setPayload(next);
       setIndex(0);
     });
   }, []);

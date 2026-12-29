@@ -13,7 +13,7 @@ export function RescuerName() {
 
   return (
     <PlayerName
-      portrait="./game/portraits/rescuer.png"
+      portrait="./game/portraits/rescuer_friendly.png"
       prompt={lang === "es" ? "¿Cómo se llama?" : "What is her name?"}
       label={lang === "es" ? "Nombre de la chica" : "Girl's name"}
       testId="rescuer-name"

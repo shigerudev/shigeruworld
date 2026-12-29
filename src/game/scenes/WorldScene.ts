@@ -230,6 +230,9 @@ export class WorldScene extends Phaser.Scene {
           this.player.setFrame(this.idleFrame("player", dir));
         },
         ravePetBounds: () => this.debugRavePetBounds(),
+        say: (lines: DialogueLine[]) => {
+          void this.say(lines);
+        },
         item: (item: ItemId) => store.addItem(item),
         name: (name: RescuerName) => store.setRescuerName(name),
         pet: (pet: PetId) => store.rescuePet(pet),
@@ -3649,7 +3652,7 @@ export class WorldScene extends Phaser.Scene {
     await this.say([
       {
         speaker: "rescuer",
-        portrait: "rescuer",
+        portrait: "rescuer_friendly",
         text: store.data.lang === "es" ? "Hola, me llamo..." : "Hi, my name is...",
       },
     ]);
@@ -4515,7 +4518,7 @@ export class WorldScene extends Phaser.Scene {
     await this.say([
       {
         speaker: "rescuer",
-        portrait: "rescuer",
+        portrait: "rescuer_friendly",
         text: store.data.lang === "es" ? `${store.data.rescuerName}: Sigo aquí. Vamos juntos.` : `${store.data.rescuerName}: I'm still here. Let's go together.`,
       },
     ]);
@@ -4540,7 +4543,7 @@ export class WorldScene extends Phaser.Scene {
       return;
     }
     if (!store.hasFlag("rescuerNamed")) {
-      await this.say([{ speaker: "system", portrait: "rescuer", text: lang === "es" ? "Primero encuentra a la chica que busca a Chispita." : "First find the girl looking for Chispita." }]);
+      await this.say([{ speaker: "system", portrait: "player", text: lang === "es" ? "Primero encuentra a la chica que busca a Chispita." : "First find the girl looking for Chispita." }]);
       return;
     }
     if (!store.hasFlag("nyxIgnored") && !this.storyAlreadyPastRescue()) {
@@ -4883,7 +4886,7 @@ export class WorldScene extends Phaser.Scene {
     };
 
     if (store.hasFlag("rescuerNamed")) {
-      push("rescuer", "rescuer", store.data.rescuerName || (lang === "es" ? "Ella" : "Her"));
+      push("rescuer", "rescuer_friendly", store.data.rescuerName || (lang === "es" ? "Ella" : "Her"));
       if (store.hasFlag("rescued_chispita")) push("chispita", "chispita", "Chispita");
       if (store.hasFlag("rescued_nube")) push("nube", "nube", "Nube");
       if (store.hasFlag("rescued_koda")) push("koda", "koda", "Koda");

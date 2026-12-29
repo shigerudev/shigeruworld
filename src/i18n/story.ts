@@ -112,25 +112,25 @@ export const storyLines = {
   },
   rescuerMeet: {
     es: [
-      line("rescuer", "rescuer", "Te vi en otra ocasión, cuando ayudabas a las mascotas de Hugo. Me dio pena hablarte."),
-      line("rescuer", "rescuer", "Esta vez Chispita, mi cachorro, se asustó con el carro y salió corriendo. Por favor, ayúdame a encontrarlo."),
-      line("rescuer", "rescuer", "Soy rescatista de mascotas. Hola, me llamo..."),
+      line("rescuer", "rescuer_shy", "Te vi en otra ocasión, cuando ayudabas a las mascotas de Hugo. Me dio pena hablarte."),
+      line("rescuer", "rescuer_worried", "Esta vez Chispita, mi cachorro, se asustó con el carro y salió corriendo. Por favor, ayúdame a encontrarlo."),
+      line("rescuer", "rescuer_friendly", "Soy rescatista de mascotas. Hola, me llamo..."),
     ],
     en: [
-      line("rescuer", "rescuer", "I saw you on another occasion, while you were helping Hugo's pets. I was too shy to talk to you."),
-      line("rescuer", "rescuer", "This time Chispita, my puppy, got scared of the car and ran off. Please help me find him."),
-      line("rescuer", "rescuer", "I am a pet rescuer. Hi, my name is..."),
+      line("rescuer", "rescuer_shy", "I saw you on another occasion, while you were helping Hugo's pets. I was too shy to talk to you."),
+      line("rescuer", "rescuer_worried", "This time Chispita, my puppy, got scared of the car and ran off. Please help me find him."),
+      line("rescuer", "rescuer_friendly", "I am a pet rescuer. Hi, my name is..."),
     ],
   },
   rescuerBond: {
     es: [
       line("player", "player", "Qué coincidencia. Yo también rescato mascotas. Rescaté a las mascotas de Hugo y Amelia."),
-      line("rescuer", "rescuer", "¡Qué coincidencia! Hugo y Amelia son mis amigos. ¿Tú eres amigo de ellos?"),
+      line("rescuer", "rescuer_happy", "¡Qué coincidencia! Hugo y Amelia son mis amigos. ¿Tú eres amigo de ellos?"),
       line("player", "player", "No exactamente. Soy paciente de Hugo, y estoy tratando un tema muy delicado."),
     ],
     en: [
       line("player", "player", "What a coincidence. I rescue pets too. I rescued Hugo and Amelia's pets."),
-      line("rescuer", "rescuer", "What a coincidence! Hugo and Amelia are my friends. Are you their friend?"),
+      line("rescuer", "rescuer_happy", "What a coincidence! Hugo and Amelia are my friends. Are you their friend?"),
       line("player", "player", "Not exactly. I am Hugo's patient, and I am working through a very delicate issue."),
     ],
   },
@@ -166,12 +166,12 @@ export const storyLines = {
   },
   cheekKiss: {
     es: [
-      line("rescuer", "rescuer", "Gracias por ayudarme a encontrar a Chispita, Nube y Koda."),
-      line("rescuer", "rescuer", "Te doy un beso en la mejilla. Gracias por no dejarme sola en este rescate."),
+      line("rescuer", "rescuer_relieved", "Gracias por ayudarme a encontrar a Chispita, Nube y Koda."),
+      line("rescuer", "rescuer_tender", "Te doy un beso en la mejilla. Gracias por no dejarme sola en este rescate."),
     ],
     en: [
-      line("rescuer", "rescuer", "Thank you for helping me find Chispita, Nube, and Koda."),
-      line("rescuer", "rescuer", "Here is a kiss on the cheek. Thank you for not leaving me alone in this rescue."),
+      line("rescuer", "rescuer_relieved", "Thank you for helping me find Chispita, Nube, and Koda."),
+      line("rescuer", "rescuer_tender", "Here is a kiss on the cheek. Thank you for not leaving me alone in this rescue."),
     ],
   },
   nyxAngryKiss: {
@@ -190,45 +190,45 @@ export const storyLines = {
     es: [
       line("hugo", "hugo_calm", "Volvieron. Siéntense. Cuéntenme cómo estuvo la cita."),
       line("player", "player", "Salí con {rescuer}. Cenamos con doña Tala, nos tomamos una foto en Brossnet y jugamos Pump It Up."),
-      line("rescuer", "rescuer", "Fue una cita de verdad, Hugo. Gracias por recibirnos, {player} y yo."),
+      line("rescuer", "rescuer_happy", "Fue una cita de verdad, Hugo. Gracias por recibirnos, {player} y yo."),
       line("hugo", "hugo", "Me alegra verlos así. Ahora sí, vengan a la rave del Mundo Onírico."),
     ],
     en: [
       line("hugo", "hugo_calm", "You came back. Sit down. Tell me how the date went."),
       line("player", "player", "I went out with {rescuer}. We had dinner with doña Tala, took a photo at Brossnet, and played Pump It Up."),
-      line("rescuer", "rescuer", "It was a real date, Hugo. Thank you for having us, {player} and me."),
+      line("rescuer", "rescuer_happy", "It was a real date, Hugo. Thank you for having us, {player} and me."),
       line("hugo", "hugo", "I'm glad to see you both like this. Now come to the Dreamworld rave."),
     ],
   },
   dateInvite: {
     es: [
       line("hugo", "hugo_calm", "{player}, Nyx ya no está. Ahora puedes salir con {rescuer}."),
-      line("rescuer", "rescuer", "Quiero una cita de verdad. Cenamos con doña Tala, nos tomamos una foto en Brossnet y jugamos Pump It Up."),
+      line("rescuer", "rescuer_happy", "Quiero una cita de verdad. Cenamos con doña Tala, nos tomamos una foto en Brossnet y jugamos Pump It Up."),
     ],
     en: [
       line("hugo", "hugo_calm", "{player}, Nyx is gone. Now you can go out with {rescuer}."),
-      line("rescuer", "rescuer", "I want a real date. We eat with doña Tala, take a photo at Brossnet, and play Pump It Up."),
+      line("rescuer", "rescuer_happy", "I want a real date. We eat with doña Tala, take a photo at Brossnet, and play Pump It Up."),
     ],
   },
   dateWait: {
-    es: [line("rescuer", "rescuer", "{player}, primero terminemos la cita: la cena, la foto y Pump It Up.")],
-    en: [line("rescuer", "rescuer", "{player}, first let's finish the date: dinner, the photo, and Pump It Up.")],
+    es: [line("rescuer", "rescuer_friendly", "{player}, primero terminemos la cita: la cena, la foto y Pump It Up.")],
+    en: [line("rescuer", "rescuer_friendly", "{player}, first let's finish the date: dinner, the photo, and Pump It Up.")],
   },
   hugoWait: {
-    es: [line("rescuer", "rescuer", "{player}, primero volvamos con Hugo y contémosle cómo estuvo la cita.")],
-    en: [line("rescuer", "rescuer", "{player}, first let's go back to Hugo and tell him how the date went.")],
+    es: [line("rescuer", "rescuer_friendly", "{player}, primero volvamos con Hugo y contémosle cómo estuvo la cita.")],
+    en: [line("rescuer", "rescuer_friendly", "{player}, first let's go back to Hugo and tell him how the date went.")],
   },
   chispitaLead: {
-    es: [line("rescuer", "rescuer", "Chispita está en el parque. Doña Tala puede darte un plato de comida para atraerlo.")],
-    en: [line("rescuer", "rescuer", "Chispita is in the park. Doña Tala can give you a plate of food to attract him.")],
+    es: [line("rescuer", "rescuer_worried", "Chispita está en el parque. Doña Tala puede darte un plato de comida para atraerlo.")],
+    en: [line("rescuer", "rescuer_worried", "Chispita is in the park. Doña Tala can give you a plate of food to attract him.")],
   },
   chispitaDone: {
-    es: [line("rescuer", "rescuer", "Ya está. Gracias por no asustarlo. Me tiemblan las manos, pero ya respira.")],
-    en: [line("rescuer", "rescuer", "There. Thank you for not frightening him. My hands are shaking, but he is breathing again.")],
+    es: [line("rescuer", "rescuer_relieved", "Ya está. Gracias por no asustarlo. Me tiemblan las manos, pero ya respira.")],
+    en: [line("rescuer", "rescuer_relieved", "There. Thank you for not frightening him. My hands are shaking, but he is breathing again.")],
   },
   nubeLead: {
-    es: [line("rescuer", "rescuer", "Nube, la otra gatita, está cerca. Si el Churu ya se acabó, Tía Paola puede darte otro.")],
-    en: [line("rescuer", "rescuer", "Nube, the other kitten, is nearby. If the Churu is already gone, Tía Paola can give you another.")],
+    es: [line("rescuer", "rescuer_friendly", "Nube, la otra gatita, está cerca. Si el Churu ya se acabó, Tía Paola puede darte otro.")],
+    en: [line("rescuer", "rescuer_friendly", "Nube, the other kitten, is nearby. If the Churu is already gone, Tía Paola can give you another.")],
   },
   daxBird: {
     es: [
@@ -347,12 +347,12 @@ export const storyLines = {
     en: [line("system", "koda", "Koda is inside the cage hanging from the tree. The door is locked.")],
   },
   cageWaitNube: {
-    es: [line("rescuer", "rescuer", "Primero encontremos a Nube. Luego abrimos la jaula de Koda.")],
-    en: [line("rescuer", "rescuer", "First let's find Nube. Then we can open Koda's cage.")],
+    es: [line("rescuer", "rescuer_friendly", "Primero encontremos a Nube. Luego abrimos la jaula de Koda.")],
+    en: [line("rescuer", "rescuer_friendly", "First let's find Nube. Then we can open Koda's cage.")],
   },
   nubeDone: {
-    es: [line("rescuer", "rescuer", "Bajó. A veces el rescate es solo una voz conocida.")],
-    en: [line("rescuer", "rescuer", "She came down. Sometimes a rescue is only a familiar voice.")],
+    es: [line("rescuer", "rescuer_relieved", "Bajó. A veces el rescate es solo una voz conocida.")],
+    en: [line("rescuer", "rescuer_relieved", "She came down. Sometimes a rescue is only a familiar voice.")],
   },
   sauloKey: {
     es: [line("saulo", "saulo_wow", "¡Encontré una llave en mi arenero! Estaba brillando debajo de la arena. Tómala.")],
@@ -363,8 +363,8 @@ export const storyLines = {
     en: [line("system", "koda", "Koda is inside a cage hanging from the tree. It needs a key.")],
   },
   kodaDone: {
-    es: [line("rescuer", "rescuer", "La jaula se abrió. Koda salió sin mirar atrás. El parque guarda misterios, y hoy uno se resolvió.")],
-    en: [line("rescuer", "rescuer", "The cage opened. Koda left without looking back. The park keeps mysteries, and today one of them ended.")],
+    es: [line("rescuer", "rescuer_relieved", "La jaula se abrió. Koda salió sin mirar atrás. El parque guarda misterios, y hoy uno se resolvió.")],
+    en: [line("rescuer", "rescuer_relieved", "The cage opened. Koda left without looking back. The park keeps mysteries, and today one of them ended.")],
   },
   dinnerAway: {
     es: [
@@ -393,22 +393,22 @@ export const storyLines = {
   photo: {
     es: [
       line("neih", "neih_idea", "Quietos un segundo. {player}, {rescuer}, Chispita, Nube y Koda. Esta foto merece quedarse."),
-      line("rescuer", "rescuer", "Gracias por esta cita, {player}."),
+      line("rescuer", "rescuer_tender", "Gracias por esta cita, {player}."),
       line("orsy", "orsy_fix", "Yo la imprimo y la enmarco. Un recuerdo también es un objeto que cuida."),
     ],
     en: [
       line("neih", "neih_idea", "Hold still a second. {player}, {rescuer}, Chispita, Nube, and Koda. This photo deserves to stay."),
-      line("rescuer", "rescuer", "Thank you for this date, {player}."),
+      line("rescuer", "rescuer_tender", "Thank you for this date, {player}."),
       line("orsy", "orsy_fix", "I'll print it and frame it. A keepsake is also an object that cares."),
     ],
   },
   pumpIntro: {
-    es: [line("rescuer", "rescuer", "{player}, ¿jugamos una canción? Pisa las flechas cuando lleguen arriba. Es una cita, no un examen.")],
-    en: [line("rescuer", "rescuer", "{player}, shall we play one song? Step on the arrows when they reach the top. This is a date, not a test.")],
+    es: [line("rescuer", "rescuer_playful", "{player}, ¿jugamos una canción? Pisa las flechas cuando lleguen arriba. Es una cita, no un examen.")],
+    en: [line("rescuer", "rescuer_playful", "{player}, shall we play one song? Step on the arrows when they reach the top. This is a date, not a test.")],
   },
   pumpDone: {
-    es: [line("rescuer", "rescuer", "Me reí de verdad. Gracias por quedarte a bailar, aunque el marcador dijera cualquier cosa.")],
-    en: [line("rescuer", "rescuer", "I really laughed. Thank you for staying to dance, whatever the score said.")],
+    es: [line("rescuer", "rescuer_laughing", "Me reí de verdad. Gracias por quedarte a bailar, aunque el marcador dijera cualquier cosa.")],
+    en: [line("rescuer", "rescuer_laughing", "I really laughed. Thank you for staying to dance, whatever the score said.")],
   },
   hypnosis: {
     es: [
@@ -495,8 +495,8 @@ export const storyLines = {
     en: [line("neih", "neih_idea", "This mental photo is already framed, {player}: you, {rescuer}, and a floor full of people who chose you for real.")],
   },
   raveRescuer: {
-    es: [line("rescuer", "rescuer", "{player}, gracias por no soltarme la mano en el parque. Bailar contigo aquí se siente como el final correcto de nuestra primera cita.")],
-    en: [line("rescuer", "rescuer", "{player}, thank you for not letting go of my hand in the park. Dancing with you here feels like the right ending to our first date.")],
+    es: [line("rescuer", "rescuer_tender", "{player}, gracias por no soltarme la mano en el parque. Bailar contigo aquí se siente como el final correcto de nuestra primera cita.")],
+    en: [line("rescuer", "rescuer_tender", "{player}, thank you for not letting go of my hand in the park. Dancing with you here feels like the right ending to our first date.")],
   },
   raveTutuke: {
     es: [line("tutuke", "tutuke", "¡Guau! En el Mundo Onírico puedo decirlo claro: gracias por devolverme la pelota y la confianza.")],
@@ -541,11 +541,11 @@ export const storyLines = {
 } satisfies Record<string, Pair>;
 
 export function rescuerNamedLine(lang: Lang, name: string): DialogueLine {
-  return line("rescuer", "rescuer", lang === "es" ? `Hola, me llamo ${name}.` : `Hi, my name is ${name}.`);
+  return line("rescuer", "rescuer_friendly", lang === "es" ? `Hola, me llamo ${name}.` : `Hi, my name is ${name}.`);
 }
 
 export function rescuerLine(lang: Lang, name: RescuerName, es: string, en: string): DialogueLine {
-  return line("rescuer", "rescuer", lang === "es" ? es.replaceAll("Luna", name) : en.replaceAll("Luna", name));
+  return line("rescuer", "rescuer_friendly", lang === "es" ? es.replaceAll("Luna", name) : en.replaceAll("Luna", name));
 }
 
 export const agentLinks = {

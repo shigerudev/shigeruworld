@@ -304,6 +304,14 @@
     "aura": "game/portraits/aura.png",
     "kaikei": "game/portraits/kaikei.png",
     "rescuer": "game/portraits/rescuer.png",
+    "rescuer_friendly": "game/portraits/rescuer_friendly.png",
+    "rescuer_shy": "game/portraits/rescuer_shy.png",
+    "rescuer_worried": "game/portraits/rescuer_worried.png",
+    "rescuer_relieved": "game/portraits/rescuer_relieved.png",
+    "rescuer_happy": "game/portraits/rescuer_happy.png",
+    "rescuer_laughing": "game/portraits/rescuer_laughing.png",
+    "rescuer_tender": "game/portraits/rescuer_tender.png",
+    "rescuer_playful": "game/portraits/rescuer_playful.png",
     "nyx": "game/portraits/nyx.png"
   },
   "icons": {
