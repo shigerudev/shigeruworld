@@ -232,8 +232,8 @@ export default function App() {
               <strong>Hugo</strong>
               <p>
                 {store.data.lang === "es"
-                  ? `Gracias por jugar mi juego, ${store.data.playerName || "viajero"}. Fue creado 100% con inteligencia artificial. Aún hay más detalles por descubrir.`
-                  : `Thank you for playing my game, ${store.data.playerName || "traveler"}. It was created 100% with artificial intelligence. There are still more details to discover.`}
+                  ? `Gracias por recorrer mi mundo, ${store.data.playerName || "viajero"}. Lo creé con inteligencia artificial y 100% intención humana. Todavía guarda detalles por descubrir.`
+                  : `Thank you for exploring my world, ${store.data.playerName || "traveler"}. I created it with artificial intelligence and 100% human intention. It still holds details to discover.`}
               </p>
               <div className="rave-note-links">
                 <a href="https://shigeru.dev" target="_blank" rel="noreferrer">
