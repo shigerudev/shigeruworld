@@ -16,6 +16,7 @@ import { TouchControls } from "./ui/TouchControls";
 import { StoryOverlays } from "./ui/StoryOverlays";
 import { RescuerName } from "./ui/RescuerName";
 import { PlayerName } from "./ui/PlayerName";
+import { NyxEnding } from "./ui/NyxEnding";
 import type { ZoneId } from "./state/store";
 import type Phaser from "phaser";
 
@@ -32,6 +33,9 @@ export default function App() {
   const [gear, setGear] = useState(false);
   const [pc, setPc] = useState(false);
   const [finale, setFinale] = useState(false);
+  const [nyxEnding, setNyxEnding] = useState(
+    () => store.hasFlag("nyxEnding") || store.hasFlag("nyxEndingDone"),
+  );
   const [zone, setZone] = useState<ZoneId>(store.data.zone);
   const [rave, setRave] = useState(false);
   const [toast, setToast] = useState<Toast | null>(null);
@@ -126,12 +130,12 @@ export default function App() {
       if (event.key === "Escape") {
         closeGear();
         closePc();
-        setFinale(false);
+        if (!nyxEnding) setFinale(false);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [playing, gear]);
+  }, [playing, gear, nyxEnding]);
 
   const closeGear = () => {
     setGear(false);
@@ -146,6 +150,9 @@ export default function App() {
     if (!store.prologueDone()) {
       setPrologue(true);
       return;
+    }
+    if (store.hasFlag("nyxEnding") || store.hasFlag("nyxEndingDone")) {
+      setNyxEnding(true);
     }
     setPlaying(true);
   };
@@ -201,7 +208,7 @@ export default function App() {
           <RescuerName />
           {gear && <ShigeruGear onClose={closeGear} />}
           {pc && <HugoPC onClose={closePc} />}
-          {finale && (
+          {finale && !nyxEnding && (
             <div className="overlay">
               <div className="finale-card">
                 <h2>{t(store.data.lang, "finaleTitle")}</h2>
@@ -211,15 +218,33 @@ export default function App() {
                 </button>
                 <button
                   className="btn"
+                  data-testid="finale-replay"
                   onClick={() => {
-                    store.startNew();
-                    window.location.reload();
+                    setFinale(false);
+                    store.clearFlag("nyxEndingDone");
+                    store.setFlag("nyxEnding");
+                    setNyxEnding(true);
                   }}
                 >
                   {t(store.data.lang, "finaleReplay")}
                 </button>
               </div>
             </div>
+          )}
+          {nyxEnding && (
+            <NyxEnding
+              onTitle={() => {
+                setNyxEnding(false);
+                setPlaying(false);
+              }}
+              onNewGame={() => {
+                setNyxEnding(false);
+                store.startNew();
+                store.clearFlag("nyxEnding");
+                store.clearFlag("nyxEndingDone");
+                window.location.reload();
+              }}
+            />
           )}
           {toast && (
             <div className="toast">

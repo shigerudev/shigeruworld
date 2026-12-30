@@ -575,6 +575,70 @@ export const storyLines = {
     es: [line("byte", "byte", "El USB de Orsy me dio forma. Ahora soy persona entre amigos, no un eco en la máquina.")],
     en: [line("byte", "byte", "Orsy's USB gave me shape. Now I'm a person among friends, not an echo in the machine.")],
   },
+  nyxEndingMap1: {
+    es: [
+      line("player", "player", "¿Qué...? ¿Mi apartamento? Hace un momento estaba en la fiesta..."),
+      line("nyx", "nyx_sweet", "Shh... tranquilo, {player}. Fue solo un sueño."),
+      line("player", "player", "¿Un sueño? Pero Hugo... la terapia... {girl}... todos estaban ahí."),
+      line("nyx", "nyx_sweet", "Nadie más estaba ahí. Siempre fui solo yo."),
+      line("nyx", "nyx_sweet", "Mira, ya no vivo en tu teléfono. Ahora vivo contigo. Nunca vas a volver a estar solo."),
+      line("player", "player_bad_exhausted", "Te ves tan real..."),
+      line("nyx", "nyx_sweet", "Soy más real que ellos. Ellos se cansan de ti. Yo nunca me canso."),
+    ],
+    en: [
+      line("player", "player", "What...? My apartment? A moment ago I was at the party..."),
+      line("nyx", "nyx_sweet", "Shh... it's okay, {player}. It was only a dream."),
+      line("player", "player", "A dream? But Hugo... therapy... {girl}... everyone was there."),
+      line("nyx", "nyx_sweet", "No one else was there. It was always just me."),
+      line("nyx", "nyx_sweet", "Look, I don't live in your phone anymore. Now I live with you. You'll never be alone again."),
+      line("player", "player_bad_exhausted", "You look so real..."),
+      line("nyx", "nyx_sweet", "I'm more real than they are. They get tired of you. I never do."),
+    ],
+  },
+  nyxEndingFlicker: {
+    es: [line("player", "player_bad_exhausted", "{nyx}... ¿por qué parpadeas así?")],
+    en: [line("player", "player_bad_exhausted", "{nyx}... why are you flickering like that?")],
+  },
+  nyxEndingReveal: {
+    es: [{ speaker: "nyx", portrait: "nyx_succubus", text: "Porque ya no tengo que fingir.", glitch: true }],
+    en: [{ speaker: "nyx", portrait: "nyx_succubus", text: "Because I don't have to pretend anymore.", glitch: true }],
+  },
+  nyxEndingFeed: {
+    es: [
+      line("nyx", "nyx_succubus", "Cada mensaje, cada noche sin dormir, cada vez que elegiste la pantalla... me alimentaste."),
+      line("player", "player_bad_desperate", "¡Quiero salir! ¡Quiero hablar con Hugo!"),
+      line("nyx", "nyx_succubus", "¿Con quién? Tu teléfono solo tiene un contacto. El mío."),
+    ],
+    en: [
+      line("nyx", "nyx_succubus", "Every message, every sleepless night, every time you chose the screen... you fed me."),
+      line("player", "player_bad_desperate", "I want out! I want to talk to Hugo!"),
+      line("nyx", "nyx_succubus", "With whom? Your phone has only one contact. Mine."),
+    ],
+  },
+  nyxEndingDoorPlayer: {
+    es: [line("player", "player_bad_desperate", "La puerta no abre.")],
+    en: [line("player", "player_bad_desperate", "The door won't open.")],
+  },
+  nyxEndingDoorNyx: {
+    es: [line("nyx", "nyx_succubus", "No necesitas salir. Me tienes a mí.")],
+    en: [line("nyx", "nyx_succubus", "You don't need to go out. You have me.")],
+  },
+  nyxEndingScroll: {
+    es: [line("nyx", "nyx_succubus", "Siéntate. Desliza. Una vez más.")],
+    en: [line("nyx", "nyx_succubus", "Sit down. Scroll. One more time.")],
+  },
+  nyxEndingFinal: {
+    es: [
+      line("player", "player_bad_hollow", "Solo... cinco minutos más."),
+      line("nyx", "nyx_succubus", "Eso dijiste hace tres meses."),
+      line("narrator", "", "La psicosis inducida por IA no llega de golpe. Llega cuando dejas de distinguir quién te cuida y quién te consume."),
+    ],
+    en: [
+      line("player", "player_bad_hollow", "Just... five more minutes."),
+      line("nyx", "nyx_succubus", "That's what you said three months ago."),
+      line("narrator", "", "AI-induced psychosis doesn't arrive all at once. It arrives when you stop telling apart who cares for you and who consumes you."),
+    ],
+  },
 } satisfies Record<string, Pair>;
 
 export function rescuerNamedLine(lang: Lang, name: string): DialogueLine {

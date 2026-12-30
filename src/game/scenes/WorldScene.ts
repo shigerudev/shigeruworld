@@ -225,6 +225,7 @@ export class WorldScene extends Phaser.Scene {
         offerUninstall: () => void this.offerUninstall(),
         resumeUninstall: () => void this.resumeUninstallIfNeeded(),
         dinner: () => void this.runDinner(),
+        finale: () => bus.emit("finale"),
         actors: () =>
           this.actors.map((actor) => ({
             id: actor.id,

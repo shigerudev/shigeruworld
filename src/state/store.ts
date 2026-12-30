@@ -424,6 +424,12 @@ class GameStore {
     this.notify();
   }
 
+  clearFlag(flag: string): void {
+    if (!this.data.flags[flag]) return;
+    delete this.data.flags[flag];
+    this.notify();
+  }
+
   setRescuerName(name: RescuerName): void {
     const cleaned = cleanRescuerName(name);
     if (!cleaned) return;

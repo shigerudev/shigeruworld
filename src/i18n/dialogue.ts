@@ -6,6 +6,8 @@ export interface DialogueLine {
   text: string;
   /** Optional display name override (e.g. Doña Tala instead of Mami). */
   name?: string;
+  /** Distorted/glitch presentation for succubus lines. */
+  glitch?: boolean;
 }
 
 type Lines = Record<Lang, DialogueLine[]>;

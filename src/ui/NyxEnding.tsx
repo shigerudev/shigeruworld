@@ -1,0 +1,446 @@
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { bus } from "../game/bus";
+import type { DialogueLine } from "../i18n/dialogue";
+import { storyLines } from "../i18n/story";
+import { nyxDisplayName, playerDisplayName, store } from "../state/store";
+
+const BG = "./__cursor/assets/bg_prologue_apartment_neglected_nophone.png";
+const CG = {
+  a: "./__cursor/assets/nyx-ending/cg_transform_a.webp",
+  b: "./__cursor/assets/nyx-ending/cg_transform_b.webp",
+  c: "./__cursor/assets/nyx-ending/cg_transform_c.webp",
+  d: "./__cursor/assets/nyx-ending/cg_transform_d.webp",
+  final: "./__cursor/assets/nyx-ending/cg_final.webp",
+};
+const SHEET = {
+  player: "./assets/sprites_clean/player_sheet.png",
+  playerBad: "./assets/sprites_clean/player_bad_sheet.png",
+  nyxSweet: "./assets/sprites_clean/nyx_sweet_hologram_sheet.png",
+  nyxSuccubus: "./assets/sprites_clean/nyx_succubus_sheet.png",
+};
+
+type Phase =
+  | "blink"
+  | "map"
+  | "materialize"
+  | "mapTalk"
+  | "cgA"
+  | "cgB"
+  | "cgC"
+  | "cgD"
+  | "walk"
+  | "final"
+  | "endcard";
+
+type Dir = "down" | "up" | "left" | "right";
+
+const DIR_BASE: Record<Dir, number> = { down: 0, up: 3, left: 6, right: 9 };
+const WALK_MS = 16000;
+
+function girlLabel(lang: "es" | "en"): string {
+  if (store.hasFlag("rescuerNamedByPlayer") && store.data.rescuerName) return store.data.rescuerName;
+  return lang === "es" ? "la chica" : "the girl";
+}
+
+function fillEnding(text: string, lang: "es" | "en"): string {
+  return text
+    .replaceAll("{player}", playerDisplayName(lang))
+    .replaceAll("{nyx}", nyxDisplayName())
+    .replaceAll("{girl}", girlLabel(lang));
+}
+
+function pack(lines: DialogueLine[], lang: "es" | "en"): DialogueLine[] {
+  return lines.map((line) => ({ ...line, text: fillEnding(line.text, lang) }));
+}
+
+function waitDialogue(lines: DialogueLine[]): Promise<void> {
+  return new Promise((resolve) => {
+    const off = bus.on("dialogue:done", () => {
+      off();
+      resolve();
+    });
+    bus.emit("dialogue", { lines });
+  });
+}
+
+function playSfx(file: string, volume = 0.45): void {
+  if (store.data.muted) return;
+  const audio = new Audio(`./assets/audio/${file}`);
+  audio.volume = volume;
+  void audio.play().catch(() => undefined);
+}
+
+function Sprite({
+  sheet,
+  dir,
+  walking,
+  x,
+  y,
+  scale = 2.4,
+  opacity = 1,
+  className = "",
+}: {
+  sheet: string;
+  dir: Dir;
+  walking: boolean;
+  x: number;
+  y: number;
+  scale?: number;
+  opacity?: number;
+  className?: string;
+}) {
+  const [frame, setFrame] = useState(0);
+  useEffect(() => {
+    if (!walking) {
+      setFrame(0);
+      return;
+    }
+    const id = window.setInterval(() => setFrame((f) => (f + 1) % 3), 140);
+    return () => window.clearInterval(id);
+  }, [walking]);
+  const index = DIR_BASE[dir] + (walking ? frame : 0);
+  const style: CSSProperties = {
+    left: `${x}%`,
+    top: `${y}%`,
+    width: 64 * scale,
+    height: 64 * scale,
+    opacity,
+    backgroundImage: `url(${sheet})`,
+    backgroundPosition: `-${index * 64 * scale}px 0`,
+    backgroundSize: `${768 * scale}px ${64 * scale}px`,
+  };
+  return <div className={`nyx-ending-sprite ${className}`} style={style} aria-hidden />;
+}
+
+export function NyxEnding({ onTitle, onNewGame }: { onTitle: () => void; onNewGame: () => void }) {
+  const lang = store.data.lang;
+  const resumeEndcard = store.hasFlag("nyxEndingDone") && !store.hasFlag("nyxEnding");
+  const [phase, setPhase] = useState<Phase>(resumeEndcard ? "endcard" : "blink");
+  const [nyxVisible, setNyxVisible] = useState(0);
+  const [phoneGlow, setPhoneGlow] = useState(0);
+  const [cg, setCg] = useState<"a" | "b" | "c" | "d" | "final" | null>(null);
+  const [cgOpacity, setCgOpacity] = useState(0);
+  const [glitch, setGlitch] = useState(0);
+  const [playerBad, setPlayerBad] = useState(false);
+  const [pos, setPos] = useState({ x: 48, y: 52 });
+  const [nyxPos, setNyxPos] = useState({ x: 58, y: 48 });
+  const [dir, setDir] = useState<Dir>("down");
+  const [walking, setWalking] = useState(false);
+  const [doorBlocked, setDoorBlocked] = useState(false);
+  const keys = useRef<Record<string, boolean>>({});
+  const posRef = useRef(pos);
+  const dirRef = useRef(dir);
+  const nyxPosRef = useRef(nyxPos);
+  const doorSaid = useRef(false);
+  const doorBusy = useRef(false);
+
+  useEffect(() => {
+    posRef.current = pos;
+  }, [pos]);
+  useEffect(() => {
+    dirRef.current = dir;
+  }, [dir]);
+  useEffect(() => {
+    nyxPosRef.current = nyxPos;
+  }, [nyxPos]);
+
+  useEffect(() => {
+    store.setUiLock(true);
+    const imgs = [BG, CG.a, CG.b, CG.c, CG.d, CG.final, SHEET.player, SHEET.playerBad, SHEET.nyxSweet, SHEET.nyxSuccubus];
+    imgs.forEach((src) => {
+      const img = new Image();
+      img.src = src;
+    });
+    return () => {
+      store.setUiLock(false);
+    };
+  }, []);
+
+  useEffect(() => {
+    // Only pin the in-progress flag once on a live ending mount — never when
+    // resuming the endcard, and never again if startNew clears flags mid-unmount.
+    if (resumeEndcard) return;
+    store.setFlag("nyxEnding");
+  }, []);
+
+  useEffect(() => {
+    if (resumeEndcard) return;
+    let cancelled = false;
+    const sleep = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms));
+    const run = async () => {
+      setPhase("blink");
+      await sleep(700);
+      if (cancelled) return;
+
+      setPhase("map");
+      setPhoneGlow(0);
+      await sleep(450);
+      if (cancelled) return;
+      for (let i = 0; i <= 12; i++) {
+        setPhoneGlow(i / 12);
+        await sleep(55);
+        if (cancelled) return;
+      }
+      playSfx("sfx_portal.ogg", 0.35);
+
+      setPhase("materialize");
+      for (let i = 0; i <= 20; i++) {
+        setNyxVisible(i / 20);
+        await sleep(65);
+        if (cancelled) return;
+      }
+
+      setPhase("mapTalk");
+      await waitDialogue(pack(storyLines.nyxEndingMap1[lang], lang));
+      if (cancelled) return;
+
+      setPlayerBad(true);
+
+      setPhase("cgA");
+      setCg("a");
+      setCgOpacity(0);
+      for (let i = 0; i <= 12; i++) {
+        setCgOpacity(i / 12);
+        await sleep(40);
+        if (cancelled) return;
+      }
+      await sleep(350);
+      if (cancelled) return;
+
+      setPhase("cgB");
+      setGlitch(1);
+      playSfx("sfx_ui_select.ogg", 0.5);
+      setCg("b");
+      await sleep(450);
+      if (cancelled) return;
+      await waitDialogue(pack(storyLines.nyxEndingFlicker[lang], lang));
+      if (cancelled) return;
+
+      setPhase("cgC");
+      setGlitch(2);
+      playSfx("sfx_portal.ogg", 0.4);
+      setCg("c");
+      await sleep(400);
+      if (cancelled) return;
+      await waitDialogue(pack(storyLines.nyxEndingReveal[lang], lang));
+      if (cancelled) return;
+
+      setPhase("cgD");
+      setGlitch(1);
+      setCg("d");
+      await sleep(400);
+      if (cancelled) return;
+      setGlitch(0);
+      await waitDialogue(pack(storyLines.nyxEndingFeed[lang], lang));
+      if (cancelled) return;
+
+      setCg(null);
+      setCgOpacity(0);
+      setPhase("walk");
+      store.setUiLock(false);
+      doorSaid.current = false;
+      doorBusy.current = false;
+      const walkStart = performance.now();
+      await new Promise<void>((resolve) => {
+        const tick = () => {
+          if (cancelled || performance.now() - walkStart >= WALK_MS) {
+            resolve();
+            return;
+          }
+          window.setTimeout(tick, 200);
+        };
+        tick();
+      });
+      if (cancelled) return;
+      store.setUiLock(true);
+
+      await waitDialogue(pack(storyLines.nyxEndingScroll[lang], lang));
+      if (cancelled) return;
+
+      setPhase("final");
+      setCg("final");
+      setCgOpacity(0);
+      for (let i = 0; i <= 14; i++) {
+        setCgOpacity(i / 14);
+        await sleep(45);
+        if (cancelled) return;
+      }
+      await waitDialogue(pack(storyLines.nyxEndingFinal[lang], lang));
+      if (cancelled) return;
+
+      store.setFlag("nyxEndingDone");
+      store.clearFlag("nyxEnding");
+      setPhase("endcard");
+    };
+    void run();
+    return () => {
+      cancelled = true;
+    };
+  }, [lang, resumeEndcard]);
+
+  useEffect(() => {
+    if (phase !== "walk") return;
+    const onDown = (e: KeyboardEvent) => {
+      keys.current[e.key.toLowerCase()] = true;
+      if (["arrowup", "arrowdown", "arrowleft", "arrowright", " ", "w", "a", "s", "d"].includes(e.key.toLowerCase())) {
+        e.preventDefault();
+      }
+    };
+    const onUp = (e: KeyboardEvent) => {
+      keys.current[e.key.toLowerCase()] = false;
+    };
+    window.addEventListener("keydown", onDown);
+    window.addEventListener("keyup", onUp);
+    let raf = 0;
+    let last = performance.now();
+    const loop = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      if (doorBusy.current) {
+        setWalking(false);
+        raf = requestAnimationFrame(loop);
+        return;
+      }
+      const k = keys.current;
+      let dx = 0;
+      let dy = 0;
+      if (k.arrowleft || k.a) dx -= 1;
+      if (k.arrowright || k.d) dx += 1;
+      if (k.arrowup || k.w) dy -= 1;
+      if (k.arrowdown || k.s) dy += 1;
+      const moving = dx !== 0 || dy !== 0;
+      setWalking(moving);
+      if (moving) {
+        const nextDir: Dir = Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "left" : "right") : dy < 0 ? "up" : "down";
+        dirRef.current = nextDir;
+        setDir(nextDir);
+        const speed = 11;
+        const p = posRef.current;
+        let nx = Math.max(12, Math.min(88, p.x + dx * speed * dt));
+        let ny = Math.max(28, Math.min(82, p.y + dy * speed * dt));
+        // Door band near the top-center of the neglected apartment art.
+        if (ny < 42 && nx > 34 && nx < 66) {
+          ny = 42;
+          if (!doorSaid.current && !doorBusy.current) {
+            doorSaid.current = true;
+            doorBusy.current = true;
+            setDoorBlocked(true);
+            store.setUiLock(true);
+            void (async () => {
+              await waitDialogue(storyLines.nyxEndingDoorPlayer[lang]);
+              await waitDialogue(pack(storyLines.nyxEndingDoorNyx[lang], lang));
+              setDoorBlocked(false);
+              doorBusy.current = false;
+              store.setUiLock(false);
+            })();
+          }
+        }
+        posRef.current = { x: nx, y: ny };
+        setPos({ x: nx, y: ny });
+      }
+      const followDir = dirRef.current;
+      const player = posRef.current;
+      const tx = player.x + (followDir === "left" ? 6 : followDir === "right" ? -6 : 4);
+      const ty = player.y + (followDir === "up" ? 5 : followDir === "down" ? -4 : 0);
+      const n = nyxPosRef.current;
+      const nextNyx = {
+        x: n.x + (tx - n.x) * Math.min(1, dt * 2.2),
+        y: n.y + (ty - n.y) * Math.min(1, dt * 2.2),
+      };
+      nyxPosRef.current = nextNyx;
+      setNyxPos(nextNyx);
+      raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("keydown", onDown);
+      window.removeEventListener("keyup", onUp);
+    };
+  }, [phase, lang]);
+
+  const showMap = phase === "map" || phase === "materialize" || phase === "mapTalk" || phase === "walk";
+  const showCg = cg !== null && (phase === "cgA" || phase === "cgB" || phase === "cgC" || phase === "cgD" || phase === "final");
+  const playerSheet = playerBad || phase === "walk" || phase === "final" || phase === "endcard" ? SHEET.playerBad : SHEET.player;
+  const nyxSheet = phase === "walk" || phase === "final" ? SHEET.nyxSuccubus : SHEET.nyxSweet;
+
+  return (
+    <div
+      className={`nyx-ending${glitch ? ` glitch-${glitch}` : ""}${phase === "blink" ? " black" : ""}`}
+      data-testid="nyx-ending"
+      data-phase={phase}
+    >
+      {showMap && (
+        <div className="nyx-ending-map" data-testid="nyx-ending-map">
+          <img className="nyx-ending-bg" src={BG} alt="" draggable={false} />
+          <div className="nyx-ending-stage">
+            <div
+              className="nyx-ending-phone-glow"
+              style={{ opacity: phoneGlow * 0.85, left: `${pos.x + 2}%`, top: `${pos.y + 2}%` }}
+            />
+            {nyxVisible > 0 && phase !== "walk" && (
+              <>
+                <div className="nyx-ending-particles" aria-hidden>
+                  {Array.from({ length: 10 }, (_, i) => (
+                    <span key={i} style={{ "--i": i } as CSSProperties} />
+                  ))}
+                </div>
+                <Sprite
+                  sheet={SHEET.nyxSweet}
+                  dir="down"
+                  walking={false}
+                  x={58}
+                  y={50}
+                  opacity={nyxVisible}
+                  className="nyx-holo"
+                />
+              </>
+            )}
+            {phase === "walk" && (
+              <Sprite sheet={nyxSheet} dir={dir} walking={walking} x={nyxPos.x} y={nyxPos.y} className="nyx-follow" />
+            )}
+            <Sprite
+              sheet={playerSheet}
+              dir={dir}
+              walking={phase === "walk" && walking}
+              x={pos.x}
+              y={pos.y}
+            />
+          </div>
+          {phase === "walk" && !doorBlocked && (
+            <div className="nyx-ending-hint">
+              {lang === "es" ? "Muévete… (WASD / flechas)" : "Move… (WASD / arrows)"}
+            </div>
+          )}
+        </div>
+      )}
+
+      {showCg && (
+        <div className={`nyx-ending-cg${glitch ? " shaking" : ""}`} data-testid="nyx-ending-cg" data-cg={cg}>
+          <img src={CG[cg!]} alt="" style={{ opacity: cgOpacity }} draggable={false} />
+          {glitch > 0 && <div className="nyx-ending-rgb" aria-hidden />}
+          {glitch > 0 && <div className="nyx-ending-flicker" aria-hidden />}
+        </div>
+      )}
+
+      {phase === "endcard" && (
+        <div className="nyx-ending-card" data-testid="nyx-ending-card">
+          <h2>
+            {lang === "es" ? "FINAL ALTERNATIVO: Esclavo de la pantalla" : "ALTERNATE ENDING: Slave to the Screen"}
+          </h2>
+          <p>
+            {lang === "es"
+              ? "La fiesta era real. Elegir la pantalla otra vez no lo fue."
+              : "The party was real. Choosing the screen again was not."}
+          </p>
+          <button type="button" className="btn primary" data-testid="nyx-ending-new" onClick={onNewGame}>
+            {lang === "es" ? "Empezar una partida nueva" : "Start a new game"}
+          </button>
+          <button type="button" className="btn" data-testid="nyx-ending-title" onClick={onTitle}>
+            {lang === "es" ? "Volver al título" : "Back to title"}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
