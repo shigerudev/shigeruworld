@@ -85,7 +85,7 @@ export class WorldScene extends Phaser.Scene {
   private transitioning = false;
   private stepTimer = 0;
   private rave = false;
-  private touch = { x: 0, y: 0, action: false };
+  private touch = { x: 0, y: 0, action: false, run: false };
   private suppressInteract = false;
   private talkingTo: string | null = null;
   private unsubscribers: Array<() => void> = [];
@@ -179,9 +179,14 @@ export class WorldScene extends Phaser.Scene {
 
     this.unsubscribers.push(
       bus.on("touch", (payload) => {
-        const data = payload as { x: number; y: number; action?: boolean };
-        this.touch.x = data.x;
-        this.touch.y = data.y;
+        const data = payload as { x?: number; y?: number; action?: boolean; run?: boolean; runOnly?: boolean };
+        if (data.runOnly) {
+          this.touch.run = Boolean(data.run);
+          return;
+        }
+        if (typeof data.x === "number") this.touch.x = data.x;
+        if (typeof data.y === "number") this.touch.y = data.y;
+        if (typeof data.run === "boolean") this.touch.run = data.run;
         if (data.action) this.touch.action = true;
       }),
       bus.on("lang", () => this.refreshPrompt()),
@@ -450,10 +455,10 @@ export class WorldScene extends Phaser.Scene {
       this.player.anims.stop();
       return;
     }
-    const left = this.cursors.left.isDown || this.keys.A.isDown || this.touch.x < 0;
-    const right = this.cursors.right.isDown || this.keys.D.isDown || this.touch.x > 0;
-    const up = this.cursors.up.isDown || this.keys.W.isDown || this.touch.y < 0;
-    const down = this.cursors.down.isDown || this.keys.S.isDown || this.touch.y > 0;
+    const left = this.cursors.left.isDown || this.keys.A.isDown || this.touch.x < -0.2;
+    const right = this.cursors.right.isDown || this.keys.D.isDown || this.touch.x > 0.2;
+    const up = this.cursors.up.isDown || this.keys.W.isDown || this.touch.y < -0.2;
+    const down = this.cursors.down.isDown || this.keys.S.isDown || this.touch.y > 0.2;
 
     let vx = 0;
     let vy = 0;
@@ -465,8 +470,13 @@ export class WorldScene extends Phaser.Scene {
       vx *= 0.707;
       vy *= 0.707;
     }
+    // Prefer analog stick vector when present (already 8-dir snapped by TouchControls).
+    if (Math.abs(this.touch.x) > 0.2 || Math.abs(this.touch.y) > 0.2) {
+      vx = this.touch.x;
+      vy = this.touch.y;
+    }
 
-    const running = this.shiftHeld.left || this.shiftHeld.right;
+    const running = this.shiftHeld.left || this.shiftHeld.right || this.touch.run;
     const speed = (this.zone.speed ?? 92) * (running ? 1.7 : 1);
     const dt = delta / 1000;
     if (vx !== 0 || vy !== 0) {
@@ -1656,6 +1666,12 @@ export class WorldScene extends Phaser.Scene {
     this.cameras.main.setZoom(this.zoom);
     this.applyStreetCamera();
     bus.emit("zoom-level", this.zoom);
+  }
+
+  /** Called when the browser orientation/size changes the Phaser scale mode. */
+  onDisplayResize(): void {
+    if (!this.zone || !this.cameras?.main) return;
+    this.applyMaxZoomOut();
   }
 
   private nudgeZoom(_direction: number): void {

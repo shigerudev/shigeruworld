@@ -3,6 +3,7 @@ import { store } from "../state/store";
 import { memoryCopy, t } from "../i18n/strings";
 import { bus } from "../game/bus";
 import type { ZoneId } from "../state/store";
+import { isPortraitMobile, onPortraitChange } from "./isPortraitMobile";
 
 interface Props {
   zone: ZoneId;
@@ -13,22 +14,25 @@ interface Props {
 export function Hud({ zone, rave, onGear }: Props) {
   const lang = store.data.lang;
   const [zoom, setZoom] = useState(1);
+  const [portrait, setPortrait] = useState(() => isPortraitMobile());
+  const [expanded, setExpanded] = useState(false);
   useEffect(() => bus.on("zoom-level", (payload) => setZoom(Number(payload) || 1)), []);
+  useEffect(() => onPortraitChange(setPortrait), []);
 
   const zoneKey =
     rave
-      ? "hudZoneRave"
-      : zone === "apartment"
-        ? "hudZoneApartment"
-        : zone === "mami"
-          ? "hudZoneMami"
-          : zone === "street"
-            ? "hudZoneStreet"
-            : zone === "brossnet"
-              ? "hudZoneBrossnet"
-              : zone === "capitol"
-                ? "hudZoneCapitol"
-                : "hudZoneDream";
+    ? "hudZoneRave"
+    : zone === "apartment"
+      ? "hudZoneApartment"
+      : zone === "mami"
+        ? "hudZoneMami"
+        : zone === "street"
+          ? "hudZoneStreet"
+          : zone === "brossnet"
+            ? "hudZoneBrossnet"
+            : zone === "capitol"
+              ? "hudZoneCapitol"
+              : "hudZoneDream";
   const flags = store.data.flags;
   const objective = store.data.finaleSeen
     ? t(lang, "objectiveFinale")
@@ -59,29 +63,46 @@ export function Hud({ zone, rave, onGear }: Props) {
                   : t(lang, "objectiveStart");
 
   return (
-    <div className="hud">
+    <div className={`hud${portrait ? " hud-portrait" : ""}`} data-expanded={expanded ? "1" : "0"}>
       <div className="hud-left">
-        <strong>SHIGERU WORLD</strong>
-        <span>{t(lang, zoneKey)}</span>
-        <em>{objective}</em>
+        <button
+          type="button"
+          className="hud-brand"
+          onClick={() => portrait && setExpanded((v) => !v)}
+          aria-expanded={portrait ? expanded : undefined}
+        >
+          <strong>SHIGERU WORLD</strong>
+          {portrait && <span className="hud-chevron">{expanded ? "▾" : "▸"}</span>}
+        </button>
+        {(!portrait || expanded) && (
+          <>
+            <span className="hud-zone">{t(lang, zoneKey)}</span>
+            <em className="hud-objective">{objective}</em>
+          </>
+        )}
       </div>
       <div className="hud-right">
-        <span>
-          {t(lang, "hudPets")} {store.data.pets.length}/10
+        <span className="hud-stat" title={t(lang, "hudPets")}>
+          <span className="hud-stat-label">{portrait ? "P" : t(lang, "hudPets")}</span> {store.data.pets.length}/10
         </span>
-        <span>
-          {t(lang, "hudMemories")} {store.data.memories.length}/12
+        <span className="hud-stat" title={t(lang, "hudMemories")}>
+          <span className="hud-stat-label">{portrait ? "D" : t(lang, "hudMemories")}</span>{" "}
+          {store.data.memories.length}/12
         </span>
-        <button className="btn" onClick={onGear}>
-          {t(lang, "hudGear")}
+        <button className="btn hud-icon-btn" onClick={onGear} aria-label={t(lang, "hudGear")} title={t(lang, "hudGear")}>
+          {portrait ? "G" : t(lang, "hudGear")}
         </button>
-        <button className="btn" onClick={() => store.toggleLang()}>
+        <button className="btn hud-icon-btn" onClick={() => store.toggleLang()} aria-label={lang.toUpperCase()}>
           {lang.toUpperCase()}
         </button>
-        <button className="btn" onClick={() => store.toggleMute()}>
-          {store.data.muted ? t(lang, "unmute") : t(lang, "mute")}
+        <button
+          className="btn hud-icon-btn"
+          onClick={() => store.toggleMute()}
+          aria-label={store.data.muted ? t(lang, "unmute") : t(lang, "mute")}
+        >
+          {portrait ? (store.data.muted ? "Off" : "On") : store.data.muted ? t(lang, "unmute") : t(lang, "mute")}
         </button>
-        <span>{Math.round(zoom * 100)}%</span>
+        {!portrait && <span>{Math.round(zoom * 100)}%</span>}
       </div>
     </div>
   );

@@ -19,6 +19,7 @@ import { RescuerName } from "./ui/RescuerName";
 import { PlayerName } from "./ui/PlayerName";
 import { NyxEnding } from "./ui/NyxEnding";
 import { nyxEndingUiBgm, uiBgm } from "./audio/uiBgm";
+import { isPortraitMobile, onPortraitChange } from "./ui/isPortraitMobile";
 import type { AgentId, GearTabId } from "./i18n/gearGuide";
 import type { ZoneId } from "./state/store";
 import type Phaser from "phaser";
@@ -58,6 +59,7 @@ export default function App() {
   const [rave, setRave] = useState(false);
   const [toast, setToast] = useState<Toast | null>(null);
   const [raveNote, setRaveNote] = useState(false);
+  const [portraitMobile, setPortraitMobile] = useState(() => isPortraitMobile());
   const host = useRef<HTMLDivElement>(null);
   const game = useRef<Phaser.Game | null>(null);
   const agentPopupRef = useRef<AgentPopupState | null>(null);
@@ -68,6 +70,15 @@ export default function App() {
   useEffect(() => {
     document.documentElement.lang = store.data.lang;
   });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    return onPortraitChange((portrait) => {
+      setPortraitMobile(portrait);
+      root.classList.toggle("portrait-mobile", portrait);
+      document.body.classList.toggle("portrait-mobile", portrait);
+    });
+  }, []);
 
   useEffect(() => {
     uiBgm.init();
@@ -220,7 +231,7 @@ export default function App() {
   };
 
   return (
-    <div className="app">
+    <div className={`app${portraitMobile ? " portrait-mobile" : ""}`}>
       {naming ? (
         <PlayerName
           onDone={(name) => {
