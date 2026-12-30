@@ -50,9 +50,9 @@ const es: Dict = {
   toastFinale: "El Mundo Onírico se enciende",
   finaleTitle: "La rave nos reúne",
   finaleBody:
-    "Esta noche están todos, menos Nyx. Puedes seguir explorando la fiesta o volver a empezar cuando quieras.",
+    "Esta noche están todos, menos Nyx. Puedes seguir explorando la fiesta o salir del sueño cuando quieras.",
   finaleStay: "Seguir explorando",
-  finaleReplay: "Volver a empezar",
+  finaleReplay: "Salir del sueño",
   newGameConfirm: "¿Empezar de nuevo? Se borra el progreso guardado.",
   agentPrompt: "Elige un agente. Te dirá qué mascota falta y qué objeto la atrae.",
   missingLure: "Esta mascota busca algo especial. Revisa el ShigeruGear.",
@@ -133,9 +133,9 @@ const en: Dict = {
   toastFinale: "The Dreamworld lights up",
   finaleTitle: "The rave brings everyone together",
   finaleBody:
-    "Tonight everyone is here except Nyx. You can keep exploring the party, or begin again whenever you want.",
+    "Tonight everyone is here except Nyx. You can keep exploring the party, or leave the dream whenever you want.",
   finaleStay: "Keep exploring",
-  finaleReplay: "Begin again",
+  finaleReplay: "Leave the dream",
   newGameConfirm: "Start over? Saved progress will be cleared.",
   agentPrompt: "Choose an agent. They will tell you which pet is missing and which item attracts it.",
   missingLure: "This pet wants something special. Check the ShigeruGear.",
