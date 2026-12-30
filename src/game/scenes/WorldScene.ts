@@ -185,6 +185,7 @@ export class WorldScene extends Phaser.Scene {
       }),
       bus.on("lang", () => this.refreshPrompt()),
       bus.on("mute", () => this.applyMute()),
+      bus.on("world-bgm-stop", () => this.silenceWorldBgm()),
       bus.on("reload-zone", () => this.loadZone(store.data.zone, store.data.x, store.data.y, false)),
       bus.on("zoom", (payload) => this.nudgeZoom(Number(payload) || 0)),
     );
@@ -273,6 +274,20 @@ export class WorldScene extends Phaser.Scene {
             width: cam.width,
             height: cam.height,
             worldView: { x: cam.worldView.x, y: cam.worldView.y, w: cam.worldView.width, h: cam.worldView.height },
+          };
+        },
+        sounds: () => {
+          const manager = this.sound as Phaser.Sound.BaseSoundManager & {
+            sounds?: Phaser.Sound.BaseSound[];
+          };
+          const list = manager.sounds ?? [];
+          return {
+            mute: this.sound.mute,
+            bgmKey: this.bgm?.key ?? null,
+            bgmPlaying: Boolean(this.bgm?.isPlaying),
+            playing: list
+              .filter((item) => item.isPlaying)
+              .map((item) => ({ key: item.key })),
           };
         },
         spots: () => this.zone.spots.map((spot) => ({ ...spot })),
@@ -2787,7 +2802,28 @@ export class WorldScene extends Phaser.Scene {
     }, 500);
   }
 
+  /** Nyx alternate ending owns audio via uiBgm — never let rave/world BGM leak under it. */
+  private storyBgmBlocked(): boolean {
+    return store.hasFlag("nyxEnding") || store.hasFlag("nyxEndingDone");
+  }
+
+  private silenceWorldBgm(): void {
+    if (!this.bgm) {
+      this.sound.stopAll();
+      return;
+    }
+    this.tweens.killTweensOf(this.bgm);
+    this.bgm.stop();
+    this.bgm.destroy();
+    this.bgm = undefined;
+    this.sound.stopAll();
+  }
+
   private playBgm(key: string): void {
+    if (this.storyBgmBlocked()) {
+      this.silenceWorldBgm();
+      return;
+    }
     if (this.bgm?.key === key && (this.bgm.isPlaying || store.data.muted)) {
       this.applyMute();
       return;
@@ -2818,11 +2854,16 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private playSfx(key: string, volume: number): void {
-    if (store.data.muted) return;
+    if (store.data.muted || this.storyBgmBlocked()) return;
     this.sound.play(key, { volume });
   }
 
   private applyMute(): void {
+    if (this.storyBgmBlocked()) {
+      this.silenceWorldBgm();
+      this.sound.mute = store.data.muted;
+      return;
+    }
     this.sound.mute = store.data.muted;
     if (!this.bgm) return;
     if (store.data.muted) {

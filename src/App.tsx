@@ -62,10 +62,11 @@ export default function App() {
   useEffect(() => {
     if (nyxEnding) {
       uiBgm.set("nyxEnding");
-      if (game.current) game.current.sound.mute = true;
+      // Stop Phaser rave/world BGM (mute alone is overwritten by applyMute / loadZone).
+      bus.emit("world-bgm-stop");
+      game.current?.sound.stopAll();
       return;
     }
-    if (game.current) game.current.sound.mute = store.data.muted;
     if (playing) {
       uiBgm.set(null);
       return;
