@@ -192,6 +192,10 @@ export class WorldScene extends Phaser.Scene {
     this.scale.on("resize", onResize);
     this.unsubscribers.push(() => this.scale.off("resize", onResize));
 
+    // Never drop a post-catharsis save back into Mundo Onírico with the scene already done.
+    if (store.hasFlag("nyxCatharsisDone") && store.data.zone === "dream") {
+      store.setPosition("apartment", 899, 690);
+    }
     this.loadZone(store.data.zone, store.data.x, store.data.y, false);
     this.cameras.main.fadeIn(280, 11, 15, 20);
     void this.maybeStreetIntro();
@@ -5033,7 +5037,9 @@ export class WorldScene extends Phaser.Scene {
     if (store.hasFlag("nyxGoodbye") || this.storyBusy) return;
     if (!this.allArchetypesRescued()) return;
     if (store.hasFlag("nyxCatharsisDone") && store.hasFlag("nyxGone")) {
-      if (this.zone.id === "apartment") await this.finishReturn();
+      await this.leaveDreamForApartment();
+      bus.emit("story:clear");
+      await this.finishReturn();
       return;
     }
     if (store.hasFlag("nyxUninstallAccepted") || store.hasFlag("nyxBeamsDone") || store.hasFlag("nyxGone")) {
@@ -5049,8 +5055,17 @@ export class WorldScene extends Phaser.Scene {
     if (store.hasFlag("nyxGoodbye") || this.storyBusy) return;
     if (!this.allArchetypesRescued()) return;
     if (store.hasFlag("nyxCatharsisDone") && store.hasFlag("nyxGone")) {
-      if (this.zone.id !== "apartment") this.changeZone("apartment", 899, 690);
-      window.setTimeout(() => void this.finishReturn(), 400);
+      this.storyBusy = true;
+      store.setUiLock(true);
+      void this.leaveDreamForApartment()
+        .then(() => {
+          bus.emit("story:clear");
+          return this.finishReturn();
+        })
+        .finally(() => {
+          this.storyBusy = false;
+          store.setUiLock(false);
+        });
       return;
     }
 
@@ -5099,11 +5114,38 @@ export class WorldScene extends Phaser.Scene {
         store.setFlag("nyxCatharsisDone");
       }
 
-      if (this.zone.id !== "apartment") this.changeZone("apartment", 899, 690);
-      window.setTimeout(() => void this.finishReturn(), 500);
+      // Leave the dream under the black catharsis fade — no dream map, walking, or extra dream dialogue.
+      store.setUiLock(true);
+      await this.leaveDreamForApartment();
+      bus.emit("story:clear");
+      await this.finishReturn();
     } finally {
       this.storyBusy = false;
+      store.setUiLock(false);
     }
+  }
+
+  /** Load Hugo's apartment without briefly returning control in Mundo Onírico. */
+  private leaveDreamForApartment(): Promise<void> {
+    if (this.zone.id === "apartment") return Promise.resolve();
+    return new Promise((resolve) => {
+      const go = () => {
+        store.setPosition("apartment", 899, 690);
+        this.loadZone("apartment", 899, 690, false);
+        this.cameras.main.setAlpha(1);
+        this.cameras.main.fadeIn(360, 0, 0, 0);
+        this.transitioning = false;
+        resolve();
+      };
+      if (this.transitioning) {
+        window.setTimeout(() => void this.leaveDreamForApartment().then(resolve), 50);
+        return;
+      }
+      this.transitioning = true;
+      // Instant black — catharsis overlay already covered the dream.
+      this.cameras.main.fadeOut(1, 0, 0, 0);
+      this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, go);
+    });
   }
 
   /** In-world ceremony: archetypes take posts around Nyx and fire converging beams. */
@@ -5256,13 +5298,23 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private async finishReturn(): Promise<void> {
-    if (store.hasFlag("nyxGoodbye") || this.storyBusy) return;
+    if (store.hasFlag("nyxGoodbye")) return;
     if (!store.hasFlag("nyxGone") || !store.hasFlag("nyxCatharsisDone")) return;
+    // Caller may already hold storyBusy (offerUninstall / resume); claim it if not.
+    const claimed = !this.storyBusy;
     this.storyBusy = true;
-    await this.say(storyLines.welcomeBack[store.data.lang]);
-    // Farewell ("No fui un error…") already played on the phone — do not repeat it.
-    store.setFlag("nyxGoodbye");
-    await this.say(this.storyText(storyLines.dateInvite[store.data.lang]));
-    this.storyBusy = false;
+    store.setUiLock(true);
+    try {
+      await this.say(storyLines.welcomeBack[store.data.lang]);
+      // Farewell ("No fui un error…") already played on the phone — do not repeat it.
+      // Girl's real-date ask already played over the catharsis photo — only Hugo's invite here.
+      store.setFlag("nyxGoodbye");
+      await this.say(this.storyText(storyLines.dateInvite[store.data.lang]));
+    } finally {
+      if (claimed) {
+        this.storyBusy = false;
+        store.setUiLock(false);
+      }
+    }
   }
 }

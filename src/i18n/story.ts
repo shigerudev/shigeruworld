@@ -201,13 +201,24 @@ export const storyLines = {
     ],
   },
   dateInvite: {
+    es: [line("hugo", "hugo_calm", "{player}, Nyx ya no está. Ahora puedes salir con {rescuer}.")],
+    en: [line("hugo", "hugo_calm", "{player}, Nyx is gone. Now you can go out with {rescuer}.")],
+  },
+  /** Last beat of catharsis — spoken over the photo before leaving the dream. */
+  catharsisDateAsk: {
     es: [
-      line("hugo", "hugo_calm", "{player}, Nyx ya no está. Ahora puedes salir con {rescuer}."),
-      line("rescuer", "rescuer_happy", "Quiero una cita de verdad. Cenamos con doña Tala, nos tomamos una foto en Brossnet y jugamos Pump It Up."),
+      line(
+        "rescuer",
+        "rescuer_happy",
+        "Quiero una cita de verdad. Cenamos con doña Tala, nos tomamos una foto en Brossnet y jugamos Pump It Up.",
+      ),
     ],
     en: [
-      line("hugo", "hugo_calm", "{player}, Nyx is gone. Now you can go out with {rescuer}."),
-      line("rescuer", "rescuer_happy", "I want a real date. We eat with doña Tala, take a photo at Brossnet, and play Pump It Up."),
+      line(
+        "rescuer",
+        "rescuer_happy",
+        "I want a real date. We eat with doña Tala, take a photo at Brossnet, and play Pump It Up.",
+      ),
     ],
   },
   dateWait: {

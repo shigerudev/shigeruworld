@@ -158,7 +158,7 @@ export function StoryOverlays() {
     return (
       <CatharsisScene
         onDone={() => {
-          setOverlay(null);
+          // Stay on black until WorldScene clears after the apartment loads.
           bus.emit("catharsis:done");
         }}
       />
@@ -274,7 +274,7 @@ function UninstallPhoneSequence({
   );
 }
 
-type CatharsisPhase = "silence" | "alone" | "reveal" | "voices" | "close" | "fade";
+type CatharsisPhase = "silence" | "alone" | "reveal" | "voices" | "close" | "dateAsk" | "fade";
 
 function faceFocus(face: CatharsisFace | null, mode: "idle" | "focus" | "bright") {
   if (!face || mode === "bright" || mode === "idle") {
@@ -389,6 +389,15 @@ function CatharsisScene({ onDone }: { onDone: () => void }) {
       await waitLines(storyLines.catharsisWith[lang]);
       if (!alive) return;
 
+      // Girl's real-date ask is the last line over the photo before leaving the dream.
+      setFocusId("girl");
+      setFocusMode("focus");
+      setPhase("dateAsk");
+      await new Promise((r) => window.setTimeout(r, 280));
+      if (!alive) return;
+      await waitLines(storyLines.catharsisDateAsk[lang]);
+      if (!alive) return;
+
       setPhase("fade");
       await new Promise((r) => window.setTimeout(r, 1100));
       if (!alive) return;
@@ -403,8 +412,12 @@ function CatharsisScene({ onDone }: { onDone: () => void }) {
   }, [lang]);
 
   const face = focusId ? CATHARSIS_FACES[focusId] : null;
-  const focus = faceFocus(face, phase === "voices" ? focusMode : focusMode === "bright" ? "bright" : "idle");
-  const showPhoto = phase === "reveal" || phase === "voices" || phase === "close" || phase === "fade";
+  const focus = faceFocus(
+    face,
+    phase === "voices" || phase === "dateAsk" ? focusMode : focusMode === "bright" ? "bright" : "idle",
+  );
+  const showPhoto =
+    phase === "reveal" || phase === "voices" || phase === "close" || phase === "dateAsk" || phase === "fade";
   const blur = showPhoto ? Math.max(0, 14 * (1 - reveal)) : 0;
   const bright = showPhoto ? 0.28 + 0.72 * reveal : 0;
   const photoOpacity = showPhoto ? Math.min(1, reveal * 1.15) : 0;
