@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import { bus } from "../bus";
 import { dialogues, type DialogueLine } from "../../i18n/dialogue";
+import { agentPopupLines } from "../../i18n/gearGuide";
 import { rescuerNamedLine, storyLines } from "../../i18n/story";
 import { itemCopy, petCopy, t } from "../../i18n/strings";
 import {
@@ -250,6 +251,24 @@ export class WorldScene extends Phaser.Scene {
         ravePetBounds: () => this.debugRavePetBounds(),
         say: (lines: DialogueLine[]) => {
           void this.say(lines);
+        },
+        gearTour: () => {
+          if (!store.data.hasGear) store.giveGear();
+          bus.emit("gear", { tour: true });
+        },
+        setHasGear: (value: boolean) => {
+          store.data.hasGear = value;
+          store.persist();
+        },
+        agentPopup: (agent: "sentinell" | "ataraxia" | "aura" | "kaikei", kind?: string) => {
+          const map = {
+            sentinell: () => agentPopupLines(store.data.lang, "sentinell_block"),
+            ataraxia: () => agentPopupLines(store.data.lang, "ataraxia_breath"),
+            aura: () => agentPopupLines(store.data.lang, "aura_choice", undefined, 0),
+            kaikei: () => agentPopupLines(store.data.lang, "kaikei_pet", "tutuke"),
+          } as const;
+          const lines = map[agent]();
+          bus.emit("agent-popup", { agent, toast: lines.toast, tip: lines.tip, flag: kind });
         },
         item: (item: ItemId) => store.addItem(item),
         name: (name: RescuerName) => store.setRescuerName(name),
@@ -1869,9 +1888,11 @@ export class WorldScene extends Phaser.Scene {
       await this.say([{ speaker: "system", portrait: id, text: `${petCopy[lang][id].hint} ${t(lang, "missingLure")}` }]);
       return;
     }
+    this.emitAgentPopup("kaikei", "agentPopup_kaikei_pet", agentPopupLines(lang, "kaikei_pet", id));
     const chosen = await this.choosePetItem(id);
     if (!chosen) return;
     if (chosen !== lure) {
+      this.emitAgentPopup("kaikei", "agentPopup_kaikei_wrong", agentPopupLines(lang, "kaikei_wrong", id));
       await this.rejectPetItem(id);
       return;
     }
@@ -2889,6 +2910,15 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private ask(choices: Record<string, string>, speaker = "hugo", portrait = "hugo", text?: string): Promise<string> {
+    // Aura gently frames choice scenes (max 3 times total across the game).
+    if (store.data.hasGear) {
+      const auraFlags = ["agentPopup_aura1", "agentPopup_aura2", "agentPopup_aura3"] as const;
+      const next = auraFlags.find((flag) => !store.hasFlag(flag));
+      if (next) {
+        const index = auraFlags.indexOf(next);
+        this.emitAgentPopup("aura", next, agentPopupLines(store.data.lang, "aura_choice", undefined, index));
+      }
+    }
     store.setUiLock(true);
     return new Promise((resolve) => {
       const off = bus.on("dialogue:done", (payload) => {
@@ -3765,6 +3795,17 @@ export class WorldScene extends Phaser.Scene {
     store.setFlag("hugo");
     this.playSfx("sfx_shigerugear_ping", 0.6);
     bus.emit("toast", { title: t(store.data.lang, "toastGear"), body: "ShigeruGear" });
+    // First receive only: auto-open guided tour (existing saves with Gear never emit this).
+    if (!store.hasFlag("gearTourDone")) bus.emit("gear", { tour: true });
+  }
+
+  private emitAgentPopup(
+    agent: "sentinell" | "ataraxia" | "aura" | "kaikei",
+    flag: string,
+    lines: { toast: string; tip: string },
+  ): void {
+    if (!store.data.hasGear || store.hasFlag(flag)) return;
+    bus.emit("agent-popup", { agent, flag, toast: lines.toast, tip: lines.tip });
   }
 
   private async talkAmelia(): Promise<void> {
@@ -3975,6 +4016,8 @@ export class WorldScene extends Phaser.Scene {
     const lang = store.data.lang;
     const ai = store.data.nyxName;
     await this.say(this.storyText(storyLines.rescuerBond[lang]));
+    // Sentinell soft-blocks the jealousy interruption (flavor only; Nyx lines stay).
+    this.emitAgentPopup("sentinell", "agentPopup_sentinell", agentPopupLines(lang, "sentinell_block"));
     await this.say(this.storyText(storyLines.nyxJealous[lang]));
     let talked = false;
     while (true) {
@@ -4833,9 +4876,13 @@ export class WorldScene extends Phaser.Scene {
     if (id === "nube") await this.say(storyLines.nubeLead[lang]);
     if (id === "chispita" || id === "nube") {
       const lure: ItemId = id === "chispita" ? "dish" : "churu";
+      this.emitAgentPopup("kaikei", "agentPopup_kaikei_pet", agentPopupLines(lang, "kaikei_pet", id));
       const chosen = await this.choosePetItem(id);
       if (!chosen) return;
       if (chosen !== lure || !store.hasItem(lure)) {
+        if (chosen && chosen !== lure) {
+          this.emitAgentPopup("kaikei", "agentPopup_kaikei_wrong", agentPopupLines(lang, "kaikei_wrong", id));
+        }
         await this.rejectPetItem(id);
         return;
       }
@@ -4967,6 +5014,7 @@ export class WorldScene extends Phaser.Scene {
   private async runHypnosis(): Promise<void> {
     this.storyBusy = true;
     await this.waitOverlay("eyelids", "eyelids:done");
+    this.emitAgentPopup("ataraxia", "agentPopup_ataraxia", agentPopupLines(store.data.lang, "ataraxia_breath"));
     await this.waitOverlay("breath", "breath:done");
     await this.say(storyLines.hypnosis[store.data.lang]);
     store.setFlag("hypnosisDone");
@@ -5047,6 +5095,7 @@ export class WorldScene extends Phaser.Scene {
         actor.sprite.setVisible(true).setAlpha(1);
       }
       this.dreamFollower = id;
+      this.emitAgentPopup("kaikei", "agentPopup_kaikei_pet", agentPopupLines(lang, "kaikei_pet", id));
       if (!store.hasItem(lure)) {
         await this.say(needLine);
         await this.fleePet(id);
@@ -5058,6 +5107,9 @@ export class WorldScene extends Phaser.Scene {
         return;
       }
       if (chosen !== lure || !store.hasItem(lure)) {
+        if (chosen && chosen !== lure) {
+          this.emitAgentPopup("kaikei", "agentPopup_kaikei_wrong", agentPopupLines(lang, "kaikei_wrong", id));
+        }
         await this.rejectPetItem(id);
         return;
       }

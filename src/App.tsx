@@ -11,6 +11,7 @@ import { DialogueBox } from "./ui/DialogueBox";
 import { ItemReveal } from "./ui/ItemReveal";
 import { ItemMenu } from "./ui/ItemMenu";
 import { ShigeruGear } from "./ui/ShigeruGear";
+import { AgentPopup } from "./ui/AgentPopup";
 import { HugoPC } from "./ui/HugoPC";
 import { TouchControls } from "./ui/TouchControls";
 import { StoryOverlays } from "./ui/StoryOverlays";
@@ -18,6 +19,7 @@ import { RescuerName } from "./ui/RescuerName";
 import { PlayerName } from "./ui/PlayerName";
 import { NyxEnding } from "./ui/NyxEnding";
 import { nyxEndingUiBgm, uiBgm } from "./audio/uiBgm";
+import type { AgentId, GearTabId } from "./i18n/gearGuide";
 import type { ZoneId } from "./state/store";
 import type Phaser from "phaser";
 
@@ -26,12 +28,27 @@ interface Toast {
   body: string;
 }
 
+interface AgentPopupState {
+  agent: AgentId;
+  toast: string;
+  tip: string;
+}
+
+interface GearFocus {
+  tab?: GearTabId;
+  agent?: AgentId;
+  tip?: string | null;
+  tour?: boolean;
+}
+
 export default function App() {
   const [, setTick] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [naming, setNaming] = useState(false);
   const [prologue, setPrologue] = useState(false);
   const [gear, setGear] = useState(false);
+  const [gearFocus, setGearFocus] = useState<GearFocus>({});
+  const [agentPopup, setAgentPopup] = useState<AgentPopupState | null>(null);
   const [pc, setPc] = useState(false);
   const [finale, setFinale] = useState(false);
   const [nyxEnding, setNyxEnding] = useState(
@@ -43,6 +60,8 @@ export default function App() {
   const [raveNote, setRaveNote] = useState(false);
   const host = useRef<HTMLDivElement>(null);
   const game = useRef<Phaser.Game | null>(null);
+  const agentPopupRef = useRef<AgentPopupState | null>(null);
+  agentPopupRef.current = agentPopup;
 
   useEffect(() => store.subscribe(() => setTick((value) => value + 1)), []);
 
@@ -84,9 +103,23 @@ export default function App() {
         if (!data.rave) setRaveNote(false);
       }),
       bus.on("rave-note", () => setRaveNote(true)),
-      bus.on("gear", () => {
+      bus.on("gear", (payload) => {
+        const data = (payload ?? {}) as GearFocus;
+        setGearFocus({
+          tour: Boolean(data.tour),
+          tab: data.tab,
+          agent: data.agent,
+          tip: data.tip ?? null,
+        });
         setGear(true);
         store.setUiLock(true);
+      }),
+      bus.on("agent-popup", (payload) => {
+        const data = payload as AgentPopupState & { flag?: string };
+        if (!store.data.hasGear) return;
+        if (data.flag && store.hasFlag(data.flag)) return;
+        if (data.flag) store.setFlag(data.flag);
+        setAgentPopup({ agent: data.agent, toast: data.toast, tip: data.tip });
       }),
       bus.on("pc", () => {
         setPc(true);
@@ -116,21 +149,30 @@ export default function App() {
     };
   }, [playing]);
 
+  const openGear = (focus: GearFocus = {}) => {
+    setGearFocus(focus);
+    setGear(true);
+    store.setUiLock(true);
+    if (!store.data.muted) {
+      const ping = new Audio("./assets/audio/sfx_shigerugear_ping.ogg");
+      ping.volume = 0.55;
+      void ping.play().catch(() => undefined);
+    }
+  };
+
+  const openAgentFromPopup = (popup: AgentPopupState) => {
+    setAgentPopup(null);
+    openGear({ tab: "agents", agent: popup.agent, tip: popup.tip, tour: false });
+  };
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (!playing) return;
       if (event.key === "g" || event.key === "G" || event.key === "Tab") {
         event.preventDefault();
         if (gear) closeGear();
-        else {
-          setGear(true);
-          store.setUiLock(true);
-          if (!store.data.muted) {
-            const ping = new Audio("./assets/audio/sfx_shigerugear_ping.ogg");
-            ping.volume = 0.55;
-            void ping.play().catch(() => undefined);
-          }
-        }
+        else if (agentPopupRef.current) openAgentFromPopup(agentPopupRef.current);
+        else openGear();
       }
       if (event.key === "Escape") {
         closeGear();
@@ -144,6 +186,7 @@ export default function App() {
 
   const closeGear = () => {
     setGear(false);
+    setGearFocus({});
     if (!pc) store.setUiLock(false);
   };
   const closePc = () => {
@@ -198,21 +241,31 @@ export default function App() {
       ) : (
         <>
           <div className="game-host" ref={host} />
-          <Hud
-            zone={zone}
-            rave={rave}
-            onGear={() => {
-              setGear(true);
-              store.setUiLock(true);
-            }}
-          />
+          <Hud zone={zone} rave={rave} onGear={() => openGear()} />
           <DialogueBox />
           <ItemReveal />
           <ItemMenu />
           <StoryOverlays />
           <RescuerName />
-          {gear && <ShigeruGear onClose={closeGear} />}
+          {gear && (
+            <ShigeruGear
+              onClose={closeGear}
+              tour={Boolean(gearFocus.tour)}
+              focusTab={gearFocus.tab}
+              focusAgent={gearFocus.agent}
+              tipOverride={gearFocus.tip}
+              onTourDone={() => setGearFocus((current) => ({ ...current, tour: false }))}
+            />
+          )}
           {pc && <HugoPC onClose={closePc} />}
+          {agentPopup && !gear && (
+            <AgentPopup
+              agent={agentPopup.agent}
+              text={agentPopup.toast}
+              onOpen={() => openAgentFromPopup(agentPopup)}
+              onDismiss={() => setAgentPopup(null)}
+            />
+          )}
           {finale && !nyxEnding && (
             <div className="overlay">
               <div className="finale-card">
