@@ -1,0 +1,750 @@
+{
+  "items": {
+    "capitol_lounge_sofa": {
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 18.9,
+      "usage": {
+        "input_tokens": 342,
+        "input_tokens_details": {
+          "image_tokens": 224,
+          "text_tokens": 118
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1791
+      },
+      "estimated_usd": 0.04585,
+      "file": "/workspace/shigeru-game/assets/scenes/05_capitol/raw/capitol_lounge_sofa_raw.png"
+    },
+    "capitol_plant_potted": {
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 20.1,
+      "usage": {
+        "input_tokens": 173,
+        "input_tokens_details": {
+          "image_tokens": 77,
+          "text_tokens": 96
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1622
+      },
+      "estimated_usd": 0.04457,
+      "file": "/workspace/shigeru-game/assets/scenes/05_capitol/raw/capitol_plant_potted_raw.png"
+    },
+    "capitol_lounge_table": {
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 20.2,
+      "usage": {
+        "input_tokens": 217,
+        "input_tokens_details": {
+          "image_tokens": 100,
+          "text_tokens": 117
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1666
+      },
+      "estimated_usd": 0.04485,
+      "file": "/workspace/shigeru-game/assets/scenes/05_capitol/raw/capitol_lounge_table_raw.png"
+    },
+    "capitol_base_clean": {
+      "kind": "base_map",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "opaque",
+      "seconds": 21.5,
+      "usage": {
+        "input_tokens": 2050,
+        "input_tokens_details": {
+          "image_tokens": 1536,
+          "text_tokens": 514
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 3182
+      },
+      "estimated_usd": 0.04882,
+      "file": "/workspace/shigeru-game/assets/scenes/05_capitol/base/capitol_base_clean.png"
+    },
+    "capitol_prize_counter": {
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 22.0,
+      "usage": {
+        "input_tokens": 390,
+        "input_tokens_details": {
+          "image_tokens": 242,
+          "text_tokens": 148
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1839
+      },
+      "estimated_usd": 0.04615,
+      "file": "/workspace/shigeru-game/assets/scenes/05_capitol/raw/capitol_prize_counter_raw.png"
+    },
+    "capitol_prize_shelf": {
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 26.7,
+      "usage": {
+        "input_tokens": 312,
+        "input_tokens_details": {
+          "image_tokens": 198,
+          "text_tokens": 114
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1761
+      },
+      "estimated_usd": 0.04562,
+      "file": "/workspace/shigeru-game/assets/scenes/05_capitol/raw/capitol_prize_shelf_raw.png"
+    },
+    "capitol_wall_sconce": {
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 15.4,
+      "usage": {
+        "input_tokens": 329,
+        "input_tokens_details": {
+          "image_tokens": 24,
+          "text_tokens": 305
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1461
+      },
+      "estimated_usd": 0.03568,
+      "file": "/workspace/shigeru-game/assets/scenes/05_capitol/raw/capitol_wall_sconce_2x2_raw.png"
+    },
+    "capitol_pump_cabinet": {
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 23.5,
+      "usage": {
+        "input_tokens": 1165,
+        "input_tokens_details": {
+          "image_tokens": 696,
+          "text_tokens": 469
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 2297
+      },
+      "estimated_usd": 0.04187,
+      "file": "/workspace/shigeru-game/assets/scenes/05_capitol/raw/capitol_pump_cabinet_2x2_raw.png"
+    },
+    "capitol_neon_sign": {
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 22.4,
+      "usage": {
+        "input_tokens": 643,
+        "input_tokens_details": {
+          "image_tokens": 300,
+          "text_tokens": 343
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1775
+      },
+      "estimated_usd": 0.03808,
+      "file": "/workspace/shigeru-game/assets/scenes/05_capitol/raw/capitol_neon_sign_2x2_raw.png"
+    },
+    "capitol_pump_platform": {
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 23.2,
+      "usage": {
+        "input_tokens": 683,
+        "input_tokens_details": {
+          "image_tokens": 190,
+          "text_tokens": 493
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1815
+      },
+      "estimated_usd": 0.03795,
+      "file": "/workspace/shigeru-game/assets/scenes/05_capitol/raw/capitol_pump_platform_2x2_raw.png"
+    },
+    "capitol_vending": {
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 26.9,
+      "usage": {
+        "input_tokens": 439,
+        "input_tokens_details": {
+          "image_tokens": 130,
+          "text_tokens": 309
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1571
+      },
+      "estimated_usd": 0.03655,
+      "file": "/workspace/shigeru-game/assets/scenes/05_capitol/raw/capitol_vending_2x2_raw.png"
+    },
+    "capitol_arcades_top_left_pair_v2": {
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 22.9,
+      "usage": {
+        "input_tokens": 596,
+        "input_tokens_details": {
+          "image_tokens": 168,
+          "text_tokens": 428
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1728
+      },
+      "estimated_usd": 0.03744,
+      "file": "/workspace/shigeru-game/assets/scenes/05_capitol/raw/arcades_v2/capitol_arcades_top_left_pair_2x2_raw.png"
+    },
+    "capitol_arcades_right_wall_v2": {
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 24.7,
+      "usage": {
+        "input_tokens": 670,
+        "input_tokens_details": {
+          "image_tokens": 243,
+          "text_tokens": 427
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1802
+      },
+      "estimated_usd": 0.03804,
+      "file": "/workspace/shigeru-game/assets/scenes/05_capitol/raw/arcades_v2/capitol_arcades_right_wall_2x2_raw.png"
+    },
+    "capitol_arcades_left_wall_v2": {
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 26.3,
+      "usage": {
+        "input_tokens": 670,
+        "input_tokens_details": {
+          "image_tokens": 243,
+          "text_tokens": 427
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1802
+      },
+      "estimated_usd": 0.03804,
+      "file": "/workspace/shigeru-game/assets/scenes/05_capitol/raw/arcades_v2/capitol_arcades_left_wall_2x2_raw.png"
+    },
+    "capitol_arcades_top_right_pair_v2": {
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 30.4,
+      "usage": {
+        "input_tokens": 578,
+        "input_tokens_details": {
+          "image_tokens": 156,
+          "text_tokens": 422
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1710
+      },
+      "estimated_usd": 0.03732,
+      "file": "/workspace/shigeru-game/assets/scenes/05_capitol/raw/arcades_v2/capitol_arcades_top_right_pair_2x2_raw.png"
+    }
+  },
+  "history": [
+    {
+      "name": "capitol_lounge_sofa",
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 18.9,
+      "usage": {
+        "input_tokens": 342,
+        "input_tokens_details": {
+          "image_tokens": 224,
+          "text_tokens": 118
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1791
+      },
+      "estimated_usd": 0.04585,
+      "file": "/workspace/shigeru-game/assets/scenes/05_capitol/raw/capitol_lounge_sofa_raw.png"
+    },
+    {
+      "name": "capitol_plant_potted",
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 20.1,
+      "usage": {
+        "input_tokens": 173,
+        "input_tokens_details": {
+          "image_tokens": 77,
+          "text_tokens": 96
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1622
+      },
+      "estimated_usd": 0.04457,
+      "file": "/workspace/shigeru-game/assets/scenes/05_capitol/raw/capitol_plant_potted_raw.png"
+    },
+    {
+      "name": "capitol_lounge_table",
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 20.2,
+      "usage": {
+        "input_tokens": 217,
+        "input_tokens_details": {
+          "image_tokens": 100,
+          "text_tokens": 117
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1666
+      },
+      "estimated_usd": 0.04485,
+      "file": "/workspace/shigeru-game/assets/scenes/05_capitol/raw/capitol_lounge_table_raw.png"
+    },
+    {
+      "name": "capitol_base_clean",
+      "kind": "base_map",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "opaque",
+      "seconds": 21.5,
+      "usage": {
+        "input_tokens": 2050,
+        "input_tokens_details": {
+          "image_tokens": 1536,
+          "text_tokens": 514
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 3182
+      },
+      "estimated_usd": 0.04882,
+      "file": "/workspace/shigeru-game/assets/scenes/05_capitol/base/capitol_base_clean.png"
+    },
+    {
+      "name": "capitol_prize_counter",
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 22.0,
+      "usage": {
+        "input_tokens": 390,
+        "input_tokens_details": {
+          "image_tokens": 242,
+          "text_tokens": 148
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1839
+      },
+      "estimated_usd": 0.04615,
+      "file": "/workspace/shigeru-game/assets/scenes/05_capitol/raw/capitol_prize_counter_raw.png"
+    },
+    {
+      "name": "capitol_prize_shelf",
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 26.7,
+      "usage": {
+        "input_tokens": 312,
+        "input_tokens_details": {
+          "image_tokens": 198,
+          "text_tokens": 114
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1761
+      },
+      "estimated_usd": 0.04562,
+      "file": "/workspace/shigeru-game/assets/scenes/05_capitol/raw/capitol_prize_shelf_raw.png"
+    },
+    {
+      "name": "capitol_wall_sconce",
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 15.4,
+      "usage": {
+        "input_tokens": 329,
+        "input_tokens_details": {
+          "image_tokens": 24,
+          "text_tokens": 305
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1461
+      },
+      "estimated_usd": 0.03568,
+      "file": "/workspace/shigeru-game/assets/scenes/05_capitol/raw/capitol_wall_sconce_2x2_raw.png"
+    },
+    {
+      "name": "capitol_pump_cabinet",
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 23.5,
+      "usage": {
+        "input_tokens": 1165,
+        "input_tokens_details": {
+          "image_tokens": 696,
+          "text_tokens": 469
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 2297
+      },
+      "estimated_usd": 0.04187,
+      "file": "/workspace/shigeru-game/assets/scenes/05_capitol/raw/capitol_pump_cabinet_2x2_raw.png"
+    },
+    {
+      "name": "capitol_neon_sign",
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 22.4,
+      "usage": {
+        "input_tokens": 643,
+        "input_tokens_details": {
+          "image_tokens": 300,
+          "text_tokens": 343
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1775
+      },
+      "estimated_usd": 0.03808,
+      "file": "/workspace/shigeru-game/assets/scenes/05_capitol/raw/capitol_neon_sign_2x2_raw.png"
+    },
+    {
+      "name": "capitol_pump_platform",
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 23.2,
+      "usage": {
+        "input_tokens": 683,
+        "input_tokens_details": {
+          "image_tokens": 190,
+          "text_tokens": 493
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1815
+      },
+      "estimated_usd": 0.03795,
+      "file": "/workspace/shigeru-game/assets/scenes/05_capitol/raw/capitol_pump_platform_2x2_raw.png"
+    },
+    {
+      "name": "capitol_vending",
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 26.9,
+      "usage": {
+        "input_tokens": 439,
+        "input_tokens_details": {
+          "image_tokens": 130,
+          "text_tokens": 309
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1571
+      },
+      "estimated_usd": 0.03655,
+      "file": "/workspace/shigeru-game/assets/scenes/05_capitol/raw/capitol_vending_2x2_raw.png"
+    },
+    {
+      "name": "capitol_arcades_top_left_pair_v2",
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 22.9,
+      "usage": {
+        "input_tokens": 596,
+        "input_tokens_details": {
+          "image_tokens": 168,
+          "text_tokens": 428
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1728
+      },
+      "estimated_usd": 0.03744,
+      "file": "/workspace/shigeru-game/assets/scenes/05_capitol/raw/arcades_v2/capitol_arcades_top_left_pair_2x2_raw.png"
+    },
+    {
+      "name": "capitol_arcades_right_wall_v2",
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 24.7,
+      "usage": {
+        "input_tokens": 670,
+        "input_tokens_details": {
+          "image_tokens": 243,
+          "text_tokens": 427
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1802
+      },
+      "estimated_usd": 0.03804,
+      "file": "/workspace/shigeru-game/assets/scenes/05_capitol/raw/arcades_v2/capitol_arcades_right_wall_2x2_raw.png"
+    },
+    {
+      "name": "capitol_arcades_left_wall_v2",
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 26.3,
+      "usage": {
+        "input_tokens": 670,
+        "input_tokens_details": {
+          "image_tokens": 243,
+          "text_tokens": 427
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1802
+      },
+      "estimated_usd": 0.03804,
+      "file": "/workspace/shigeru-game/assets/scenes/05_capitol/raw/arcades_v2/capitol_arcades_left_wall_2x2_raw.png"
+    },
+    {
+      "name": "capitol_arcades_top_right_pair_v2",
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 30.4,
+      "usage": {
+        "input_tokens": 578,
+        "input_tokens_details": {
+          "image_tokens": 156,
+          "text_tokens": 422
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1710
+      },
+      "estimated_usd": 0.03732,
+      "file": "/workspace/shigeru-game/assets/scenes/05_capitol/raw/arcades_v2/capitol_arcades_top_right_pair_2x2_raw.png"
+    }
+  ],
+  "summary": {
+    "total_calls": 15,
+    "unique_assets": 15,
+    "total_input_tokens": 9257,
+    "total_output_tokens": 18565,
+    "total_tokens": 27822,
+    "scene_05_usd": 0.61683,
+    "pricing_note": "USD estimated: text in $5/M, image in $8/M, image out $30/M tokens (same formula as scenes 1-2)"
+  }
+}

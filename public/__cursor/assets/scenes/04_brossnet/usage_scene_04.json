@@ -1,0 +1,504 @@
+{
+  "items": {
+    "brossnet_potted_plant": {
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 17.9,
+      "usage": {
+        "input_tokens": 226,
+        "input_tokens_details": {
+          "image_tokens": 120,
+          "text_tokens": 106
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1675
+      },
+      "estimated_usd": 0.04496,
+      "file": "/workspace/shigeru-game/assets/scenes/04_brossnet/raw/brossnet_potted_plant_raw.png"
+    },
+    "brossnet_stool": {
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 18.3,
+      "usage": {
+        "input_tokens": 148,
+        "input_tokens_details": {
+          "image_tokens": 42,
+          "text_tokens": 106
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1597
+      },
+      "estimated_usd": 0.04434,
+      "file": "/workspace/shigeru-game/assets/scenes/04_brossnet/raw/brossnet_stool_raw.png"
+    },
+    "brossnet_center_table_empty": {
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 21.5,
+      "usage": {
+        "input_tokens": 494,
+        "input_tokens_details": {
+          "image_tokens": 312,
+          "text_tokens": 182
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1943
+      },
+      "estimated_usd": 0.04688,
+      "file": "/workspace/shigeru-game/assets/scenes/04_brossnet/raw/brossnet_center_table_empty_raw.png"
+    },
+    "brossnet_reception_counter": {
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 23.0,
+      "usage": {
+        "input_tokens": 451,
+        "input_tokens_details": {
+          "image_tokens": 286,
+          "text_tokens": 165
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1900
+      },
+      "estimated_usd": 0.04658,
+      "file": "/workspace/shigeru-game/assets/scenes/04_brossnet/raw/brossnet_reception_counter_raw.png"
+    },
+    "brossnet_orsy_gear": {
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 29.4,
+      "usage": {
+        "input_tokens": 676,
+        "input_tokens_details": {
+          "image_tokens": 290,
+          "text_tokens": 386
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1808
+      },
+      "estimated_usd": 0.03821,
+      "file": "/workspace/shigeru-game/assets/scenes/04_brossnet/raw/brossnet_orsy_gear_2x2_raw.png"
+    },
+    "brossnet_base_clean": {
+      "kind": "base_map",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "opaque",
+      "seconds": 29.7,
+      "usage": {
+        "input_tokens": 2266,
+        "input_tokens_details": {
+          "image_tokens": 1536,
+          "text_tokens": 730
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 3398
+      },
+      "estimated_usd": 0.0499,
+      "file": "/workspace/shigeru-game/assets/scenes/04_brossnet/base/brossnet_base_clean.png"
+    },
+    "brossnet_neon_sign": {
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 17.6,
+      "usage": {
+        "input_tokens": 575,
+        "input_tokens_details": {
+          "image_tokens": 225,
+          "text_tokens": 350
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1707
+      },
+      "estimated_usd": 0.03751,
+      "file": "/workspace/shigeru-game/assets/scenes/04_brossnet/raw/brossnet_neon_sign_2x2_raw.png"
+    },
+    "brossnet_server_rack": {
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 23.0,
+      "usage": {
+        "input_tokens": 454,
+        "input_tokens_details": {
+          "image_tokens": 128,
+          "text_tokens": 326
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1586
+      },
+      "estimated_usd": 0.03661,
+      "file": "/workspace/shigeru-game/assets/scenes/04_brossnet/raw/brossnet_server_rack_2x2_raw.png"
+    },
+    "brossnet_center_laptop": {
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 19.9,
+      "usage": {
+        "input_tokens": 372,
+        "input_tokens_details": {
+          "image_tokens": 56,
+          "text_tokens": 316
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1504
+      },
+      "estimated_usd": 0.03599,
+      "file": "/workspace/shigeru-game/assets/scenes/04_brossnet/raw/brossnet_center_laptop_2x2_raw.png"
+    },
+    "brossnet_neih_gear": {
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 26.6,
+      "usage": {
+        "input_tokens": 503,
+        "input_tokens_details": {
+          "image_tokens": 143,
+          "text_tokens": 360
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1635
+      },
+      "estimated_usd": 0.0369,
+      "file": "/workspace/shigeru-game/assets/scenes/04_brossnet/raw/brossnet_neih_gear_2x2_raw.png"
+    }
+  },
+  "history": [
+    {
+      "name": "brossnet_potted_plant",
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 17.9,
+      "usage": {
+        "input_tokens": 226,
+        "input_tokens_details": {
+          "image_tokens": 120,
+          "text_tokens": 106
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1675
+      },
+      "estimated_usd": 0.04496,
+      "file": "/workspace/shigeru-game/assets/scenes/04_brossnet/raw/brossnet_potted_plant_raw.png"
+    },
+    {
+      "name": "brossnet_stool",
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 18.3,
+      "usage": {
+        "input_tokens": 148,
+        "input_tokens_details": {
+          "image_tokens": 42,
+          "text_tokens": 106
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1597
+      },
+      "estimated_usd": 0.04434,
+      "file": "/workspace/shigeru-game/assets/scenes/04_brossnet/raw/brossnet_stool_raw.png"
+    },
+    {
+      "name": "brossnet_center_table_empty",
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 21.5,
+      "usage": {
+        "input_tokens": 494,
+        "input_tokens_details": {
+          "image_tokens": 312,
+          "text_tokens": 182
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1943
+      },
+      "estimated_usd": 0.04688,
+      "file": "/workspace/shigeru-game/assets/scenes/04_brossnet/raw/brossnet_center_table_empty_raw.png"
+    },
+    {
+      "name": "brossnet_reception_counter",
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 23.0,
+      "usage": {
+        "input_tokens": 451,
+        "input_tokens_details": {
+          "image_tokens": 286,
+          "text_tokens": 165
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1900
+      },
+      "estimated_usd": 0.04658,
+      "file": "/workspace/shigeru-game/assets/scenes/04_brossnet/raw/brossnet_reception_counter_raw.png"
+    },
+    {
+      "name": "brossnet_orsy_gear",
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 29.4,
+      "usage": {
+        "input_tokens": 676,
+        "input_tokens_details": {
+          "image_tokens": 290,
+          "text_tokens": 386
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1808
+      },
+      "estimated_usd": 0.03821,
+      "file": "/workspace/shigeru-game/assets/scenes/04_brossnet/raw/brossnet_orsy_gear_2x2_raw.png"
+    },
+    {
+      "name": "brossnet_base_clean",
+      "kind": "base_map",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "opaque",
+      "seconds": 29.7,
+      "usage": {
+        "input_tokens": 2266,
+        "input_tokens_details": {
+          "image_tokens": 1536,
+          "text_tokens": 730
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 3398
+      },
+      "estimated_usd": 0.0499,
+      "file": "/workspace/shigeru-game/assets/scenes/04_brossnet/base/brossnet_base_clean.png"
+    },
+    {
+      "name": "brossnet_neon_sign",
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 17.6,
+      "usage": {
+        "input_tokens": 575,
+        "input_tokens_details": {
+          "image_tokens": 225,
+          "text_tokens": 350
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1707
+      },
+      "estimated_usd": 0.03751,
+      "file": "/workspace/shigeru-game/assets/scenes/04_brossnet/raw/brossnet_neon_sign_2x2_raw.png"
+    },
+    {
+      "name": "brossnet_server_rack",
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 23.0,
+      "usage": {
+        "input_tokens": 454,
+        "input_tokens_details": {
+          "image_tokens": 128,
+          "text_tokens": 326
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1586
+      },
+      "estimated_usd": 0.03661,
+      "file": "/workspace/shigeru-game/assets/scenes/04_brossnet/raw/brossnet_server_rack_2x2_raw.png"
+    },
+    {
+      "name": "brossnet_center_laptop",
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 19.9,
+      "usage": {
+        "input_tokens": 372,
+        "input_tokens_details": {
+          "image_tokens": 56,
+          "text_tokens": 316
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1504
+      },
+      "estimated_usd": 0.03599,
+      "file": "/workspace/shigeru-game/assets/scenes/04_brossnet/raw/brossnet_center_laptop_2x2_raw.png"
+    },
+    {
+      "name": "brossnet_neih_gear",
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 26.6,
+      "usage": {
+        "input_tokens": 503,
+        "input_tokens_details": {
+          "image_tokens": 143,
+          "text_tokens": 360
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1635
+      },
+      "estimated_usd": 0.0369,
+      "file": "/workspace/shigeru-game/assets/scenes/04_brossnet/raw/brossnet_neih_gear_2x2_raw.png"
+    }
+  ],
+  "summary": {
+    "total_calls": 10,
+    "unique_assets": 10,
+    "total_input_tokens": 6165,
+    "total_output_tokens": 12588,
+    "total_tokens": 18753,
+    "scene_04_usd": 0.41788
+  }
+}

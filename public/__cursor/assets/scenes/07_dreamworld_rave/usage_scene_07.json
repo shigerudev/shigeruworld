@@ -1,0 +1,700 @@
+{
+  "items": {
+    "rave_puff_purple": {
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 15.2,
+      "usage": {
+        "input_tokens": 176,
+        "input_tokens_details": {
+          "image_tokens": 35,
+          "text_tokens": 141
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1625
+      },
+      "estimated_usd": 0.04446,
+      "file": "/workspace/shigeru-game/assets/scenes/07_dreamworld_rave/raw/rave_puff_purple_raw.png"
+    },
+    "rave_puff_yellow": {
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 19.1,
+      "usage": {
+        "input_tokens": 172,
+        "input_tokens_details": {
+          "image_tokens": 30,
+          "text_tokens": 142
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1621
+      },
+      "estimated_usd": 0.04442,
+      "file": "/workspace/shigeru-game/assets/scenes/07_dreamworld_rave/raw/rave_puff_yellow_raw.png"
+    },
+    "rave_puff_pink": {
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 20.9,
+      "usage": {
+        "input_tokens": 176,
+        "input_tokens_details": {
+          "image_tokens": 30,
+          "text_tokens": 146
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1625
+      },
+      "estimated_usd": 0.04444,
+      "file": "/workspace/shigeru-game/assets/scenes/07_dreamworld_rave/raw/rave_puff_pink_raw.png"
+    },
+    "rave_dancefloor": {
+      "kind": "bg_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 29.2,
+      "usage": {
+        "input_tokens": 1048,
+        "input_tokens_details": {
+          "image_tokens": 620,
+          "text_tokens": 428
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 2180
+      },
+      "estimated_usd": 0.04106,
+      "file": "/workspace/shigeru-game/assets/scenes/07_dreamworld_rave/raw/rave_dancefloor_2x2_raw.png"
+    },
+    "rave_lasers": {
+      "kind": "bg_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 29.7,
+      "usage": {
+        "input_tokens": 695,
+        "input_tokens_details": {
+          "image_tokens": 352,
+          "text_tokens": 343
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1827
+      },
+      "estimated_usd": 0.03849,
+      "file": "/workspace/shigeru-game/assets/scenes/07_dreamworld_rave/raw/rave_lasers_2x2_raw.png"
+    },
+    "rave_low_table": {
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 16.5,
+      "usage": {
+        "input_tokens": 184,
+        "input_tokens_details": {
+          "image_tokens": 40,
+          "text_tokens": 144
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1633
+      },
+      "estimated_usd": 0.04451,
+      "file": "/workspace/shigeru-game/assets/scenes/07_dreamworld_rave/raw/rave_low_table_raw.png"
+    },
+    "dreamworld_rave_base_clean": {
+      "kind": "base_map",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "opaque",
+      "seconds": 32.3,
+      "usage": {
+        "input_tokens": 2397,
+        "input_tokens_details": {
+          "image_tokens": 1536,
+          "text_tokens": 861
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 3529
+      },
+      "estimated_usd": 0.05055,
+      "file": "/workspace/shigeru-game/assets/scenes/07_dreamworld_rave/base/dreamworld_rave_base_clean.png"
+    },
+    "rave_mini_bookshelf": {
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 21.5,
+      "usage": {
+        "input_tokens": 240,
+        "input_tokens_details": {
+          "image_tokens": 96,
+          "text_tokens": 144
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1689
+      },
+      "estimated_usd": 0.04496,
+      "file": "/workspace/shigeru-game/assets/scenes/07_dreamworld_rave/raw/rave_mini_bookshelf_raw.png"
+    },
+    "rave_dj_stage": {
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 27.5,
+      "usage": {
+        "input_tokens": 1009,
+        "input_tokens_details": {
+          "image_tokens": 512,
+          "text_tokens": 497
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 2141
+      },
+      "estimated_usd": 0.04054,
+      "file": "/workspace/shigeru-game/assets/scenes/07_dreamworld_rave/raw/rave_dj_stage_2x2_raw.png"
+    },
+    "rave_crystal_altar": {
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 24.1,
+      "usage": {
+        "input_tokens": 474,
+        "input_tokens_details": {
+          "image_tokens": 108,
+          "text_tokens": 366
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1606
+      },
+      "estimated_usd": 0.03665,
+      "file": "/workspace/shigeru-game/assets/scenes/07_dreamworld_rave/raw/rave_crystal_altar_2x2_raw.png"
+    },
+    "rave_drink_bar": {
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 25.2,
+      "usage": {
+        "input_tokens": 614,
+        "input_tokens_details": {
+          "image_tokens": 225,
+          "text_tokens": 389
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1746
+      },
+      "estimated_usd": 0.03771,
+      "file": "/workspace/shigeru-game/assets/scenes/07_dreamworld_rave/raw/rave_drink_bar_2x2_raw.png"
+    },
+    "rave_lotus_pedestal": {
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 22.6,
+      "usage": {
+        "input_tokens": 348,
+        "input_tokens_details": {
+          "image_tokens": 42,
+          "text_tokens": 306
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1480
+      },
+      "estimated_usd": 0.03583,
+      "file": "/workspace/shigeru-game/assets/scenes/07_dreamworld_rave/raw/rave_lotus_pedestal_2x2_raw.png"
+    },
+    "rave_tree_lanterns": {
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 24.6,
+      "usage": {
+        "input_tokens": 888,
+        "input_tokens_details": {
+          "image_tokens": 475,
+          "text_tokens": 413
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 2020
+      },
+      "estimated_usd": 0.03983,
+      "file": "/workspace/shigeru-game/assets/scenes/07_dreamworld_rave/raw/rave_tree_lanterns_2x2_raw.png"
+    },
+    "rave_dax_dj": {
+      "kind": "character_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 24.9,
+      "usage": {
+        "input_tokens": 867,
+        "input_tokens_details": {
+          "image_tokens": 352,
+          "text_tokens": 515
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 2316
+      },
+      "estimated_usd": 0.04886,
+      "file": "/workspace/shigeru-game/assets/scenes/07_dreamworld_rave/raw/rave_dax_dj_2x2_raw.png"
+    }
+  },
+  "history": [
+    {
+      "name": "rave_puff_purple",
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 15.2,
+      "usage": {
+        "input_tokens": 176,
+        "input_tokens_details": {
+          "image_tokens": 35,
+          "text_tokens": 141
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1625
+      },
+      "estimated_usd": 0.04446,
+      "file": "/workspace/shigeru-game/assets/scenes/07_dreamworld_rave/raw/rave_puff_purple_raw.png"
+    },
+    {
+      "name": "rave_puff_yellow",
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 19.1,
+      "usage": {
+        "input_tokens": 172,
+        "input_tokens_details": {
+          "image_tokens": 30,
+          "text_tokens": 142
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1621
+      },
+      "estimated_usd": 0.04442,
+      "file": "/workspace/shigeru-game/assets/scenes/07_dreamworld_rave/raw/rave_puff_yellow_raw.png"
+    },
+    {
+      "name": "rave_puff_pink",
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 20.9,
+      "usage": {
+        "input_tokens": 176,
+        "input_tokens_details": {
+          "image_tokens": 30,
+          "text_tokens": 146
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1625
+      },
+      "estimated_usd": 0.04444,
+      "file": "/workspace/shigeru-game/assets/scenes/07_dreamworld_rave/raw/rave_puff_pink_raw.png"
+    },
+    {
+      "name": "rave_dancefloor",
+      "kind": "bg_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 29.2,
+      "usage": {
+        "input_tokens": 1048,
+        "input_tokens_details": {
+          "image_tokens": 620,
+          "text_tokens": 428
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 2180
+      },
+      "estimated_usd": 0.04106,
+      "file": "/workspace/shigeru-game/assets/scenes/07_dreamworld_rave/raw/rave_dancefloor_2x2_raw.png"
+    },
+    {
+      "name": "rave_lasers",
+      "kind": "bg_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 29.7,
+      "usage": {
+        "input_tokens": 695,
+        "input_tokens_details": {
+          "image_tokens": 352,
+          "text_tokens": 343
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1827
+      },
+      "estimated_usd": 0.03849,
+      "file": "/workspace/shigeru-game/assets/scenes/07_dreamworld_rave/raw/rave_lasers_2x2_raw.png"
+    },
+    {
+      "name": "rave_low_table",
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 16.5,
+      "usage": {
+        "input_tokens": 184,
+        "input_tokens_details": {
+          "image_tokens": 40,
+          "text_tokens": 144
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1633
+      },
+      "estimated_usd": 0.04451,
+      "file": "/workspace/shigeru-game/assets/scenes/07_dreamworld_rave/raw/rave_low_table_raw.png"
+    },
+    {
+      "name": "dreamworld_rave_base_clean",
+      "kind": "base_map",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "opaque",
+      "seconds": 32.3,
+      "usage": {
+        "input_tokens": 2397,
+        "input_tokens_details": {
+          "image_tokens": 1536,
+          "text_tokens": 861
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 3529
+      },
+      "estimated_usd": 0.05055,
+      "file": "/workspace/shigeru-game/assets/scenes/07_dreamworld_rave/base/dreamworld_rave_base_clean.png"
+    },
+    {
+      "name": "rave_mini_bookshelf",
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 21.5,
+      "usage": {
+        "input_tokens": 240,
+        "input_tokens_details": {
+          "image_tokens": 96,
+          "text_tokens": 144
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1689
+      },
+      "estimated_usd": 0.04496,
+      "file": "/workspace/shigeru-game/assets/scenes/07_dreamworld_rave/raw/rave_mini_bookshelf_raw.png"
+    },
+    {
+      "name": "rave_dj_stage",
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 27.5,
+      "usage": {
+        "input_tokens": 1009,
+        "input_tokens_details": {
+          "image_tokens": 512,
+          "text_tokens": 497
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 2141
+      },
+      "estimated_usd": 0.04054,
+      "file": "/workspace/shigeru-game/assets/scenes/07_dreamworld_rave/raw/rave_dj_stage_2x2_raw.png"
+    },
+    {
+      "name": "rave_crystal_altar",
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 24.1,
+      "usage": {
+        "input_tokens": 474,
+        "input_tokens_details": {
+          "image_tokens": 108,
+          "text_tokens": 366
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1606
+      },
+      "estimated_usd": 0.03665,
+      "file": "/workspace/shigeru-game/assets/scenes/07_dreamworld_rave/raw/rave_crystal_altar_2x2_raw.png"
+    },
+    {
+      "name": "rave_drink_bar",
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 25.2,
+      "usage": {
+        "input_tokens": 614,
+        "input_tokens_details": {
+          "image_tokens": 225,
+          "text_tokens": 389
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1746
+      },
+      "estimated_usd": 0.03771,
+      "file": "/workspace/shigeru-game/assets/scenes/07_dreamworld_rave/raw/rave_drink_bar_2x2_raw.png"
+    },
+    {
+      "name": "rave_lotus_pedestal",
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 22.6,
+      "usage": {
+        "input_tokens": 348,
+        "input_tokens_details": {
+          "image_tokens": 42,
+          "text_tokens": 306
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1480
+      },
+      "estimated_usd": 0.03583,
+      "file": "/workspace/shigeru-game/assets/scenes/07_dreamworld_rave/raw/rave_lotus_pedestal_2x2_raw.png"
+    },
+    {
+      "name": "rave_tree_lanterns",
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 24.6,
+      "usage": {
+        "input_tokens": 888,
+        "input_tokens_details": {
+          "image_tokens": 475,
+          "text_tokens": 413
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 2020
+      },
+      "estimated_usd": 0.03983,
+      "file": "/workspace/shigeru-game/assets/scenes/07_dreamworld_rave/raw/rave_tree_lanterns_2x2_raw.png"
+    },
+    {
+      "name": "rave_dax_dj",
+      "kind": "character_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 24.9,
+      "usage": {
+        "input_tokens": 867,
+        "input_tokens_details": {
+          "image_tokens": 352,
+          "text_tokens": 515
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 2316
+      },
+      "estimated_usd": 0.04886,
+      "file": "/workspace/shigeru-game/assets/scenes/07_dreamworld_rave/raw/rave_dax_dj_2x2_raw.png"
+    }
+  ],
+  "summary": {
+    "total_calls": 14,
+    "unique_assets": 14,
+    "total_input_tokens": 9288,
+    "total_output_tokens": 17750,
+    "total_tokens": 27038,
+    "scene_07_usd": 0.59231
+  }
+}

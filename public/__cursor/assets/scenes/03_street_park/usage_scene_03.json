@@ -1,0 +1,749 @@
+{
+  "items": {
+    "street_park_base_clean": {
+      "kind": "base_map",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "opaque",
+      "seconds": 30.8,
+      "usage": {
+        "input_tokens": 2170,
+        "input_tokens_details": {
+          "image_tokens": 1536,
+          "text_tokens": 634
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 3302
+      },
+      "estimated_usd": 0.04942,
+      "file": "/workspace/shigeru-game/assets/scenes/03_street_park/base/street_park_base_clean.png"
+    },
+    "park_swings": {
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 19.2,
+      "usage": {
+        "input_tokens": 304,
+        "input_tokens_details": {
+          "image_tokens": 150,
+          "text_tokens": 154
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1753
+      },
+      "estimated_usd": 0.04544,
+      "file": "/workspace/shigeru-game/assets/scenes/03_street_park/raw/park_swings_raw.png"
+    },
+    "park_seesaw": {
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 20.7,
+      "usage": {
+        "input_tokens": 229,
+        "input_tokens_details": {
+          "image_tokens": 72,
+          "text_tokens": 157
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1678
+      },
+      "estimated_usd": 0.04483,
+      "file": "/workspace/shigeru-game/assets/scenes/03_street_park/raw/park_seesaw_raw.png"
+    },
+    "park_planter": {
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 21.6,
+      "usage": {
+        "input_tokens": 222,
+        "input_tokens_details": {
+          "image_tokens": 60,
+          "text_tokens": 162
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1671
+      },
+      "estimated_usd": 0.04476,
+      "file": "/workspace/shigeru-game/assets/scenes/03_street_park/raw/park_planter_raw.png"
+    },
+    "park_slide": {
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 22.8,
+      "usage": {
+        "input_tokens": 318,
+        "input_tokens_details": {
+          "image_tokens": 154,
+          "text_tokens": 164
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1767
+      },
+      "estimated_usd": 0.04552,
+      "file": "/workspace/shigeru-game/assets/scenes/03_street_park/raw/park_slide_raw.png"
+    },
+    "park_dome": {
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 25.2,
+      "usage": {
+        "input_tokens": 246,
+        "input_tokens_details": {
+          "image_tokens": 88,
+          "text_tokens": 158
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1695
+      },
+      "estimated_usd": 0.04496,
+      "file": "/workspace/shigeru-game/assets/scenes/03_street_park/raw/park_dome_raw.png"
+    },
+    "park_trash_can": {
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 14.9,
+      "usage": {
+        "input_tokens": 170,
+        "input_tokens_details": {
+          "image_tokens": 20,
+          "text_tokens": 150
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1619
+      },
+      "estimated_usd": 0.04438,
+      "file": "/workspace/shigeru-game/assets/scenes/03_street_park/raw/park_trash_can_raw.png"
+    },
+    "park_bench": {
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 17.0,
+      "usage": {
+        "input_tokens": 188,
+        "input_tokens_details": {
+          "image_tokens": 35,
+          "text_tokens": 153
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1637
+      },
+      "estimated_usd": 0.04451,
+      "file": "/workspace/shigeru-game/assets/scenes/03_street_park/raw/park_bench_raw.png"
+    },
+    "park_sandbox": {
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 19.5,
+      "usage": {
+        "input_tokens": 243,
+        "input_tokens_details": {
+          "image_tokens": 77,
+          "text_tokens": 166
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1692
+      },
+      "estimated_usd": 0.04492,
+      "file": "/workspace/shigeru-game/assets/scenes/03_street_park/raw/park_sandbox_raw.png"
+    },
+    "park_fountain": {
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 25.1,
+      "usage": {
+        "input_tokens": 585,
+        "input_tokens_details": {
+          "image_tokens": 204,
+          "text_tokens": 381
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1717
+      },
+      "estimated_usd": 0.0375,
+      "file": "/workspace/shigeru-game/assets/scenes/03_street_park/raw/park_fountain_2x2_raw.png"
+    },
+    "park_lamp_banner": {
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 24.1,
+      "usage": {
+        "input_tokens": 480,
+        "input_tokens_details": {
+          "image_tokens": 112,
+          "text_tokens": 368
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1612
+      },
+      "estimated_usd": 0.0367,
+      "file": "/workspace/shigeru-game/assets/scenes/03_street_park/raw/park_lamp_banner_2x2_raw.png"
+    },
+    "park_lamp_short": {
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 16.2,
+      "usage": {
+        "input_tokens": 368,
+        "input_tokens_details": {
+          "image_tokens": 32,
+          "text_tokens": 336
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1500
+      },
+      "estimated_usd": 0.0359,
+      "file": "/workspace/shigeru-game/assets/scenes/03_street_park/raw/park_lamp_short_2x2_raw.png"
+    },
+    "park_tree": {
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 18.5,
+      "usage": {
+        "input_tokens": 647,
+        "input_tokens_details": {
+          "image_tokens": 289,
+          "text_tokens": 358
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1779
+      },
+      "estimated_usd": 0.03806,
+      "file": "/workspace/shigeru-game/assets/scenes/03_street_park/raw/park_tree_2x2_raw.png"
+    },
+    "park_lamp_plain": {
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 20.7,
+      "usage": {
+        "input_tokens": 396,
+        "input_tokens_details": {
+          "image_tokens": 45,
+          "text_tokens": 351
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1528
+      },
+      "estimated_usd": 0.03608,
+      "file": "/workspace/shigeru-game/assets/scenes/03_street_park/raw/park_lamp_plain_2x2_raw.png"
+    },
+    "park_bush_flowers": {
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 25.9,
+      "usage": {
+        "input_tokens": 413,
+        "input_tokens_details": {
+          "image_tokens": 72,
+          "text_tokens": 341
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1545
+      },
+      "estimated_usd": 0.03624,
+      "file": "/workspace/shigeru-game/assets/scenes/03_street_park/raw/park_bush_flowers_2x2_raw.png"
+    }
+  },
+  "history": [
+    {
+      "name": "street_park_base_clean",
+      "kind": "base_map",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "opaque",
+      "seconds": 30.8,
+      "usage": {
+        "input_tokens": 2170,
+        "input_tokens_details": {
+          "image_tokens": 1536,
+          "text_tokens": 634
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 3302
+      },
+      "estimated_usd": 0.04942,
+      "file": "/workspace/shigeru-game/assets/scenes/03_street_park/base/street_park_base_clean.png"
+    },
+    {
+      "name": "park_swings",
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 19.2,
+      "usage": {
+        "input_tokens": 304,
+        "input_tokens_details": {
+          "image_tokens": 150,
+          "text_tokens": 154
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1753
+      },
+      "estimated_usd": 0.04544,
+      "file": "/workspace/shigeru-game/assets/scenes/03_street_park/raw/park_swings_raw.png"
+    },
+    {
+      "name": "park_seesaw",
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 20.7,
+      "usage": {
+        "input_tokens": 229,
+        "input_tokens_details": {
+          "image_tokens": 72,
+          "text_tokens": 157
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1678
+      },
+      "estimated_usd": 0.04483,
+      "file": "/workspace/shigeru-game/assets/scenes/03_street_park/raw/park_seesaw_raw.png"
+    },
+    {
+      "name": "park_planter",
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 21.6,
+      "usage": {
+        "input_tokens": 222,
+        "input_tokens_details": {
+          "image_tokens": 60,
+          "text_tokens": 162
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1671
+      },
+      "estimated_usd": 0.04476,
+      "file": "/workspace/shigeru-game/assets/scenes/03_street_park/raw/park_planter_raw.png"
+    },
+    {
+      "name": "park_slide",
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 22.8,
+      "usage": {
+        "input_tokens": 318,
+        "input_tokens_details": {
+          "image_tokens": 154,
+          "text_tokens": 164
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1767
+      },
+      "estimated_usd": 0.04552,
+      "file": "/workspace/shigeru-game/assets/scenes/03_street_park/raw/park_slide_raw.png"
+    },
+    {
+      "name": "park_dome",
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 25.2,
+      "usage": {
+        "input_tokens": 246,
+        "input_tokens_details": {
+          "image_tokens": 88,
+          "text_tokens": 158
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1695
+      },
+      "estimated_usd": 0.04496,
+      "file": "/workspace/shigeru-game/assets/scenes/03_street_park/raw/park_dome_raw.png"
+    },
+    {
+      "name": "park_trash_can",
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 14.9,
+      "usage": {
+        "input_tokens": 170,
+        "input_tokens_details": {
+          "image_tokens": 20,
+          "text_tokens": 150
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1619
+      },
+      "estimated_usd": 0.04438,
+      "file": "/workspace/shigeru-game/assets/scenes/03_street_park/raw/park_trash_can_raw.png"
+    },
+    {
+      "name": "park_bench",
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 17.0,
+      "usage": {
+        "input_tokens": 188,
+        "input_tokens_details": {
+          "image_tokens": 35,
+          "text_tokens": 153
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1637
+      },
+      "estimated_usd": 0.04451,
+      "file": "/workspace/shigeru-game/assets/scenes/03_street_park/raw/park_bench_raw.png"
+    },
+    {
+      "name": "park_sandbox",
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 19.5,
+      "usage": {
+        "input_tokens": 243,
+        "input_tokens_details": {
+          "image_tokens": 77,
+          "text_tokens": 166
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1692
+      },
+      "estimated_usd": 0.04492,
+      "file": "/workspace/shigeru-game/assets/scenes/03_street_park/raw/park_sandbox_raw.png"
+    },
+    {
+      "name": "park_fountain",
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 25.1,
+      "usage": {
+        "input_tokens": 585,
+        "input_tokens_details": {
+          "image_tokens": 204,
+          "text_tokens": 381
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1717
+      },
+      "estimated_usd": 0.0375,
+      "file": "/workspace/shigeru-game/assets/scenes/03_street_park/raw/park_fountain_2x2_raw.png"
+    },
+    {
+      "name": "park_lamp_banner",
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 24.1,
+      "usage": {
+        "input_tokens": 480,
+        "input_tokens_details": {
+          "image_tokens": 112,
+          "text_tokens": 368
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1612
+      },
+      "estimated_usd": 0.0367,
+      "file": "/workspace/shigeru-game/assets/scenes/03_street_park/raw/park_lamp_banner_2x2_raw.png"
+    },
+    {
+      "name": "park_lamp_short",
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 16.2,
+      "usage": {
+        "input_tokens": 368,
+        "input_tokens_details": {
+          "image_tokens": 32,
+          "text_tokens": 336
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1500
+      },
+      "estimated_usd": 0.0359,
+      "file": "/workspace/shigeru-game/assets/scenes/03_street_park/raw/park_lamp_short_2x2_raw.png"
+    },
+    {
+      "name": "park_tree",
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 18.5,
+      "usage": {
+        "input_tokens": 647,
+        "input_tokens_details": {
+          "image_tokens": 289,
+          "text_tokens": 358
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1779
+      },
+      "estimated_usd": 0.03806,
+      "file": "/workspace/shigeru-game/assets/scenes/03_street_park/raw/park_tree_2x2_raw.png"
+    },
+    {
+      "name": "park_lamp_plain",
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 20.7,
+      "usage": {
+        "input_tokens": 396,
+        "input_tokens_details": {
+          "image_tokens": 45,
+          "text_tokens": 351
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1528
+      },
+      "estimated_usd": 0.03608,
+      "file": "/workspace/shigeru-game/assets/scenes/03_street_park/raw/park_lamp_plain_2x2_raw.png"
+    },
+    {
+      "name": "park_bush_flowers",
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 25.9,
+      "usage": {
+        "input_tokens": 413,
+        "input_tokens_details": {
+          "image_tokens": 72,
+          "text_tokens": 341
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1545
+      },
+      "estimated_usd": 0.03624,
+      "file": "/workspace/shigeru-game/assets/scenes/03_street_park/raw/park_bush_flowers_2x2_raw.png"
+    }
+  ],
+  "summary": {
+    "total_calls": 15,
+    "unique_assets": 15,
+    "total_input_tokens": 6979,
+    "total_output_tokens": 19516,
+    "total_tokens": 26495,
+    "scene_03_usd": 0.62922
+  }
+}

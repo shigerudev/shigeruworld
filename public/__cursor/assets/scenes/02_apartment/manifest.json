@@ -1,0 +1,246 @@
+{
+  "scene_id": "02_apartment",
+  "scene_name": "Hugo's Apartment",
+  "reference_map": "assets/maps/map_apartment.png",
+  "canvas_size": [
+    1536,
+    1024
+  ],
+  "base_map": {
+    "file": "base/apartment_base_clean.png",
+    "size": [
+      1536,
+      1024
+    ],
+    "removed_items": [
+      "left_bookshelf_with_globe_and_vine",
+      "yellow_floor_lamp",
+      "crt_tv_on_stand",
+      "desk_coffee_mug",
+      "right_vertical_coffee_table_and_sofa",
+      "bottom_right_pink_flower_pot",
+      "bottom_left_pet_food_and_water_bowls"
+    ]
+  },
+  "props_static": [
+    {
+      "name": "apt_bookshelf_left",
+      "file": "props_static/apt_bookshelf_left.png",
+      "native_size": [
+        398,
+        974
+      ],
+      "placement": {
+        "x": 35,
+        "y": 156,
+        "w": 168,
+        "h": 420,
+        "ysort_baseline_y": 576
+      },
+      "walk_behind": true,
+      "z_layer": "prop_ysort"
+    },
+    {
+      "name": "apt_sofa_right",
+      "file": "props_static/apt_sofa_right.png",
+      "native_size": [
+        650,
+        943
+      ],
+      "placement": {
+        "x": 1248,
+        "y": 415,
+        "w": 238,
+        "h": 320,
+        "ysort_baseline_y": 735
+      },
+      "walk_behind": true,
+      "z_layer": "prop_ysort"
+    },
+    {
+      "name": "apt_coffee_table_right",
+      "file": "props_static/apt_coffee_table_right.png",
+      "native_size": [
+        555,
+        872
+      ],
+      "placement": {
+        "x": 1106,
+        "y": 510,
+        "w": 146,
+        "h": 200,
+        "ysort_baseline_y": 710
+      },
+      "walk_behind": true,
+      "z_layer": "prop_ysort"
+    },
+    {
+      "name": "apt_flower_pot",
+      "file": "props_static/apt_flower_pot.png",
+      "native_size": [
+        711,
+        910
+      ],
+      "placement": {
+        "x": 1358,
+        "y": 736,
+        "w": 142,
+        "h": 174,
+        "ysort_baseline_y": 910
+      },
+      "walk_behind": true,
+      "z_layer": "prop_ysort"
+    },
+    {
+      "name": "apt_bowl_food",
+      "file": "props_static/apt_bowl_food.png",
+      "native_size": [
+        709,
+        514
+      ],
+      "placement": {
+        "x": 319,
+        "y": 832,
+        "w": 95,
+        "h": 69,
+        "ysort_baseline_y": 901
+      },
+      "walk_behind": false,
+      "z_layer": "prop_ysort"
+    },
+    {
+      "name": "apt_bowl_water",
+      "file": "props_static/apt_bowl_water.png",
+      "native_size": [
+        774,
+        564
+      ],
+      "placement": {
+        "x": 425,
+        "y": 832,
+        "w": 95,
+        "h": 69,
+        "ysort_baseline_y": 901
+      },
+      "walk_behind": false,
+      "z_layer": "prop_ysort"
+    }
+  ],
+  "props_animated": [
+    {
+      "name": "apt_window_city",
+      "file": "props_animated/apt_window_city_sheet.png",
+      "sheet_size": [
+        1300,
+        126
+      ],
+      "frame_size": [
+        325,
+        126
+      ],
+      "frames": 4,
+      "fps": 4,
+      "placement": {
+        "x": 693,
+        "y": 136,
+        "w": 321,
+        "h": 126,
+        "ysort_baseline_y": 262
+      },
+      "z_layer": "bg_overlay"
+    },
+    {
+      "name": "apt_monitors",
+      "file": "props_animated/apt_monitors_sheet.png",
+      "sheet_size": [
+        1028,
+        135
+      ],
+      "frame_size": [
+        257,
+        135
+      ],
+      "frames": 4,
+      "fps": 5,
+      "placement": {
+        "x": 310,
+        "y": 173,
+        "w": 235,
+        "h": 114,
+        "ysort_baseline_y": 287
+      },
+      "z_layer": "prop_overlay"
+    },
+    {
+      "name": "apt_tv",
+      "file": "props_animated/apt_tv_sheet.png",
+      "sheet_size": [
+        724,
+        185
+      ],
+      "frame_size": [
+        181,
+        185
+      ],
+      "frames": 4,
+      "fps": 5,
+      "placement": {
+        "x": 1135,
+        "y": 168,
+        "w": 162,
+        "h": 155,
+        "ysort_baseline_y": 323
+      },
+      "z_layer": "prop_ysort"
+    },
+    {
+      "name": "apt_floor_lamp",
+      "file": "props_animated/apt_floor_lamp_sheet.png",
+      "sheet_size": [
+        528,
+        240
+      ],
+      "frame_size": [
+        132,
+        240
+      ],
+      "frames": 4,
+      "fps": 4,
+      "placement": {
+        "x": 190,
+        "y": 316,
+        "w": 88,
+        "h": 222,
+        "ysort_baseline_y": 538
+      },
+      "z_layer": "prop_ysort"
+    }
+  ],
+  "shared_props": [
+    {
+      "name": "mami_coffee_mug",
+      "source_sheet": "assets/scenes/01_mami_house/props_animated/mami_coffee_mug_sheet.png",
+      "available_at_build": true,
+      "placements": [
+        {
+          "location": "hugo_desk_left",
+          "x": 295,
+          "y": 252,
+          "w": 44,
+          "h": 56
+        },
+        {
+          "location": "coffee_table_right_top",
+          "x": 1145,
+          "y": 492,
+          "w": 52,
+          "h": 66
+        }
+      ]
+    }
+  ],
+  "previews": {
+    "contact_sheet": "previews/contact_02_apartment_parts.png",
+    "assembled_gif": "previews/preview_02_apartment_assembled.gif"
+  }
+}

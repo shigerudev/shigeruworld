@@ -1,0 +1,395 @@
+{
+  "scene_id": "07_dreamworld_rave",
+  "title": "Rave del Mundo Onirico (Dreamworld Rave)",
+  "canvas_size": [
+    1536,
+    1024
+  ],
+  "source_map": "/workspace/shigeru-game/assets/maps/map_dreamworld_rave.png",
+  "base_clean": "base/dreamworld_rave_base_clean.png",
+  "notes": {
+    "dax_layering": "rave_dax_dj_sheet.png is anchored at (768, 224) behind the front DJ turntable booth edge (bottom 31% of center booth in rave_dj_stage_sheet.png) and in front of the pulsing magenta equalizer bars.",
+    "tree_animation": "rave_tree_lanterns_sheet.png keeps both trunk and canopy 100% stationary per Hugo's style note; only the hanging lanterns and subtle bioluminescent sparkles animate."
+  },
+  "layers_bg_animated": [
+    {
+      "name": "dream_stars_twinkle",
+      "file": "../06_dreamworld/layers_bg_animated/dream_stars_twinkle_sheet.png",
+      "reused": true,
+      "z_layer": "bg_ambient",
+      "placements": [
+        {
+          "x": 330,
+          "y": 80,
+          "h": 150
+        },
+        {
+          "x": 1220,
+          "y": 85,
+          "h": 150,
+          "flip_x": true
+        }
+      ]
+    },
+    {
+      "name": "dream_neon_clouds",
+      "file": "../06_dreamworld/layers_bg_animated/dream_neon_clouds_sheet.png",
+      "reused": true,
+      "z_layer": "bg_ambient",
+      "placements": [
+        {
+          "x": 145,
+          "y": 75,
+          "h": 125
+        },
+        {
+          "x": 1420,
+          "y": 620,
+          "h": 130,
+          "flip_x": true
+        }
+      ]
+    },
+    {
+      "name": "rave_lasers",
+      "file": "layers_bg_animated/rave_lasers_sheet.png",
+      "reused": false,
+      "z_layer": "bg_ambient_lasers",
+      "placements": [
+        {
+          "x_center": 768,
+          "y_bottom": 175,
+          "h": 185
+        }
+      ]
+    },
+    {
+      "name": "rave_dancefloor",
+      "file": "layers_bg_animated/rave_dancefloor_sheet.png",
+      "reused": false,
+      "z_layer": "floor_overlay",
+      "placements": [
+        {
+          "x_center": 768,
+          "y_center": 496,
+          "w": 468,
+          "h": 296
+        }
+      ]
+    }
+  ],
+  "props_static": [
+    {
+      "name": "rave_puff_purple",
+      "file": "props_static/rave_puff_purple.png",
+      "placements": [
+        {
+          "x_center": 1196,
+          "y_bottom": 298,
+          "h": 62
+        },
+        {
+          "x_center": 220,
+          "y_bottom": 810,
+          "h": 68
+        }
+      ]
+    },
+    {
+      "name": "rave_puff_yellow",
+      "file": "props_static/rave_puff_yellow.png",
+      "placements": [
+        {
+          "x_center": 1332,
+          "y_bottom": 312,
+          "h": 58
+        },
+        {
+          "x_center": 312,
+          "y_bottom": 738,
+          "h": 64
+        }
+      ]
+    },
+    {
+      "name": "rave_puff_pink",
+      "file": "props_static/rave_puff_pink.png",
+      "placements": [
+        {
+          "x_center": 458,
+          "y_bottom": 738,
+          "h": 64
+        }
+      ]
+    },
+    {
+      "name": "rave_low_table",
+      "file": "props_static/rave_low_table.png",
+      "placements": [
+        {
+          "x_center": 1252,
+          "y_bottom": 348,
+          "h": 56
+        }
+      ]
+    },
+    {
+      "name": "rave_mini_bookshelf",
+      "file": "props_static/rave_mini_bookshelf.png",
+      "placements": [
+        {
+          "x_center": 172,
+          "y_bottom": 764,
+          "h": 178
+        }
+      ]
+    },
+    {
+      "name": "dream_bench",
+      "file": "../06_dreamworld/props_static/dream_bench.png",
+      "reused": true,
+      "placements": [
+        {
+          "x_center": 1212,
+          "y_bottom": 764,
+          "h": 78
+        }
+      ]
+    }
+  ],
+  "props_animated": [
+    {
+      "name": "rave_dj_stage",
+      "file": "props_animated/rave_dj_stage_sheet.png",
+      "frames": 4,
+      "z_layer": "stage_back_and_booth_front",
+      "placements": [
+        {
+          "x_center": 768,
+          "y_bottom": 274,
+          "h": 264
+        }
+      ]
+    },
+    {
+      "name": "rave_dax_dj",
+      "file": "props_animated/rave_dax_dj_sheet.png",
+      "frames": 4,
+      "z_layer": "between_equalizer_and_booth_front",
+      "placements": [
+        {
+          "x_center": 768,
+          "y_bottom": 224,
+          "h": 92
+        }
+      ]
+    },
+    {
+      "name": "rave_drink_bar",
+      "file": "props_animated/rave_drink_bar_sheet.png",
+      "frames": 4,
+      "placements": [
+        {
+          "x_center": 312,
+          "y_bottom": 562,
+          "h": 216
+        }
+      ]
+    },
+    {
+      "name": "rave_crystal_altar",
+      "file": "props_animated/rave_crystal_altar_sheet.png",
+      "frames": 4,
+      "placements": [
+        {
+          "x_center": 1280,
+          "y_bottom": 534,
+          "h": 142
+        }
+      ]
+    },
+    {
+      "name": "rave_tree_lanterns",
+      "file": "props_animated/rave_tree_lanterns_sheet.png",
+      "frames": 4,
+      "placements": [
+        {
+          "x_center": 1265,
+          "y_bottom": 290,
+          "h": 282
+        }
+      ]
+    },
+    {
+      "name": "rave_lotus_pedestal",
+      "file": "props_animated/rave_lotus_pedestal_sheet.png",
+      "frames": 4,
+      "placements": [
+        {
+          "x_center": 516,
+          "y_bottom": 808,
+          "h": 96
+        },
+        {
+          "x_center": 1088,
+          "y_bottom": 792,
+          "h": 96
+        }
+      ]
+    },
+    {
+      "name": "apt_floor_lamp",
+      "file": "../02_apartment/props_animated/apt_floor_lamp_sheet.png",
+      "reused": true,
+      "frames": 4,
+      "placements": [
+        {
+          "x_center": 248,
+          "y_bottom": 746,
+          "h": 118
+        }
+      ]
+    },
+    {
+      "name": "dream_third_eye_statue",
+      "file": "../06_dreamworld/props_animated/dream_third_eye_statue_sheet.png",
+      "reused": true,
+      "frames": 4,
+      "placements": [
+        {
+          "x_center": 228,
+          "y_bottom": 285,
+          "h": 175
+        }
+      ]
+    },
+    {
+      "name": "dream_brain_capsule",
+      "file": "../06_dreamworld/props_animated/dream_brain_capsule_sheet.png",
+      "reused": true,
+      "frames": 4,
+      "placements": [
+        {
+          "x_center": 335,
+          "y_bottom": 290,
+          "h": 158
+        }
+      ]
+    },
+    {
+      "name": "dream_profiles_mirror",
+      "file": "../06_dreamworld/props_animated/dream_profiles_mirror_sheet.png",
+      "reused": true,
+      "frames": 4,
+      "placements": [
+        {
+          "x_center": 420,
+          "y_bottom": 282,
+          "h": 142
+        }
+      ]
+    },
+    {
+      "name": "dream_tree_cyan",
+      "file": "../06_dreamworld/props_animated/dream_tree_cyan_sheet.png",
+      "reused": true,
+      "frames": 4,
+      "placements": [
+        {
+          "x_center": 92,
+          "y_bottom": 578,
+          "h": 240
+        }
+      ]
+    },
+    {
+      "name": "dream_hanging_lantern",
+      "file": "../06_dreamworld/props_animated/dream_hanging_lantern_sheet.png",
+      "reused": true,
+      "frames": 4,
+      "placements": [
+        {
+          "x_center": 1368,
+          "y_bottom": 774,
+          "h": 178
+        }
+      ]
+    },
+    {
+      "name": "dream_portal_arch",
+      "file": "../06_dreamworld/props_animated/dream_portal_arch_sheet.png",
+      "reused": true,
+      "frames": 4,
+      "z_layer": "walk_under_arch",
+      "placements": [
+        {
+          "x_center": 768,
+          "y_bottom": 855,
+          "h": 215
+        }
+      ]
+    },
+    {
+      "name": "dream_crystal_cluster",
+      "file": "../06_dreamworld/props_animated/dream_crystal_cluster_sheet.png",
+      "reused": true,
+      "frames": 4,
+      "placements": [
+        {
+          "x_center": 175,
+          "y_bottom": 292,
+          "h": 66
+        },
+        {
+          "x_center": 502,
+          "y_bottom": 285,
+          "h": 70
+        },
+        {
+          "x_center": 1034,
+          "y_bottom": 285,
+          "h": 70,
+          "flip_x": true
+        },
+        {
+          "x_center": 1384,
+          "y_bottom": 340,
+          "h": 58
+        },
+        {
+          "x_center": 195,
+          "y_bottom": 550,
+          "h": 62
+        },
+        {
+          "x_center": 1348,
+          "y_bottom": 806,
+          "h": 62
+        },
+        {
+          "x_center": 620,
+          "y_bottom": 858,
+          "h": 66
+        },
+        {
+          "x_center": 916,
+          "y_bottom": 858,
+          "h": 66,
+          "flip_x": true
+        }
+      ]
+    }
+  ],
+  "previews": {
+    "assembled_gif": "previews/preview_07_dreamworld_rave_assembled.gif",
+    "contact_sheet": "previews/contact_07_dreamworld_rave_parts.png"
+  },
+  "usage_summary": {
+    "total_calls": 14,
+    "unique_assets": 14,
+    "total_input_tokens": 9288,
+    "total_output_tokens": 17750,
+    "total_tokens": 27038,
+    "scene_07_usd": 0.59231
+  }
+}

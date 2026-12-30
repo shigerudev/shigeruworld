@@ -1,0 +1,560 @@
+{
+  "items": {
+    "mami_house_base_night": {
+      "kind": "base_map_night_edit",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "opaque",
+      "seconds": 27.7,
+      "usage": {
+        "input_tokens": 2279,
+        "input_tokens_details": {
+          "image_tokens": 1536,
+          "text_tokens": 743
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 3411
+      },
+      "estimated_usd": 0.04996,
+      "file": "/workspace/shigeru-game/assets/scenes/01_mami_house/base/mami_house_base_night.png"
+    },
+    "mami_coffee_table_empty": {
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 20.6,
+      "usage": {
+        "input_tokens": 226,
+        "input_tokens_details": {
+          "image_tokens": 110,
+          "text_tokens": 116
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1675
+      },
+      "estimated_usd": 0.04493,
+      "file": "/workspace/shigeru-game/assets/scenes/01_mami_house/raw/mami_coffee_table_empty_raw.png"
+    },
+    "mami_sofa": {
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 23.7,
+      "usage": {
+        "input_tokens": 383,
+        "input_tokens_details": {
+          "image_tokens": 255,
+          "text_tokens": 128
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1832
+      },
+      "estimated_usd": 0.04615,
+      "file": "/workspace/shigeru-game/assets/scenes/01_mami_house/raw/mami_sofa_raw.png"
+    },
+    "mami_armchair": {
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 23.9,
+      "usage": {
+        "input_tokens": 219,
+        "input_tokens_details": {
+          "image_tokens": 110,
+          "text_tokens": 109
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1668
+      },
+      "estimated_usd": 0.0449,
+      "file": "/workspace/shigeru-game/assets/scenes/01_mami_house/raw/mami_armchair_raw.png"
+    },
+    "mami_dining_table": {
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 25.1,
+      "usage": {
+        "input_tokens": 770,
+        "input_tokens_details": {
+          "image_tokens": 620,
+          "text_tokens": 150
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 2219
+      },
+      "estimated_usd": 0.04918,
+      "file": "/workspace/shigeru-game/assets/scenes/01_mami_house/raw/mami_dining_table_raw.png"
+    },
+    "mami_toy_box": {
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 28.3,
+      "usage": {
+        "input_tokens": 215,
+        "input_tokens_details": {
+          "image_tokens": 110,
+          "text_tokens": 105
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1664
+      },
+      "estimated_usd": 0.04487,
+      "file": "/workspace/shigeru-game/assets/scenes/01_mami_house/raw/mami_toy_box_raw.png"
+    },
+    "mami_soccer_ball": {
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 13.9,
+      "usage": {
+        "input_tokens": 119,
+        "input_tokens_details": {
+          "image_tokens": 30,
+          "text_tokens": 89
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1568
+      },
+      "estimated_usd": 0.04415,
+      "file": "/workspace/shigeru-game/assets/scenes/01_mami_house/raw/mami_soccer_ball_raw.png"
+    },
+    "mami_comal_fire": {
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 19.5,
+      "usage": {
+        "input_tokens": 276,
+        "input_tokens_details": {
+          "image_tokens": 42,
+          "text_tokens": 234
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1408
+      },
+      "estimated_usd": 0.03547,
+      "file": "/workspace/shigeru-game/assets/scenes/01_mami_house/raw/mami_comal_fire_2x2_raw.png"
+    },
+    "mami_stove_pots": {
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 22.2,
+      "usage": {
+        "input_tokens": 358,
+        "input_tokens_details": {
+          "image_tokens": 108,
+          "text_tokens": 250
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1490
+      },
+      "estimated_usd": 0.03607,
+      "file": "/workspace/shigeru-game/assets/scenes/01_mami_house/raw/mami_stove_pots_2x2_raw.png"
+    },
+    "mami_coffee_mug": {
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 22.3,
+      "usage": {
+        "input_tokens": 257,
+        "input_tokens_details": {
+          "image_tokens": 30,
+          "text_tokens": 227
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1389
+      },
+      "estimated_usd": 0.03534,
+      "file": "/workspace/shigeru-game/assets/scenes/01_mami_house/raw/mami_coffee_mug_2x2_raw.png"
+    },
+    "mami_floor_lamp": {
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 20.8,
+      "usage": {
+        "input_tokens": 343,
+        "input_tokens_details": {
+          "image_tokens": 91,
+          "text_tokens": 252
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1475
+      },
+      "estimated_usd": 0.03595,
+      "file": "/workspace/shigeru-game/assets/scenes/01_mami_house/raw/mami_floor_lamp_2x2_raw.png"
+    }
+  },
+  "history": [
+    {
+      "name": "mami_house_base_night",
+      "kind": "base_map_night_edit",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "opaque",
+      "seconds": 27.7,
+      "usage": {
+        "input_tokens": 2279,
+        "input_tokens_details": {
+          "image_tokens": 1536,
+          "text_tokens": 743
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 3411
+      },
+      "estimated_usd": 0.04996,
+      "file": "/workspace/shigeru-game/assets/scenes/01_mami_house/base/mami_house_base_night.png"
+    },
+    {
+      "name": "mami_coffee_table_empty",
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 20.6,
+      "usage": {
+        "input_tokens": 226,
+        "input_tokens_details": {
+          "image_tokens": 110,
+          "text_tokens": 116
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1675
+      },
+      "estimated_usd": 0.04493,
+      "file": "/workspace/shigeru-game/assets/scenes/01_mami_house/raw/mami_coffee_table_empty_raw.png"
+    },
+    {
+      "name": "mami_sofa",
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 23.7,
+      "usage": {
+        "input_tokens": 383,
+        "input_tokens_details": {
+          "image_tokens": 255,
+          "text_tokens": 128
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1832
+      },
+      "estimated_usd": 0.04615,
+      "file": "/workspace/shigeru-game/assets/scenes/01_mami_house/raw/mami_sofa_raw.png"
+    },
+    {
+      "name": "mami_armchair",
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 23.9,
+      "usage": {
+        "input_tokens": 219,
+        "input_tokens_details": {
+          "image_tokens": 110,
+          "text_tokens": 109
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1668
+      },
+      "estimated_usd": 0.0449,
+      "file": "/workspace/shigeru-game/assets/scenes/01_mami_house/raw/mami_armchair_raw.png"
+    },
+    {
+      "name": "mami_dining_table",
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 25.1,
+      "usage": {
+        "input_tokens": 770,
+        "input_tokens_details": {
+          "image_tokens": 620,
+          "text_tokens": 150
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 2219
+      },
+      "estimated_usd": 0.04918,
+      "file": "/workspace/shigeru-game/assets/scenes/01_mami_house/raw/mami_dining_table_raw.png"
+    },
+    {
+      "name": "mami_toy_box",
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 28.3,
+      "usage": {
+        "input_tokens": 215,
+        "input_tokens_details": {
+          "image_tokens": 110,
+          "text_tokens": 105
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1664
+      },
+      "estimated_usd": 0.04487,
+      "file": "/workspace/shigeru-game/assets/scenes/01_mami_house/raw/mami_toy_box_raw.png"
+    },
+    {
+      "name": "mami_soccer_ball",
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 13.9,
+      "usage": {
+        "input_tokens": 119,
+        "input_tokens_details": {
+          "image_tokens": 30,
+          "text_tokens": 89
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1568
+      },
+      "estimated_usd": 0.04415,
+      "file": "/workspace/shigeru-game/assets/scenes/01_mami_house/raw/mami_soccer_ball_raw.png"
+    },
+    {
+      "name": "mami_comal_fire",
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 19.5,
+      "usage": {
+        "input_tokens": 276,
+        "input_tokens_details": {
+          "image_tokens": 42,
+          "text_tokens": 234
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1408
+      },
+      "estimated_usd": 0.03547,
+      "file": "/workspace/shigeru-game/assets/scenes/01_mami_house/raw/mami_comal_fire_2x2_raw.png"
+    },
+    {
+      "name": "mami_stove_pots",
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 22.2,
+      "usage": {
+        "input_tokens": 358,
+        "input_tokens_details": {
+          "image_tokens": 108,
+          "text_tokens": 250
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1490
+      },
+      "estimated_usd": 0.03607,
+      "file": "/workspace/shigeru-game/assets/scenes/01_mami_house/raw/mami_stove_pots_2x2_raw.png"
+    },
+    {
+      "name": "mami_coffee_mug",
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 22.3,
+      "usage": {
+        "input_tokens": 257,
+        "input_tokens_details": {
+          "image_tokens": 30,
+          "text_tokens": 227
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1389
+      },
+      "estimated_usd": 0.03534,
+      "file": "/workspace/shigeru-game/assets/scenes/01_mami_house/raw/mami_coffee_mug_2x2_raw.png"
+    },
+    {
+      "name": "mami_floor_lamp",
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 20.8,
+      "usage": {
+        "input_tokens": 343,
+        "input_tokens_details": {
+          "image_tokens": 91,
+          "text_tokens": 252
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1475
+      },
+      "estimated_usd": 0.03595,
+      "file": "/workspace/shigeru-game/assets/scenes/01_mami_house/raw/mami_floor_lamp_2x2_raw.png"
+    }
+  ],
+  "summary": {
+    "total_calls": 11,
+    "unique_assets": 11,
+    "total_input_tokens": 5445,
+    "total_output_tokens": 14354,
+    "total_tokens": 19799,
+    "scene_01_usd": 0.46697
+  },
+  "cumulative_shigeru_world": {
+    "prior_cumulative_usd": 6.27524,
+    "scene_01_usd": 0.46697,
+    "total_cumulative_usd": 6.74221,
+    "budget_usd": 50.0,
+    "remaining_usd": 43.25779
+  }
+}

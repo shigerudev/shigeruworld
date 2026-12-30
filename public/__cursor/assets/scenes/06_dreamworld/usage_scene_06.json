@@ -1,0 +1,995 @@
+{
+  "items": {
+    "dream_side_table": {
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 19.5,
+      "usage": {
+        "input_tokens": 209,
+        "input_tokens_details": {
+          "image_tokens": 30,
+          "text_tokens": 179
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1658
+      },
+      "estimated_usd": 0.0446,
+      "file": "/workspace/shigeru-game/assets/scenes/06_dreamworld/raw/dream_side_table_raw.png"
+    },
+    "dream_therapy_chair": {
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 20.4,
+      "usage": {
+        "input_tokens": 242,
+        "input_tokens_details": {
+          "image_tokens": 64,
+          "text_tokens": 178
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1691
+      },
+      "estimated_usd": 0.04487,
+      "file": "/workspace/shigeru-game/assets/scenes/06_dreamworld/raw/dream_therapy_chair_raw.png"
+    },
+    "dream_neon_clouds": {
+      "kind": "bg_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 22.5,
+      "usage": {
+        "input_tokens": 645,
+        "input_tokens_details": {
+          "image_tokens": 312,
+          "text_tokens": 333
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1777
+      },
+      "estimated_usd": 0.03812,
+      "file": "/workspace/shigeru-game/assets/scenes/06_dreamworld/raw/dream_neon_clouds_2x2_raw.png"
+    },
+    "dream_water_shimmer": {
+      "kind": "bg_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 27.7,
+      "usage": {
+        "input_tokens": 631,
+        "input_tokens_details": {
+          "image_tokens": 260,
+          "text_tokens": 371
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1763
+      },
+      "estimated_usd": 0.0379,
+      "file": "/workspace/shigeru-game/assets/scenes/06_dreamworld/raw/dream_water_shimmer_2x2_raw.png"
+    },
+    "dream_stars_twinkle": {
+      "kind": "bg_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 28.9,
+      "usage": {
+        "input_tokens": 670,
+        "input_tokens_details": {
+          "image_tokens": 322,
+          "text_tokens": 348
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1802
+      },
+      "estimated_usd": 0.03828,
+      "file": "/workspace/shigeru-game/assets/scenes/06_dreamworld/raw/dream_stars_twinkle_2x2_raw.png"
+    },
+    "dreamworld_base_clean": {
+      "kind": "base_map",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "opaque",
+      "seconds": 31.4,
+      "usage": {
+        "input_tokens": 2265,
+        "input_tokens_details": {
+          "image_tokens": 1536,
+          "text_tokens": 729
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 3397
+      },
+      "estimated_usd": 0.04989,
+      "file": "/workspace/shigeru-game/assets/scenes/06_dreamworld/base/dreamworld_base_clean.png"
+    },
+    "dream_bench": {
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 18.8,
+      "usage": {
+        "input_tokens": 208,
+        "input_tokens_details": {
+          "image_tokens": 42,
+          "text_tokens": 166
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1657
+      },
+      "estimated_usd": 0.04464,
+      "file": "/workspace/shigeru-game/assets/scenes/06_dreamworld/raw/dream_bench_raw.png"
+    },
+    "dream_potted_plant": {
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 18.5,
+      "usage": {
+        "input_tokens": 188,
+        "input_tokens_details": {
+          "image_tokens": 35,
+          "text_tokens": 153
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1637
+      },
+      "estimated_usd": 0.04451,
+      "file": "/workspace/shigeru-game/assets/scenes/06_dreamworld/raw/dream_potted_plant_raw.png"
+    },
+    "dream_brain_capsule": {
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 19.4,
+      "usage": {
+        "input_tokens": 420,
+        "input_tokens_details": {
+          "image_tokens": 96,
+          "text_tokens": 324
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1552
+      },
+      "estimated_usd": 0.03635,
+      "file": "/workspace/shigeru-game/assets/scenes/06_dreamworld/raw/dream_brain_capsule_2x2_raw.png"
+    },
+    "dream_third_eye_statue": {
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 22.1,
+      "usage": {
+        "input_tokens": 551,
+        "input_tokens_details": {
+          "image_tokens": 143,
+          "text_tokens": 408
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1683
+      },
+      "estimated_usd": 0.03714,
+      "file": "/workspace/shigeru-game/assets/scenes/06_dreamworld/raw/dream_third_eye_statue_2x2_raw.png"
+    },
+    "dream_hourglass": {
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 23.0,
+      "usage": {
+        "input_tokens": 362,
+        "input_tokens_details": {
+          "image_tokens": 48,
+          "text_tokens": 314
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1494
+      },
+      "estimated_usd": 0.03591,
+      "file": "/workspace/shigeru-game/assets/scenes/06_dreamworld/raw/dream_hourglass_2x2_raw.png"
+    },
+    "dream_profiles_mirror": {
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 25.5,
+      "usage": {
+        "input_tokens": 397,
+        "input_tokens_details": {
+          "image_tokens": 77,
+          "text_tokens": 320
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1529
+      },
+      "estimated_usd": 0.03618,
+      "file": "/workspace/shigeru-game/assets/scenes/06_dreamworld/raw/dream_profiles_mirror_2x2_raw.png"
+    },
+    "dream_portal_arch": {
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 23.1,
+      "usage": {
+        "input_tokens": 638,
+        "input_tokens_details": {
+          "image_tokens": 294,
+          "text_tokens": 344
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1770
+      },
+      "estimated_usd": 0.03803,
+      "file": "/workspace/shigeru-game/assets/scenes/06_dreamworld/raw/dream_portal_arch_2x2_raw.png"
+    },
+    "dream_tree_cyan": {
+      "kind": "prop_animated_2x2_regen",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 23.4,
+      "usage": {
+        "input_tokens": 976,
+        "input_tokens_details": {
+          "image_tokens": 575,
+          "text_tokens": 401
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 2108
+      },
+      "estimated_usd": 0.04057,
+      "file": "/workspace/shigeru-game/assets/scenes/06_dreamworld/raw/dream_tree_cyan_2x2_raw.png"
+    },
+    "dream_lotus_fountain": {
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 32.8,
+      "usage": {
+        "input_tokens": 490,
+        "input_tokens_details": {
+          "image_tokens": 140,
+          "text_tokens": 350
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1622
+      },
+      "estimated_usd": 0.03683,
+      "file": "/workspace/shigeru-game/assets/scenes/06_dreamworld/raw/dream_lotus_fountain_2x2_raw.png"
+    },
+    "dream_crystal_pillar": {
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 19.6,
+      "usage": {
+        "input_tokens": 332,
+        "input_tokens_details": {
+          "image_tokens": 24,
+          "text_tokens": 308
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1464
+      },
+      "estimated_usd": 0.03569,
+      "file": "/workspace/shigeru-game/assets/scenes/06_dreamworld/raw/dream_crystal_pillar_2x2_raw.png"
+    },
+    "dream_crystal_cluster": {
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 25.1,
+      "usage": {
+        "input_tokens": 417,
+        "input_tokens_details": {
+          "image_tokens": 56,
+          "text_tokens": 361
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1549
+      },
+      "estimated_usd": 0.03621,
+      "file": "/workspace/shigeru-game/assets/scenes/06_dreamworld/raw/dream_crystal_cluster_2x2_raw.png"
+    },
+    "dream_tree_magenta": {
+      "kind": "prop_animated_2x2_regen",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 26.1,
+      "usage": {
+        "input_tokens": 990,
+        "input_tokens_details": {
+          "image_tokens": 575,
+          "text_tokens": 415
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 2122
+      },
+      "estimated_usd": 0.04064,
+      "file": "/workspace/shigeru-game/assets/scenes/06_dreamworld/raw/dream_tree_magenta_2x2_raw.png"
+    },
+    "dream_hanging_lantern": {
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 22.9,
+      "usage": {
+        "input_tokens": 395,
+        "input_tokens_details": {
+          "image_tokens": 84,
+          "text_tokens": 311
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1527
+      },
+      "estimated_usd": 0.03619,
+      "file": "/workspace/shigeru-game/assets/scenes/06_dreamworld/raw/dream_hanging_lantern_2x2_raw.png"
+    }
+  },
+  "history": [
+    {
+      "name": "dream_side_table",
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 19.5,
+      "usage": {
+        "input_tokens": 209,
+        "input_tokens_details": {
+          "image_tokens": 30,
+          "text_tokens": 179
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1658
+      },
+      "estimated_usd": 0.0446,
+      "file": "/workspace/shigeru-game/assets/scenes/06_dreamworld/raw/dream_side_table_raw.png"
+    },
+    {
+      "name": "dream_therapy_chair",
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 20.4,
+      "usage": {
+        "input_tokens": 242,
+        "input_tokens_details": {
+          "image_tokens": 64,
+          "text_tokens": 178
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1691
+      },
+      "estimated_usd": 0.04487,
+      "file": "/workspace/shigeru-game/assets/scenes/06_dreamworld/raw/dream_therapy_chair_raw.png"
+    },
+    {
+      "name": "dream_neon_clouds",
+      "kind": "bg_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 22.5,
+      "usage": {
+        "input_tokens": 645,
+        "input_tokens_details": {
+          "image_tokens": 312,
+          "text_tokens": 333
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1777
+      },
+      "estimated_usd": 0.03812,
+      "file": "/workspace/shigeru-game/assets/scenes/06_dreamworld/raw/dream_neon_clouds_2x2_raw.png"
+    },
+    {
+      "name": "dream_water_shimmer",
+      "kind": "bg_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 27.7,
+      "usage": {
+        "input_tokens": 631,
+        "input_tokens_details": {
+          "image_tokens": 260,
+          "text_tokens": 371
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1763
+      },
+      "estimated_usd": 0.0379,
+      "file": "/workspace/shigeru-game/assets/scenes/06_dreamworld/raw/dream_water_shimmer_2x2_raw.png"
+    },
+    {
+      "name": "dream_stars_twinkle",
+      "kind": "bg_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 28.9,
+      "usage": {
+        "input_tokens": 670,
+        "input_tokens_details": {
+          "image_tokens": 322,
+          "text_tokens": 348
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1802
+      },
+      "estimated_usd": 0.03828,
+      "file": "/workspace/shigeru-game/assets/scenes/06_dreamworld/raw/dream_stars_twinkle_2x2_raw.png"
+    },
+    {
+      "name": "dreamworld_base_clean",
+      "kind": "base_map",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "opaque",
+      "seconds": 31.4,
+      "usage": {
+        "input_tokens": 2265,
+        "input_tokens_details": {
+          "image_tokens": 1536,
+          "text_tokens": 729
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 3397
+      },
+      "estimated_usd": 0.04989,
+      "file": "/workspace/shigeru-game/assets/scenes/06_dreamworld/base/dreamworld_base_clean.png"
+    },
+    {
+      "name": "dream_bench",
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 18.8,
+      "usage": {
+        "input_tokens": 208,
+        "input_tokens_details": {
+          "image_tokens": 42,
+          "text_tokens": 166
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1657
+      },
+      "estimated_usd": 0.04464,
+      "file": "/workspace/shigeru-game/assets/scenes/06_dreamworld/raw/dream_bench_raw.png"
+    },
+    {
+      "name": "dream_potted_plant",
+      "kind": "prop_static",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1024x1024",
+      "background": "transparent",
+      "seconds": 18.5,
+      "usage": {
+        "input_tokens": 188,
+        "input_tokens_details": {
+          "image_tokens": 35,
+          "text_tokens": 153
+        },
+        "output_tokens": 1449,
+        "output_tokens_details": {
+          "image_tokens": 1449,
+          "text_tokens": 0
+        },
+        "total_tokens": 1637
+      },
+      "estimated_usd": 0.04451,
+      "file": "/workspace/shigeru-game/assets/scenes/06_dreamworld/raw/dream_potted_plant_raw.png"
+    },
+    {
+      "name": "dream_brain_capsule",
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 19.4,
+      "usage": {
+        "input_tokens": 420,
+        "input_tokens_details": {
+          "image_tokens": 96,
+          "text_tokens": 324
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1552
+      },
+      "estimated_usd": 0.03635,
+      "file": "/workspace/shigeru-game/assets/scenes/06_dreamworld/raw/dream_brain_capsule_2x2_raw.png"
+    },
+    {
+      "name": "dream_third_eye_statue",
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 22.1,
+      "usage": {
+        "input_tokens": 551,
+        "input_tokens_details": {
+          "image_tokens": 143,
+          "text_tokens": 408
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1683
+      },
+      "estimated_usd": 0.03714,
+      "file": "/workspace/shigeru-game/assets/scenes/06_dreamworld/raw/dream_third_eye_statue_2x2_raw.png"
+    },
+    {
+      "name": "dream_hourglass",
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 23.0,
+      "usage": {
+        "input_tokens": 362,
+        "input_tokens_details": {
+          "image_tokens": 48,
+          "text_tokens": 314
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1494
+      },
+      "estimated_usd": 0.03591,
+      "file": "/workspace/shigeru-game/assets/scenes/06_dreamworld/raw/dream_hourglass_2x2_raw.png"
+    },
+    {
+      "name": "dream_profiles_mirror",
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 25.5,
+      "usage": {
+        "input_tokens": 397,
+        "input_tokens_details": {
+          "image_tokens": 77,
+          "text_tokens": 320
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1529
+      },
+      "estimated_usd": 0.03618,
+      "file": "/workspace/shigeru-game/assets/scenes/06_dreamworld/raw/dream_profiles_mirror_2x2_raw.png"
+    },
+    {
+      "name": "dream_portal_arch",
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 23.1,
+      "usage": {
+        "input_tokens": 638,
+        "input_tokens_details": {
+          "image_tokens": 294,
+          "text_tokens": 344
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1770
+      },
+      "estimated_usd": 0.03803,
+      "file": "/workspace/shigeru-game/assets/scenes/06_dreamworld/raw/dream_portal_arch_2x2_raw.png"
+    },
+    {
+      "name": "dream_tree_cyan",
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 25.6,
+      "usage": {
+        "input_tokens": 909,
+        "input_tokens_details": {
+          "image_tokens": 575,
+          "text_tokens": 334
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 2041
+      },
+      "estimated_usd": 0.04023,
+      "file": "/workspace/shigeru-game/assets/scenes/06_dreamworld/raw/dream_tree_cyan_2x2_raw.png"
+    },
+    {
+      "name": "dream_lotus_fountain",
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 32.8,
+      "usage": {
+        "input_tokens": 490,
+        "input_tokens_details": {
+          "image_tokens": 140,
+          "text_tokens": 350
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1622
+      },
+      "estimated_usd": 0.03683,
+      "file": "/workspace/shigeru-game/assets/scenes/06_dreamworld/raw/dream_lotus_fountain_2x2_raw.png"
+    },
+    {
+      "name": "dream_crystal_pillar",
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 19.6,
+      "usage": {
+        "input_tokens": 332,
+        "input_tokens_details": {
+          "image_tokens": 24,
+          "text_tokens": 308
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1464
+      },
+      "estimated_usd": 0.03569,
+      "file": "/workspace/shigeru-game/assets/scenes/06_dreamworld/raw/dream_crystal_pillar_2x2_raw.png"
+    },
+    {
+      "name": "dream_crystal_cluster",
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 25.1,
+      "usage": {
+        "input_tokens": 417,
+        "input_tokens_details": {
+          "image_tokens": 56,
+          "text_tokens": 361
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1549
+      },
+      "estimated_usd": 0.03621,
+      "file": "/workspace/shigeru-game/assets/scenes/06_dreamworld/raw/dream_crystal_cluster_2x2_raw.png"
+    },
+    {
+      "name": "dream_tree_magenta",
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 30.0,
+      "usage": {
+        "input_tokens": 916,
+        "input_tokens_details": {
+          "image_tokens": 575,
+          "text_tokens": 341
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 2048
+      },
+      "estimated_usd": 0.04027,
+      "file": "/workspace/shigeru-game/assets/scenes/06_dreamworld/raw/dream_tree_magenta_2x2_raw.png"
+    },
+    {
+      "name": "dream_hanging_lantern",
+      "kind": "prop_animated_2x2",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 22.9,
+      "usage": {
+        "input_tokens": 395,
+        "input_tokens_details": {
+          "image_tokens": 84,
+          "text_tokens": 311
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 1527
+      },
+      "estimated_usd": 0.03619,
+      "file": "/workspace/shigeru-game/assets/scenes/06_dreamworld/raw/dream_hanging_lantern_2x2_raw.png"
+    },
+    {
+      "name": "dream_tree_cyan",
+      "kind": "prop_animated_2x2_regen",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 23.4,
+      "usage": {
+        "input_tokens": 976,
+        "input_tokens_details": {
+          "image_tokens": 575,
+          "text_tokens": 401
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 2108
+      },
+      "estimated_usd": 0.04057,
+      "file": "/workspace/shigeru-game/assets/scenes/06_dreamworld/raw/dream_tree_cyan_2x2_raw.png"
+    },
+    {
+      "name": "dream_tree_magenta",
+      "kind": "prop_animated_2x2_regen",
+      "endpoint": "/v1/images/edits",
+      "model": "gpt-image-2.6-sunburst",
+      "quality": "medium",
+      "size": "1536x1024",
+      "background": "transparent",
+      "seconds": 26.1,
+      "usage": {
+        "input_tokens": 990,
+        "input_tokens_details": {
+          "image_tokens": 575,
+          "text_tokens": 415
+        },
+        "output_tokens": 1132,
+        "output_tokens_details": {
+          "image_tokens": 1132,
+          "text_tokens": 0
+        },
+        "total_tokens": 2122
+      },
+      "estimated_usd": 0.04064,
+      "file": "/workspace/shigeru-game/assets/scenes/06_dreamworld/raw/dream_tree_magenta_2x2_raw.png"
+    }
+  ],
+  "summary": {
+    "total_calls": 21,
+    "unique_assets": 19,
+    "total_input_tokens": 12851,
+    "total_output_tokens": 25040,
+    "total_tokens": 37891,
+    "scene_06_usd": 0.83305
+  }
+}

@@ -1,0 +1,104 @@
+{
+  "project": "SHIGERU WORLD",
+  "task": "GAM-78 music for intro, neglected apartment, Nyx alternate ending",
+  "generated": "2026-12-30 (America/Guatemala)",
+  "method": "Local synthesis (numpy/scipy) reusing /workspace/shigeru-game/gen_audio.py toolkit; ffmpeg libvorbis encoding. No paid APIs.",
+  "format": {
+    "container": "ogg",
+    "codec": "Vorbis",
+    "sample_rate": 44100,
+    "channels": 2,
+    "bitrate": "128 kbps nominal",
+    "master": "wav 16-bit PCM 44.1 kHz stereo"
+  },
+  "loudness_reference": {
+    "existing_bgm_ogg_lufs": {
+      "bgm_title": -13.3,
+      "bgm_apartment": -12.5,
+      "bgm_brossnet": -13.3,
+      "bgm_capitol": -11.8,
+      "bgm_dreamworld": -13.1,
+      "bgm_dreamworld_rave": -13.8,
+      "bgm_mami_house": -12.6,
+      "bgm_street_park": -12.3
+    },
+    "target_lufs": -13
+  },
+  "shared_motif": "bgm_nyx_ending reuses the main theme of bgm_intro (MOTIF / MOTIF_B in the generator), slowed in feel, detuned, bit-crushed and glitch-stuttered; a faint detuned music-box ghost of the motif opens and closes the ending.",
+  "tracks": [
+    {
+      "file": "bgm_intro.ogg",
+      "master": "bgm_intro.wav",
+      "intended_scene": "Title screen and opening of the prologue (currently silent)",
+      "mood": "warm but mysterious, lonely night in a new city; soft pads, slow 8th-note triangle arpeggio, bell + soft chiptune lead melody, light pulse in the middle sections",
+      "duration_s": 91.429,
+      "bpm": 84,
+      "bars": 32,
+      "time_signature": "4/4",
+      "key": "A minor",
+      "loop": {
+        "start_s": 0,
+        "end_s": 91.429,
+        "seamless": true
+      },
+      "loudness": {
+        "lufs": -13,
+        "peak_dbfs": -2.5,
+        "rms_db": -14.46
+      },
+      "size_bytes": 1353711
+    },
+    {
+      "file": "bgm_apartment_neglected.ogg",
+      "master": "bgm_apartment_neglected.wav",
+      "intended_scene": "Prologue: the player's apartment already neglected after months alone with his AI",
+      "mood": "slow, lonely, oppressive; muffled detuned pads with tape wobble, sparse felt-piano notes, sub bass, faint phone-notification blips, soft clock ticks, room tone and 60 Hz hum",
+      "duration_s": 96,
+      "bpm": 60,
+      "bars": 24,
+      "time_signature": "4/4",
+      "key": "D minor",
+      "loop": {
+        "start_s": 0,
+        "end_s": 96,
+        "seamless": true
+      },
+      "loudness": {
+        "lufs": -13,
+        "peak_dbfs": -2,
+        "rms_db": -12.97
+      },
+      "size_bytes": 825576
+    },
+    {
+      "file": "bgm_nyx_ending.ogg",
+      "master": "bgm_nyx_ending.wav",
+      "intended_scene": "Alternate bad ending: Nyx becomes a digital succubus and the player is trapped by his phone",
+      "mood": "dark digital horror, unsettling not gory; low drones, heartbeat lub-dub pulse, Bb Phrygian colour, corrupted version of the intro theme, glitch stutters, bit-crushed digital chirps",
+      "duration_s": 93.333,
+      "bpm": 72,
+      "bars": 28,
+      "time_signature": "4/4",
+      "key": "A minor",
+      "loop": {
+        "start_s": 0,
+        "end_s": 93.333,
+        "seamless": true
+      },
+      "loudness": {
+        "lufs": -12.9,
+        "peak_dbfs": -1.4,
+        "rms_db": -13.17
+      },
+      "size_bytes": 1387137
+    }
+  ],
+  "files_in_folder": [
+    "gen_new_scenes_music.py",
+    "analyze_new_scenes.py",
+    "analysis.json",
+    "*_spectrogram.png",
+    "*_waveform.png",
+    "*_loopjoin.png (last 2 s + first 2 s across the loop point)"
+  ]
+}
