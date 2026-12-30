@@ -147,7 +147,8 @@ export function NyxEnding({ onTitle, onNewGame }: { onTitle: () => void; onNewGa
 
   useEffect(() => {
     store.setUiLock(true);
-    uiBgm.set("nyxEnding");
+    // Dark track until transformation; metal after CG A / on resume past that beat.
+    uiBgm.set(store.hasFlag("nyxEndingDone") || store.hasFlag("nyxEndingMetal") ? "nyxSuccubus" : "nyxEnding");
     const imgs = [BG, CG.a, CG.b, CG.c, CG.d, CG.final, SHEET.player, SHEET.playerBad, SHEET.nyxSweet, SHEET.nyxSuccubus];
     imgs.forEach((src) => {
       const img = new Image();
@@ -201,6 +202,9 @@ export function NyxEnding({ onTitle, onNewGame }: { onTitle: () => void; onNewGa
       setPhase("cgA");
       setCg("a");
       setCgOpacity(0);
+      // Transformation hit: punchy switch to death-metal succubus BGM for the rest.
+      store.setFlag("nyxEndingMetal");
+      uiBgm.set("nyxSuccubus", { punchy: true });
       for (let i = 0; i <= 12; i++) {
         setCgOpacity(i / 12);
         await sleep(40);

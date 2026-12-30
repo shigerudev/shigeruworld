@@ -1,15 +1,22 @@
 import { store } from "../state/store";
 
-export type UiBgmId = "intro" | "neglected" | "nyxEnding";
+export type UiBgmId = "intro" | "neglected" | "nyxEnding" | "nyxSuccubus";
 
 const TRACKS: Record<UiBgmId, string> = {
   intro: "./__cursor/assets/audio/bgm_intro.ogg",
   neglected: "./__cursor/assets/audio/bgm_apartment_neglected.ogg",
   nyxEnding: "./__cursor/assets/audio/bgm_nyx_ending.ogg",
+  nyxSuccubus: "./__cursor/assets/audio/bgm_nyx_succubus_metal.ogg",
 };
 
 const TARGET_VOLUME = 0.4;
 const FADE_MS = 1400;
+const PUNCHY_FADE_MS = 300;
+
+export type UiBgmSetOptions = {
+  /** Short ~0.3s cut/fade — used at the succubus transformation hit. */
+  punchy?: boolean;
+};
 
 function now(): number {
   return typeof performance !== "undefined" ? performance.now() : Date.now();
@@ -20,6 +27,7 @@ interface FadeJob {
   from: number;
   to: number;
   start: number;
+  duration: number;
   stopAtEnd: boolean;
 }
 
@@ -34,6 +42,7 @@ class UiBgmController {
   private lastMuted = store.data.muted;
   private muteUnsub: (() => void) | null = null;
   private pool = new Map<UiBgmId, HTMLAudioElement>();
+  private nextFadeMs = FADE_MS;
 
   init(): void {
     if (this.unlockBound) return;
@@ -73,9 +82,10 @@ class UiBgmController {
   }
 
   /** Request a track, or null to stop UI BGM. Crossfades; no-ops if already current. */
-  set(id: UiBgmId | null): void {
+  set(id: UiBgmId | null, opts?: UiBgmSetOptions): void {
     this.init();
     this.desired = id;
+    this.nextFadeMs = opts?.punchy ? PUNCHY_FADE_MS : FADE_MS;
     if (!id) {
       this.crossfade(null);
       return;
@@ -125,10 +135,12 @@ class UiBgmController {
     if (this.currentId === id && this.current && !this.current.paused) return;
 
     const previous = this.current;
+    const fadeMs = this.nextFadeMs;
+    this.nextFadeMs = FADE_MS;
     if (!id) {
       this.current = null;
       this.currentId = null;
-      if (previous) this.enqueueFade(previous, previous.volume, 0, true);
+      if (previous) this.enqueueFade(previous, previous.volume, 0, true, fadeMs);
       return;
     }
 
@@ -137,7 +149,7 @@ class UiBgmController {
       this.current = next;
       this.currentId = id;
       void next.play().catch(() => undefined);
-      this.enqueueFade(next, next.volume, TARGET_VOLUME, false);
+      this.enqueueFade(next, next.volume, TARGET_VOLUME, false, fadeMs);
       return;
     }
 
@@ -147,13 +159,19 @@ class UiBgmController {
       next.currentTime = 0;
       void next.play().catch(() => undefined);
     }
-    this.enqueueFade(next, next.volume > 0 ? next.volume : 0, TARGET_VOLUME, false);
-    if (previous && previous !== next) this.enqueueFade(previous, previous.volume, 0, true);
+    this.enqueueFade(next, next.volume > 0 ? next.volume : 0, TARGET_VOLUME, false, fadeMs);
+    if (previous && previous !== next) this.enqueueFade(previous, previous.volume, 0, true, fadeMs);
   }
 
-  private enqueueFade(audio: HTMLAudioElement, from: number, to: number, stopAtEnd: boolean): void {
+  private enqueueFade(
+    audio: HTMLAudioElement,
+    from: number,
+    to: number,
+    stopAtEnd: boolean,
+    duration = FADE_MS,
+  ): void {
     this.jobs = this.jobs.filter((job) => job.audio !== audio);
-    this.jobs.push({ audio, from, to, start: now(), stopAtEnd });
+    this.jobs.push({ audio, from, to, start: now(), duration, stopAtEnd });
     if (!this.raf) this.raf = requestAnimationFrame(() => this.tick());
   }
 
@@ -161,7 +179,7 @@ class UiBgmController {
     const tNow = now();
     const remaining: FadeJob[] = [];
     for (const job of this.jobs) {
-      const t = Math.min(1, (tNow - job.start) / FADE_MS);
+      const t = Math.min(1, (tNow - job.start) / job.duration);
       job.audio.volume = Math.max(0, Math.min(1, job.from + (job.to - job.from) * t));
       if (t < 1) {
         remaining.push(job);
@@ -190,3 +208,9 @@ class UiBgmController {
 }
 
 export const uiBgm = new UiBgmController();
+
+/** Which UI BGM the Nyx alternate ending should own given save flags. */
+export function nyxEndingUiBgm(): UiBgmId {
+  if (store.hasFlag("nyxEndingDone") || store.hasFlag("nyxEndingMetal")) return "nyxSuccubus";
+  return "nyxEnding";
+}

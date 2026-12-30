@@ -17,7 +17,7 @@ import { StoryOverlays } from "./ui/StoryOverlays";
 import { RescuerName } from "./ui/RescuerName";
 import { PlayerName } from "./ui/PlayerName";
 import { NyxEnding } from "./ui/NyxEnding";
-import { uiBgm } from "./audio/uiBgm";
+import { nyxEndingUiBgm, uiBgm } from "./audio/uiBgm";
 import type { ZoneId } from "./state/store";
 import type Phaser from "phaser";
 
@@ -61,7 +61,7 @@ export default function App() {
   // Title / naming: intro. Prologue owns its own track switch. Main game / ending set elsewhere.
   useEffect(() => {
     if (nyxEnding) {
-      uiBgm.set("nyxEnding");
+      uiBgm.set(nyxEndingUiBgm());
       // Stop Phaser rave/world BGM (mute alone is overwritten by applyMute / loadZone).
       bus.emit("world-bgm-stop");
       game.current?.sound.stopAll();
@@ -227,6 +227,7 @@ export default function App() {
                   onClick={() => {
                     setFinale(false);
                     store.clearFlag("nyxEndingDone");
+                    store.clearFlag("nyxEndingMetal");
                     store.setFlag("nyxEnding");
                     setNyxEnding(true);
                   }}
@@ -249,6 +250,7 @@ export default function App() {
                 store.startNew();
                 store.clearFlag("nyxEnding");
                 store.clearFlag("nyxEndingDone");
+                store.clearFlag("nyxEndingMetal");
                 window.location.reload();
               }}
             />
