@@ -24,11 +24,24 @@ const RESCUER_PORTRAITS = [
 
 const preloadedPortraits = new Set<string>();
 
+const ENDING_PORTRAITS = new Set([
+  "nyx_sweet",
+  "nyx_succubus",
+  "player_bad_exhausted",
+  "player_bad_hollow",
+  "player_bad_desperate",
+]);
+
+function portraitUrl(key: string): string {
+  if (ENDING_PORTRAITS.has(key)) return `./__cursor/assets/nyx-ending/portraits/${key}.webp`;
+  return `./game/portraits/${key}.png`;
+}
+
 function preloadPortrait(key: string): void {
   if (!key || preloadedPortraits.has(key)) return;
   preloadedPortraits.add(key);
   const img = new Image();
-  img.src = `./game/portraits/${key}.png`;
+  img.src = portraitUrl(key);
 }
 
 function preloadRescuerPortraits(): void {
@@ -136,7 +149,7 @@ export function DialogueBox() {
       className={`dialogue${line.glitch ? " dialogue-glitch" : ""}${playerLine ? " dialogue-player" : ""}`}
       onClick={() => advance()}
     >
-      <img className="portrait" src={`./game/portraits/${line.portrait}.png`} alt="" />
+      <img className="portrait" src={portraitUrl(line.portrait)} alt="" />
       <div className="dialogue-body">
         <div className="speaker">{speakerLabel}</div>
         <p className={line.glitch ? "glitch-text" : undefined} data-text={line.glitch ? withNyxName(line.text) : undefined}>

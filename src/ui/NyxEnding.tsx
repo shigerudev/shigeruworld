@@ -14,9 +14,9 @@ const CG = {
 };
 const SHEET = {
   player: "./assets/sprites_clean/player_sheet.png",
-  playerBad: "./assets/sprites_clean/player_bad_sheet.png",
-  nyxSweet: "./assets/sprites_clean/nyx_sweet_hologram_sheet.png",
-  nyxSuccubus: "./assets/sprites_clean/nyx_succubus_sheet.png",
+  playerBad: "./__cursor/assets/nyx-ending/sheets/player_bad_sheet.png",
+  nyxSweet: "./__cursor/assets/nyx-ending/sheets/nyx_sweet_hologram_sheet.png",
+  nyxSuccubus: "./__cursor/assets/nyx-ending/sheets/nyx_succubus_sheet.png",
 };
 
 type Phase =
