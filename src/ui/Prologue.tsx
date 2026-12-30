@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { voiceForSpeaker } from "../audio/babble";
 import { uiBgm } from "../audio/uiBgm";
 import {
   daysNyxPing,
@@ -19,6 +20,7 @@ import {
 } from "../i18n/prologue";
 import { cleanNyxName, playerDisplayName, store } from "../state/store";
 import { NyxPhone, type NyxMessage } from "./NyxPhone";
+import { useTypewriter } from "./useTypewriter";
 
 type Step =
   | "arrive"
@@ -102,6 +104,94 @@ function savedStep(value: string, bonded: boolean): Step {
   return step;
 }
 
+/** One large bottom box: narrator first, then player — never both at once. */
+function PrologueVoiceBox({
+  beat,
+  narratorLabel,
+  thoughtLabel,
+  narrator,
+  thought,
+  portrait,
+  canContinue,
+  continueLabel,
+  seekLabel,
+  isConsider,
+  onContinue,
+  onSeek,
+  onBeatDone,
+}: {
+  beat: 0 | 1;
+  narratorLabel: string;
+  thoughtLabel: string;
+  narrator: string;
+  thought: string;
+  portrait: string;
+  canContinue: boolean;
+  continueLabel: string;
+  seekLabel: string;
+  isConsider: boolean;
+  onContinue: () => void;
+  onSeek: () => void;
+  onBeatDone: () => void;
+}) {
+  const isNarrator = beat === 0;
+  const text = isNarrator ? narrator : thought;
+  const voice = isNarrator ? voiceForSpeaker("narrator") : voiceForSpeaker("player");
+  const { shown, done, complete } = useTypewriter(text, voice, true);
+
+  const activate = () => {
+    if (!done) {
+      complete();
+      return;
+    }
+    onBeatDone();
+  };
+
+  useEffect(() => {
+    if (!canContinue) return; // Phone-driven steps: click the box; keys stay with NyxPhone / prologue handlers.
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
+      if (event.key === "Enter" || event.key === " " || event.key === "e" || event.key === "E") {
+        event.preventDefault();
+        event.stopPropagation();
+        activate();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [done, beat, text, canContinue]);
+
+  return (
+    <div className="prologue-voices" data-testid="prologue-voices" data-beat={beat}>
+      <div
+        className={`prologue-line ${isNarrator ? "prologue-narrator" : "prologue-thought"}`}
+        data-testid={isNarrator ? "prologue-narrator" : "prologue-thought"}
+        onClick={activate}
+        role="button"
+        tabIndex={0}
+      >
+        {!isNarrator && <img src={portrait} alt="" />}
+        <div className="prologue-line-body">
+          <span>{isNarrator ? narratorLabel : thoughtLabel}</span>
+          <p data-testid={isNarrator ? "prologue-narrator-text" : "prologue-thought-text"}>{shown}</p>
+          {done && <em className="advance">▼</em>}
+        </div>
+      </div>
+      {canContinue && done && beat === 1 && !isConsider && (
+        <button type="button" className="btn primary" data-testid="prologue-continue" onClick={onContinue}>
+          {continueLabel}
+        </button>
+      )}
+      {canContinue && done && beat === 1 && isConsider && (
+        <button type="button" className="btn primary" data-testid="prologue-seek" onClick={onSeek}>
+          {seekLabel}
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function Prologue({ onDone }: Props) {
   const lang = store.data.lang;
   const copy = prologueCopy(lang);
@@ -111,6 +201,8 @@ export function Prologue({ onDone }: Props) {
   const [nameDraft, setNameDraft] = useState(saved.name || "Nyx");
   const [tone, setTone] = useState<NyxTone>(saved.tone);
   const [answers, setAnswers] = useState<PrologueAnswers>({ tone: saved.tone, sleep: saved.sleep, worry: saved.worry, who: saved.who });
+  /** 0 = narrator line only, 1 = player line only. */
+  const [voiceBeat, setVoiceBeat] = useState<0 | 1>(0);
   const bgRef = useRef<HTMLImageElement>(null);
   const sleeperRef = useRef<HTMLImageElement>(null);
   const name = cleanNyxName(nameDraft);
@@ -159,6 +251,10 @@ export function Prologue({ onDone }: Props) {
   useEffect(() => {
     uiBgm.set(late ? "neglected" : "intro");
   }, [late]);
+
+  useEffect(() => {
+    setVoiceBeat(0);
+  }, [step]);
 
   useEffect(() => {
     store.savePrologue({
@@ -239,6 +335,8 @@ export function Prologue({ onDone }: Props) {
         go("catharsis1");
         return;
       }
+      // Non-phone scene lines: PrologueVoiceBox owns Enter/Space (typewriter + alternate).
+      if (scene && !phoneOpen) return;
       if (phoneOpen && step !== "offer") return;
       if (event.key === "Enter" || event.key === " " || event.key === "e" || event.key === "E") {
         event.preventDefault();
@@ -247,7 +345,7 @@ export function Prologue({ onDone }: Props) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [step, name, phoneOpen]);
+  }, [step, name, phoneOpen, scene]);
 
   const chooseSleep = (sleep: SleepAnswer) => {
     setAnswers((current) => ({ ...current, sleep, tone }));
@@ -336,29 +434,29 @@ export function Prologue({ onDone }: Props) {
       </button>
 
       {scene && (
-        <div className="prologue-voices">
-          <div className="prologue-narrator" data-testid="prologue-narrator">
-            <span>{scene.narratorLabel}</span>
-            <p>{scene.narrator}</p>
-          </div>
-          <div className="prologue-thought" data-testid="prologue-thought">
-            <img src={face} alt="" />
-            <div>
-              <span>{scene.thoughtLabel}</span>
-              <p data-testid="prologue-thought-text">{scene.thought}</p>
-            </div>
-          </div>
-          {!phoneOpen && step !== "consider" && (
-            <button type="button" className="btn primary" data-testid="prologue-continue" onClick={advance}>
-              {copy.continue}
-            </button>
-          )}
-          {step === "consider" && (
-            <button type="button" className="btn primary" data-testid="prologue-seek" onClick={() => finish(name)}>
-              {copy.seekHelp}
-            </button>
-          )}
-        </div>
+        <PrologueVoiceBox
+          key={`${step}-${voiceBeat}`}
+          beat={voiceBeat}
+          narratorLabel={scene.narratorLabel}
+          thoughtLabel={scene.thoughtLabel}
+          narrator={scene.narrator}
+          thought={scene.thought}
+          portrait={face}
+          canContinue={!phoneOpen || step === "consider"}
+          continueLabel={copy.continue}
+          seekLabel={copy.seekHelp}
+          isConsider={step === "consider"}
+          onContinue={advance}
+          onSeek={() => finish(name)}
+          onBeatDone={() => {
+            if (voiceBeat === 0) {
+              setVoiceBeat(1);
+              return;
+            }
+            // After player line: advance step when no phone UI is driving the beat.
+            if (!phoneOpen && step !== "consider") advance();
+          }}
+        />
       )}
 
       {phoneOpen && (

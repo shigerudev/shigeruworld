@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
+import { voiceForSpeaker } from "../audio/babble";
 import { bus } from "../game/bus";
 import { speakerName } from "../i18n/strings";
 import { playerDisplayName, store, withNyxName } from "../state/store";
 import type { DialogueLine } from "../i18n/dialogue";
 import { NyxPhone } from "./NyxPhone";
+import { useTypewriter } from "./useTypewriter";
 
 interface DialoguePayload {
   lines: DialogueLine[];
@@ -48,6 +50,164 @@ function preloadRescuerPortraits(): void {
   RESCUER_PORTRAITS.forEach((key) => preloadPortrait(key));
 }
 
+function speakerLabelFor(line: DialogueLine, lang: "es" | "en"): string {
+  if (line.name) return line.name;
+  if (line.speaker === "player") return playerDisplayName(lang);
+  if (line.speaker === "rescuer") {
+    if (store.hasFlag("rescuerNamedByPlayer") && store.data.rescuerName) return store.data.rescuerName;
+    return lang === "es" ? "Chica" : "Girl";
+  }
+  if (line.speaker === "nyx") return store.data.nyxName;
+  if (line.speaker === "narrator") return lang === "es" ? "Narrador" : "Narrator";
+  return speakerName[lang][line.speaker] ?? line.speaker;
+}
+
+function PhoneNyxLine({
+  line,
+  last,
+  choices,
+  onAdvance,
+}: {
+  line: DialogueLine;
+  last: boolean;
+  choices?: Record<string, string>;
+  onAdvance: (choice?: string) => void;
+}) {
+  const phoneChoices =
+    last && choices ? Object.entries(choices).map(([id, label]) => ({ id, label })) : undefined;
+  return (
+    <NyxPhone
+      messages={[{ from: "nyx", text: withNyxName(line.text) }]}
+      choices={phoneChoices?.map((choice) => ({ ...choice, label: withNyxName(choice.label) }))}
+      onAdvance={onAdvance}
+      nyxVoice="nyx"
+    />
+  );
+}
+
+function MapDialogueLine({
+  line,
+  last,
+  choices,
+  onAdvance,
+}: {
+  line: DialogueLine;
+  last: boolean;
+  choices?: Record<string, string>;
+  onAdvance: (choice?: string) => void;
+}) {
+  const lang = store.data.lang;
+  const fullText = withNyxName(line.text);
+  const voice = voiceForSpeaker(line.speaker, line.portrait);
+  const { shown, done, complete } = useTypewriter(fullText, voice, true);
+  const speakerLabel = speakerLabelFor(line, lang);
+  const playerLine = line.speaker === "player";
+  const narrator = line.speaker === "narrator";
+
+  const activate = (choice?: string) => {
+    if (!done) {
+      complete();
+      return;
+    }
+    onAdvance(choice);
+  };
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (choices && last) {
+        if (!done) {
+          if (event.key === "e" || event.key === "E" || event.key === " " || event.key === "Enter") {
+            event.preventDefault();
+            event.stopPropagation();
+            complete();
+          }
+          return;
+        }
+        if (event.key === "1" || event.key === "2") {
+          event.preventDefault();
+          event.stopPropagation();
+          const ids = Object.keys(choices);
+          const id = ids[event.key === "1" ? 0 : 1];
+          if (id) onAdvance(id);
+        }
+        return;
+      }
+      if (event.key === "e" || event.key === "E" || event.key === " " || event.key === "Enter") {
+        event.preventDefault();
+        event.stopPropagation();
+        activate();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [line, last, choices, done, complete, onAdvance]);
+
+  if (narrator) {
+    return (
+      <div className="dialogue dialogue-narrator" onClick={() => activate()} data-testid="dialogue-narrator">
+        <div className="dialogue-body">
+          <div className="speaker">{speakerLabel}</div>
+          <p data-testid="dialogue-text">{shown}</p>
+          {done && <span className="advance">▼</span>}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={`dialogue${line.glitch ? " dialogue-glitch" : ""}${playerLine ? " dialogue-player" : ""}`}
+      onClick={() => activate()}
+      data-testid="dialogue"
+      data-speaker={line.speaker}
+      data-voice={voice}
+    >
+      <img className="portrait" src={portraitUrl(line.portrait)} alt="" />
+      <div className="dialogue-body">
+        <div className="speaker">{speakerLabel}</div>
+        <p
+          className={line.glitch ? "glitch-text" : undefined}
+          data-text={line.glitch ? fullText : undefined}
+          data-testid="dialogue-text"
+        >
+          {shown}
+        </p>
+        {last && choices && done ? (
+          <div className="choices">
+            {Object.entries(choices).map(([id, label]) => (
+              <button
+                key={id}
+                className="btn"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onAdvance(id);
+                }}
+              >
+                {withNyxName(label)}
+              </button>
+            ))}
+          </div>
+        ) : (
+          done && <span className="advance">▼</span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function DialogueLineView(props: {
+  line: DialogueLine;
+  last: boolean;
+  choices?: Record<string, string>;
+  onAdvance: (choice?: string) => void;
+}) {
+  const { line } = props;
+  if (line.speaker === "nyx" && (!line.portrait || line.portrait === "nyx")) {
+    return <PhoneNyxLine {...props} />;
+  }
+  return <MapDialogueLine {...props} />;
+}
+
 export function DialogueBox() {
   const [payload, setPayload] = useState<DialoguePayload | null>(null);
   const [index, setIndex] = useState(0);
@@ -78,102 +238,16 @@ export function DialogueBox() {
     bus.emit("dialogue:done", choice);
   };
 
-  useEffect(() => {
-    if (!payload) return;
-    const current = payload.lines[index];
-    // Phone Nyx advances via NyxPhone UI only; on-map / CG Nyx uses normal keys.
-    if (current?.speaker === "nyx" && (!current.portrait || current.portrait === "nyx")) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (payload.choices && last) {
-        if (event.key === "1" || event.key === "2") {
-          event.preventDefault();
-          event.stopPropagation();
-          const ids = Object.keys(payload.choices);
-          const id = ids[event.key === "1" ? 0 : 1];
-          if (id) advance(id);
-        }
-        return;
-      }
-      if (event.key === "e" || event.key === "E" || event.key === " " || event.key === "Enter") {
-        event.preventDefault();
-        event.stopPropagation();
-        advance();
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [payload, index, last]);
-
   if (!payload) return null;
   const line = payload.lines[index];
-  const lang = store.data.lang;
 
-  // Phone thread only for classic in-phone Nyx lines (portrait "nyx").
-  if (line.speaker === "nyx" && (!line.portrait || line.portrait === "nyx")) {
-    const choices =
-      last && payload.choices
-        ? Object.entries(payload.choices).map(([id, label]) => ({ id, label }))
-        : undefined;
-    return <NyxPhone messages={[{ from: "nyx", text: withNyxName(line.text) }]} choices={choices?.map((choice) => ({ ...choice, label: withNyxName(choice.label) }))} onAdvance={advance} />;
-  }
-
-  if (line.speaker === "narrator") {
-    return (
-      <div className="dialogue dialogue-narrator" onClick={() => advance()} data-testid="dialogue-narrator">
-        <div className="dialogue-body">
-          <div className="speaker">{lang === "es" ? "Narrador" : "Narrator"}</div>
-          <p>{withNyxName(line.text)}</p>
-          <span className="advance">▼</span>
-        </div>
-      </div>
-    );
-  }
-
-  const speakerLabel = line.name
-    ? line.name
-    : line.speaker === "player"
-      ? playerDisplayName(lang)
-      : line.speaker === "rescuer"
-        ? store.hasFlag("rescuerNamedByPlayer") && store.data.rescuerName
-          ? store.data.rescuerName
-          : lang === "es"
-            ? "Chica"
-            : "Girl"
-        : line.speaker === "nyx"
-          ? store.data.nyxName
-          : speakerName[lang][line.speaker] ?? line.speaker;
-
-  const playerLine = line.speaker === "player";
   return (
-    <div
-      className={`dialogue${line.glitch ? " dialogue-glitch" : ""}${playerLine ? " dialogue-player" : ""}`}
-      onClick={() => advance()}
-    >
-      <img className="portrait" src={portraitUrl(line.portrait)} alt="" />
-      <div className="dialogue-body">
-        <div className="speaker">{speakerLabel}</div>
-        <p className={line.glitch ? "glitch-text" : undefined} data-text={line.glitch ? withNyxName(line.text) : undefined}>
-          {withNyxName(line.text)}
-        </p>
-        {last && payload.choices ? (
-          <div className="choices">
-            {Object.entries(payload.choices).map(([id, label]) => (
-              <button
-                key={id}
-                className="btn"
-                onClick={(event) => {
-                  event.stopPropagation();
-                  advance(id);
-                }}
-              >
-                {withNyxName(label)}
-              </button>
-            ))}
-          </div>
-        ) : (
-          <span className="advance">▼</span>
-        )}
-      </div>
-    </div>
+    <DialogueLineView
+      key={`${index}:${line.speaker}:${line.text}`}
+      line={line}
+      last={last}
+      choices={last ? payload.choices : undefined}
+      onAdvance={advance}
+    />
   );
 }

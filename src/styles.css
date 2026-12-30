@@ -129,8 +129,9 @@ canvas { image-rendering: pixelated; }
 .app:has(.nyx-ending) .rave-note { display: none; }
 .portrait { width: 92px; height: 92px; object-fit: contain; object-position: center top; border: 2px solid var(--magenta); background: #050505; }
 .speaker { color: var(--cyan); margin-bottom: 6px; }
-.dialogue p { margin: 0; line-height: 1.45; }
+.dialogue p { margin: 0; line-height: 1.45; font-size: 17px; }
 .dialogue-player p { color: var(--yellow); }
+.dialogue .speaker { font-size: 14px; letter-spacing: 0.04em; }
 .dialogue-narrator {
   grid-template-columns: 1fr;
   border-color: var(--cyan);
@@ -942,36 +943,66 @@ canvas { image-rendering: pixelated; }
 .prologue-voices {
   position: absolute;
   z-index: 6;
-  left: 12px;
-  right: 12px;
-  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 12px;
+  width: min(760px, calc(100% - 20px));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: stretch;
+  pointer-events: auto;
+}
+.prologue-line {
   display: grid;
-  grid-template-columns: 1.1fr 1fr auto;
-  gap: 8px;
-  align-items: end;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  background: rgba(11, 15, 20, 0.92);
+  border: 1px solid rgba(0, 229, 255, 0.7);
+  padding: 12px 14px;
+  cursor: pointer;
+  min-height: 96px;
 }
-.prologue-narrator, .prologue-thought {
-  background: rgba(8, 10, 18, 0.9);
-  border: 1px solid rgba(0, 229, 255, 0.55);
-  padding: 8px 10px;
+.prologue-line.prologue-thought {
+  grid-template-columns: 92px 1fr;
+  border-color: rgba(252, 238, 10, 0.75);
+  align-items: start;
 }
+.prologue-line-body { min-width: 0; }
 .prologue-narrator span, .prologue-thought span {
   display: block;
   font-family: Orbitron, sans-serif;
-  font-size: 11px;
+  font-size: 14px;
   letter-spacing: 0.08em;
   color: #7af7ff;
-  margin-bottom: 4px;
-}
-.prologue-thought {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-  border-color: rgba(252, 238, 10, 0.7);
+  margin-bottom: 6px;
 }
 .prologue-thought span { color: #fcee0a; }
-.prologue-thought img { width: 52px; height: 52px; object-fit: cover; image-rendering: pixelated; }
-.prologue-narrator p, .prologue-thought p { margin: 0; line-height: 1.35; font-size: 14px; }
+.prologue-thought img {
+  width: 92px;
+  height: 92px;
+  object-fit: contain;
+  object-position: center top;
+  border: 2px solid var(--magenta);
+  background: #050505;
+  image-rendering: pixelated;
+}
+.prologue-narrator p, .prologue-thought p {
+  margin: 0;
+  line-height: 1.45;
+  font-size: 17px;
+  color: #f2f5ff;
+}
+.prologue-narrator p { color: var(--cyan); }
+.prologue-thought p { color: var(--yellow); }
+.prologue-line .advance {
+  display: inline-block;
+  margin-top: 8px;
+  opacity: 0.8;
+  font-style: normal;
+  color: inherit;
+}
+.prologue-voices .btn { align-self: flex-end; }
 .phone-panel {
   width: 100%;
   display: flex;
@@ -1191,8 +1222,11 @@ canvas { image-rendering: pixelated; }
   .prologue.phone-open .nyx-phone-portrait[data-speaker="friend"] { width: 48px; height: 48px; }
   .prologue.days-choice .nyx-choices .btn { padding: 5px 6px; font-size: 12px; }
   .prologue.days-choice .nyx-phone-chat { min-height: 0; }
-  .prologue-voices { grid-template-columns: 1fr; }
-  .prologue-narrator p, .prologue-thought p { font-size: 13px; }
+  .prologue-voices { width: min(760px, calc(100% - 16px)); }
+  .prologue-line.prologue-thought { grid-template-columns: 72px 1fr; }
+  .prologue-thought img { width: 72px; height: 72px; }
+  .prologue-narrator p, .prologue-thought p { font-size: 16px; }
+  .dialogue p { font-size: 16px; }
   .prologue-calendar {
     top: 34%;
     width: min(220px, 72vw);
