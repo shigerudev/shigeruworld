@@ -5169,14 +5169,19 @@ export class WorldScene extends Phaser.Scene {
       return;
     }
     store.setUiLock(true);
-    const priorZoom = this.zoom;
-    this.zoom = 0.92;
-    this.cameras.main.setZoom(this.zoom);
+    // Stay at Hugo's maximum zoom-out so the whole ceremony stays readable.
+    this.applyMaxZoomOut();
     const scale = this.zone.mapScale ?? 1;
     const cx = 768 * scale;
     const cy = 580 * scale;
-    this.player.setVisible(false);
-    this.cameras.main.centerOn(cx, cy);
+    this.cameras.main.stopFollow();
+    // Keep the player in frame (standing with the cast), not hidden off-screen.
+    this.player.setPosition(cx, cy + 145 * scale);
+    this.player.setVisible(true);
+    this.facing = "up";
+    this.player.anims.stop();
+    this.player.setFrame(this.idleFrame("player", "up"));
+    this.cameras.main.centerOn(cx, cy + 20 * scale);
 
     const posts: Array<{ id: PetId; label: string; x: number; y: number; color: number }> = [
       { id: "axolux", label: "Axolux", x: cx - 110 * scale, y: cy + 10 * scale, color: 0x7af7ff },
@@ -5251,8 +5256,12 @@ export class WorldScene extends Phaser.Scene {
     bits.push(halo);
     this.tweens.add({ targets: halo, alpha: 0.4, scale: 1.25, duration: 800, yoyo: true, repeat: 2 });
     this.playSfx("sfx_portal", 0.55);
+    this.cameras.main.shake(280, 0.0025);
 
     await new Promise((resolve) => this.time.delayedCall(1400, resolve));
+    // Re-assert max zoom-out in case a shake/resize nudged the camera.
+    this.applyMaxZoomOut();
+    this.cameras.main.centerOn(cx, cy + 20 * scale);
 
     const beams: Phaser.GameObjects.Rectangle[] = [];
     for (const post of posts) {
@@ -5275,12 +5284,14 @@ export class WorldScene extends Phaser.Scene {
       this.tweens.add({ targets: beam, displayWidth: dist, duration: 1100, ease: "Cubic.easeOut" });
     }
     this.playSfx("sfx_shigerugear_ping", 0.75);
+    this.cameras.main.shake(500, 0.004);
     await new Promise((resolve) => this.time.delayedCall(1200, resolve));
 
     const flash = this.add.circle(cx, cy - 10 * scale, 24 * scale, 0xffffff, 1).setDepth(9700);
     bits.push(flash);
     this.tweens.add({ targets: flash, scale: 10, alpha: 0, duration: 850, ease: "Cubic.easeOut" });
     this.playSfx("sfx_firework_boom", 0.6);
+    this.cameras.main.shake(360, 0.005);
     await new Promise((resolve) => this.time.delayedCall(320, resolve));
 
     for (let i = 0; i < 36; i += 1) {
@@ -5306,8 +5317,8 @@ export class WorldScene extends Phaser.Scene {
     await new Promise((resolve) => this.time.delayedCall(1600, resolve));
     destroyBits();
     this.player.setVisible(true);
-    this.zoom = priorZoom;
     this.applyMaxZoomOut();
+    this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
     store.setUiLock(false);
   }
 
