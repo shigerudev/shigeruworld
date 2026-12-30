@@ -510,6 +510,11 @@ export const storyLines = {
     es: [line("saulo", "saulo_laugh", "¡No me fui al cielo esta vez! Me quedé a bailar contigo, {player}. El arenero puede esperar.")],
     en: [line("saulo", "saulo_laugh", "I did not fly to the sky this time! I stayed to dance with you, {player}. The sandbox can wait.")],
   },
+  /** Rave line when Saulo already flew away in the park (`sauloLaunched`). */
+  raveSauloAfterFlight: {
+    es: [line("saulo", "saulo_laugh", "¡Mi mamá me dio un chanclazo por no hacerle caso! Pero aquí estoy, feliz de estar en la fiesta.")],
+    en: [line("saulo", "saulo_laugh", "My mom smacked me with her sandal for not listening! But here I am, happy to be at the party.")],
+  },
   raveDash: {
     es: [line("dash", "dash_sing", "Si Pump It Up fue la cita, esta rave es el bis. {player}, pisa el tiempo como si fuera tuyo.")],
     en: [line("dash", "dash_sing", "If Pump It Up was the date, this rave is the encore. {player}, step on the beat as if it belonged to you.")],

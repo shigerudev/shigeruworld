@@ -192,8 +192,9 @@ export class WorldScene extends Phaser.Scene {
     this.scale.on("resize", onResize);
     this.unsubscribers.push(() => this.scale.off("resize", onResize));
 
-    // Never drop a post-catharsis save back into Mundo Onírico with the scene already done.
-    if (store.hasFlag("nyxCatharsisDone") && store.data.zone === "dream") {
+    // If catharsis finished but the apartment return never did, don't leave the player stranded in the dream.
+    // (Rave / later dream visits keep zone=dream once nyxGoodbye is set.)
+    if (store.hasFlag("nyxCatharsisDone") && !store.hasFlag("nyxGoodbye") && store.data.zone === "dream") {
       store.setPosition("apartment", 899, 690);
     }
     this.loadZone(store.data.zone, store.data.x, store.data.y, false);
@@ -2418,6 +2419,7 @@ export class WorldScene extends Phaser.Scene {
       actor.facing = index % 2 ? "left" : "right";
     });
     // Crowd: on the mandala rug, nudged south so the front pet row keeps walk/talk clearance.
+    // Saulo always joins when he flew in the park (`sauloLaunched`); otherwise he keeps the same family spot.
     const crowd: Array<{ id: string; x: number; y: number }> = [
       { id: "hugo", x: 700, y: 445 },
       { id: "amelia", x: 780, y: 445 },
@@ -2431,17 +2433,28 @@ export class WorldScene extends Phaser.Scene {
     ];
     this.raveBeat = 0;
     crowd.forEach((spot) => {
-      const actor = this.actors.find((item) => item.id === spot.id);
+      let actor = this.actors.find((item) => item.id === spot.id);
+      if (!actor && spot.id === "saulo" && store.hasFlag("sauloLaunched")) {
+        this.spawnActor("saulo", "saulo", spot.x * scale, spot.y * scale, "npc", 0);
+        actor = this.actors.find((item) => item.id === "saulo");
+      }
       if (!actor) return;
-      if (spot.id === "saulo" && store.hasFlag("sauloLaunched")) {
-        actor.sprite.setVisible(false);
-        return;
+      let px = spot.x * scale;
+      let py = spot.y * scale;
+      if (spot.id === "saulo") {
+        const solid = this.solidBodyFor("saulo", "npc");
+        if (this.hitsSolid(px, py, solid.halfW, solid.halfH) || !this.playerPathClear(px, py)) {
+          const rescue = this.freeSpot(px, py, "saulo", "npc");
+          px = rescue.x;
+          py = rescue.y;
+        }
       }
       actor.paused = true;
       actor.wander = 0;
-      actor.sprite.setPosition(spot.x * scale, spot.y * scale);
-      actor.homeX = spot.x * scale;
-      actor.homeY = spot.y * scale;
+      actor.sprite.setVisible(true);
+      actor.sprite.setPosition(px, py);
+      actor.homeX = px;
+      actor.homeY = py;
       actor.facing = "up";
       this.applyRaveDanceSprite(actor);
     });
@@ -2565,7 +2578,7 @@ export class WorldScene extends Phaser.Scene {
       amelia: storyLines.raveAmelia,
       mami: storyLines.raveMami,
       dax: storyLines.raveDax,
-      saulo: storyLines.raveSaulo,
+      saulo: store.hasFlag("sauloLaunched") ? storyLines.raveSauloAfterFlight : storyLines.raveSaulo,
       dash: storyLines.raveDash,
       pao: storyLines.ravePao,
       orsy: storyLines.raveOrsy,
