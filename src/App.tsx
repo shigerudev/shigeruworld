@@ -17,6 +17,7 @@ import { StoryOverlays } from "./ui/StoryOverlays";
 import { RescuerName } from "./ui/RescuerName";
 import { PlayerName } from "./ui/PlayerName";
 import { NyxEnding } from "./ui/NyxEnding";
+import { uiBgm } from "./audio/uiBgm";
 import type { ZoneId } from "./state/store";
 import type Phaser from "phaser";
 
@@ -42,7 +43,6 @@ export default function App() {
   const [raveNote, setRaveNote] = useState(false);
   const host = useRef<HTMLDivElement>(null);
   const game = useRef<Phaser.Game | null>(null);
-  const titleAudio = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => store.subscribe(() => setTick((value) => value + 1)), []);
 
@@ -51,24 +51,28 @@ export default function App() {
   });
 
   useEffect(() => {
-    const audio = new Audio("./assets/audio/bgm_title.ogg");
-    audio.loop = true;
-    audio.volume = 0.4;
-    titleAudio.current = audio;
-    return () => {
-      audio.pause();
-    };
+    uiBgm.init();
+    if (new URLSearchParams(window.location.search).get("smoke") === "1") {
+      (window as Window & { __UI_BGM__?: typeof uiBgm }).__UI_BGM__ = uiBgm;
+    }
+    return () => uiBgm.dispose();
   }, []);
 
+  // Title / naming: intro. Prologue owns its own track switch. Main game / ending set elsewhere.
   useEffect(() => {
-    const audio = titleAudio.current;
-    if (!audio) return;
-    if (!playing && !prologue && !naming && !store.data.muted) {
-      void audio.play().catch(() => undefined);
-    } else {
-      audio.pause();
+    if (nyxEnding) {
+      uiBgm.set("nyxEnding");
+      if (game.current) game.current.sound.mute = true;
+      return;
     }
-  }, [playing, prologue, naming, store.data.muted, store.data.lang]);
+    if (game.current) game.current.sound.mute = store.data.muted;
+    if (playing) {
+      uiBgm.set(null);
+      return;
+    }
+    if (prologue) return; // Prologue drives intro → neglected
+    uiBgm.set("intro");
+  }, [playing, prologue, naming, nyxEnding, store.data.muted]);
 
   useEffect(() => {
     const offs = [
@@ -234,10 +238,12 @@ export default function App() {
           {nyxEnding && (
             <NyxEnding
               onTitle={() => {
+                uiBgm.set("intro");
                 setNyxEnding(false);
                 setPlaying(false);
               }}
               onNewGame={() => {
+                uiBgm.set(null);
                 setNyxEnding(false);
                 store.startNew();
                 store.clearFlag("nyxEnding");

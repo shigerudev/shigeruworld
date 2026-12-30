@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { bus } from "../game/bus";
 import type { DialogueLine } from "../i18n/dialogue";
 import { storyLines } from "../i18n/story";
+import { uiBgm } from "../audio/uiBgm";
 import { nyxDisplayName, playerDisplayName, store } from "../state/store";
 
 const BG = "./__cursor/assets/bg_prologue_apartment_neglected_nophone.png";
@@ -146,6 +147,7 @@ export function NyxEnding({ onTitle, onNewGame }: { onTitle: () => void; onNewGa
 
   useEffect(() => {
     store.setUiLock(true);
+    uiBgm.set("nyxEnding");
     const imgs = [BG, CG.a, CG.b, CG.c, CG.d, CG.final, SHEET.player, SHEET.playerBad, SHEET.nyxSweet, SHEET.nyxSuccubus];
     imgs.forEach((src) => {
       const img = new Image();

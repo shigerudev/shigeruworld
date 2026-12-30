@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { uiBgm } from "../audio/uiBgm";
 import {
   daysNyxPing,
   monthsAgree,
@@ -154,6 +155,10 @@ export function Prologue({ onDone }: Props) {
     window.addEventListener("resize", placeSleeper);
     return () => window.removeEventListener("resize", placeSleeper);
   }, [bg]);
+
+  useEffect(() => {
+    uiBgm.set(late ? "neglected" : "intro");
+  }, [late]);
 
   useEffect(() => {
     store.savePrologue({
