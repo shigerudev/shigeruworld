@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type MutableRefObject, type ReactNode } from "react";
 import { voiceForSpeaker, type BabbleVoice } from "../audio/babble";
 import { nyxDisplayName, playerDisplayName, store, withNyxName } from "../state/store";
 import { useTypewriter } from "./useTypewriter";
@@ -11,6 +11,13 @@ export interface NyxChoice {
 export interface NyxMessage {
   from: "nyx" | "player" | "friend";
   text: string;
+}
+
+export interface NyxPhoneHandle {
+  /** Complete typewriter or fire Seguir / notify parent; no-op for choice rows (use 1/2). */
+  tryAdvance: () => void;
+  typingDone: boolean;
+  choosing: boolean;
 }
 
 interface Props {
@@ -27,6 +34,11 @@ interface Props {
   variant?: "nyx" | "sms";
   /** Override babble for Nyx bubbles. Default: soft digital Nyx (not succubus). */
   nyxVoice?: BabbleVoice;
+  /** Parent owns Enter/Space (e.g. dual phone+dialogue gate). */
+  disableKeys?: boolean;
+  /** When true, phone still needs a Seguir/choice — blink the indicator. Default true. */
+  pending?: boolean;
+  handleRef?: MutableRefObject<NyxPhoneHandle | null>;
   children?: ReactNode;
 }
 
@@ -51,7 +63,7 @@ function ActiveBubble({
   message: NyxMessage;
   name: string;
   nyxVoice: BabbleVoice;
-  completeRef: React.MutableRefObject<(() => void) | null>;
+  completeRef: MutableRefObject<(() => void) | null>;
   onDoneChange: (done: boolean) => void;
 }) {
   const full = bubbleText(withNyxName(message.text, name), name);
@@ -86,6 +98,9 @@ export function NyxPhone({
   displayName,
   variant = "nyx",
   nyxVoice = "nyx",
+  disableKeys = false,
+  pending = true,
+  handleRef,
   children,
 }: Props) {
   const lang = store.data.lang;
@@ -101,6 +116,8 @@ export function NyxPhone({
   const lastIndex = messages.length - 1;
   const completeRef = useRef<(() => void) | null>(null);
   const [typingDone, setTypingDone] = useState(Boolean(children) || messages.length === 0);
+  const onAdvanceRef = useRef(onAdvance);
+  onAdvanceRef.current = onAdvance;
 
   useEffect(() => {
     setTypingDone(Boolean(children) || messages.length === 0);
@@ -108,21 +125,38 @@ export function NyxPhone({
 
   const tryAdvance = (choice?: string) => {
     if (children) {
-      onAdvance(choice);
+      // Panel buttons own completion; keyboard may still nudge via onAdvance for Seguir-less dual steps.
+      onAdvanceRef.current(choice);
       return;
     }
     if (!typingDone && !choice) {
       completeRef.current?.();
       return;
     }
-    onAdvance(choice);
+    // Choice rows require an explicit id (or 1/2) — never skip with bare Enter.
+    if (choosing && !choice) return;
+    // Parent cleared pending after this side finished (dual gate) — ignore extra Seguir taps.
+    if (!pending && !choice) return;
+    onAdvanceRef.current(choice);
   };
 
   useEffect(() => {
+    if (!handleRef) return;
+    handleRef.current = {
+      tryAdvance: () => tryAdvance(),
+      typingDone,
+      choosing,
+    };
+    return () => {
+      handleRef.current = null;
+    };
+  }, [handleRef, typingDone, choosing, children, pending]);
+
+  useEffect(() => {
+    if (disableKeys || children) return;
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
-      if (children) return;
       if (choosing && choices) {
         if (!typingDone) {
           if (event.key === "e" || event.key === "E" || event.key === " " || event.key === "Enter") {
@@ -136,7 +170,7 @@ export function NyxPhone({
           event.preventDefault();
           event.stopPropagation();
           const choice = choices[event.key === "1" ? 0 : 1];
-          if (choice) onAdvance(choice.id);
+          if (choice) onAdvanceRef.current(choice.id);
         }
         return;
       }
@@ -148,23 +182,31 @@ export function NyxPhone({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [choosing, choices, onAdvance, children, typingDone]);
+  }, [choosing, choices, children, typingDone, disableKeys]);
+
+  /** Blink only while this side still needs input (parent clears `pending` after phone completes in dual-gate). */
+  const showBlink = !children && typingDone && pending;
 
   return (
     <div
       className="nyx-stage"
       data-testid="nyx-phone"
+      data-pending={pending && !children ? "1" : "0"}
+      data-typing-done={typingDone ? "1" : "0"}
       role="dialog"
       aria-label={name}
       onClick={() => {
-        if (!choosing && !children) tryAdvance();
+        if (children) return;
+        // Always allow typewriter skip on the phone, including choice rows.
+        if (!typingDone || !choosing) tryAdvance();
       }}
     >
       <div
         className={`nyx-phone buzz ${variant === "sms" ? "sms" : ""}`}
         onClick={(event) => {
           event.stopPropagation();
-          if (!choosing && !children) tryAdvance();
+          if (children) return;
+          if (!typingDone || !choosing) tryAdvance();
         }}
       >
         <img className="nyx-phone-frame" data-testid="nyx-phone-frame" src="./__cursor/assets/ui_nyx_phone.png" alt="" />
@@ -204,27 +246,30 @@ export function NyxPhone({
                   ),
                 )}
               </div>
-              {choosing && choices && typingDone ? (
+              {choosing && choices && typingDone && pending ? (
                 <div className="choices nyx-choices">
                   {choices.map((choice, index) => (
                     <button
                       key={choice.id}
                       type="button"
                       className="btn"
+                      data-testid={`nyx-phone-choice-${choice.id}`}
                       onClick={(event) => {
                         event.stopPropagation();
-                        onAdvance(choice.id);
+                        onAdvanceRef.current(choice.id);
                       }}
                     >
                       {index + 1}. {choice.label}
                     </button>
                   ))}
+                  {showBlink && <span className="nyx-pending-dot blink" data-testid="nyx-pending" aria-hidden />}
                 </div>
               ) : (
-                typingDone && (
+                typingDone &&
+                pending && (
                   <button
                     type="button"
-                    className="nyx-advance"
+                    className={`nyx-advance${showBlink ? " blink" : ""}`}
                     data-testid="nyx-advance"
                     onClick={(event) => {
                       event.stopPropagation();

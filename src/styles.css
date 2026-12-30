@@ -989,9 +989,14 @@ canvas { image-rendering: pixelated; }
   justify-content: center;
   align-items: center;
   padding: 52px 16px 20px;
+  /* Full-screen stage must not steal clicks from the dialogue strip below. */
+  pointer-events: none;
 }
 .prologue.phone-open:has(.prologue-voices) .nyx-stage { padding-bottom: 188px; }
-.prologue .nyx-phone { width: min(340px, calc(100vw - 32px), calc((100dvh - 88px) * 1024 / 1536)); }
+.prologue .nyx-phone {
+  pointer-events: auto;
+  width: min(340px, calc(100vw - 32px), calc((100dvh - 88px) * 1024 / 1536));
+}
 .prologue.phone-open:has(.prologue-voices) .nyx-phone {
   width: min(350px, calc(100vw - 32px), calc((100dvh - 220px) * 1024 / 1536));
 }
@@ -1059,6 +1064,34 @@ canvas { image-rendering: pixelated; }
   opacity: 0.8;
   font-style: normal;
   color: inherit;
+}
+.prologue-line .advance.blink,
+.nyx-advance.blink,
+.nyx-pending-dot.blink {
+  animation: prologue-pending-blink 0.9s steps(2, end) infinite;
+}
+.nyx-pending-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: #fcee0a;
+  vertical-align: middle;
+}
+@keyframes prologue-pending-blink {
+  0%,
+  49% { opacity: 1; }
+  50%,
+  100% { opacity: 0.15; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .prologue-line .advance.blink,
+  .nyx-advance.blink,
+  .nyx-pending-dot.blink {
+    animation: none;
+    opacity: 1;
+  }
 }
 .prologue-voices .btn { align-self: flex-end; }
 .phone-panel {

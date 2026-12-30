@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import { voiceForSpeaker } from "../audio/babble";
 import { uiBgm } from "../audio/uiBgm";
 import {
@@ -19,7 +19,7 @@ import {
   type WorryAnswer,
 } from "../i18n/prologue";
 import { cleanNyxName, playerDisplayName, store } from "../state/store";
-import { NyxPhone, type NyxMessage } from "./NyxPhone";
+import { NyxPhone, type NyxMessage, type NyxPhoneHandle } from "./NyxPhone";
 import { useTypewriter } from "./useTypewriter";
 
 type Step =
@@ -112,13 +112,18 @@ function PrologueVoiceBox({
   narrator,
   thought,
   portrait,
-  canContinue,
+  showContinue,
   continueLabel,
   seekLabel,
   isConsider,
   onContinue,
   onSeek,
   onBeatDone,
+  /** Still needs input (typewriter, next beat, or waiting while dual-gate partner finishes). */
+  pending,
+  /** When false, parent owns Enter/Space (dual phone+dialogue). */
+  keysEnabled,
+  activateRef,
 }: {
   beat: 0 | 1;
   narratorLabel: string;
@@ -126,13 +131,16 @@ function PrologueVoiceBox({
   narrator: string;
   thought: string;
   portrait: string;
-  canContinue: boolean;
+  showContinue: boolean;
   continueLabel: string;
   seekLabel: string;
   isConsider: boolean;
   onContinue: () => void;
   onSeek: () => void;
   onBeatDone: () => void;
+  pending: boolean;
+  keysEnabled: boolean;
+  activateRef?: MutableRefObject<(() => void) | null>;
 }) {
   const isNarrator = beat === 0;
   const text = isNarrator ? narrator : thought;
@@ -148,7 +156,15 @@ function PrologueVoiceBox({
   };
 
   useEffect(() => {
-    if (!canContinue) return; // Phone-driven steps: click the box; keys stay with NyxPhone / prologue handlers.
+    if (!activateRef) return;
+    activateRef.current = activate;
+    return () => {
+      activateRef.current = null;
+    };
+  });
+
+  useEffect(() => {
+    if (!keysEnabled) return;
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
@@ -160,10 +176,10 @@ function PrologueVoiceBox({
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [done, beat, text, canContinue]);
+  }, [done, beat, text, keysEnabled]);
 
   return (
-    <div className="prologue-voices" data-testid="prologue-voices" data-beat={beat}>
+    <div className="prologue-voices" data-testid="prologue-voices" data-beat={beat} data-pending={pending ? "1" : "0"}>
       <div
         className={`prologue-line ${isNarrator ? "prologue-narrator" : "prologue-thought"}`}
         data-testid={isNarrator ? "prologue-narrator" : "prologue-thought"}
@@ -175,15 +191,19 @@ function PrologueVoiceBox({
         <div className="prologue-line-body">
           <span>{isNarrator ? narratorLabel : thoughtLabel}</span>
           <p data-testid={isNarrator ? "prologue-narrator-text" : "prologue-thought-text"}>{shown}</p>
-          {done && <em className="advance">▼</em>}
+          {pending && done && (
+            <em className="advance blink" data-testid="prologue-advance">
+              ▼
+            </em>
+          )}
         </div>
       </div>
-      {canContinue && done && beat === 1 && !isConsider && (
+      {showContinue && done && beat === 1 && !isConsider && (
         <button type="button" className="btn primary" data-testid="prologue-continue" onClick={onContinue}>
           {continueLabel}
         </button>
       )}
-      {canContinue && done && beat === 1 && isConsider && (
+      {showContinue && done && beat === 1 && isConsider && (
         <button type="button" className="btn primary" data-testid="prologue-seek" onClick={onSeek}>
           {seekLabel}
         </button>
@@ -203,8 +223,16 @@ export function Prologue({ onDone }: Props) {
   const [answers, setAnswers] = useState<PrologueAnswers>({ tone: saved.tone, sleep: saved.sleep, worry: saved.worry, who: saved.who });
   /** 0 = narrator line only, 1 = player line only. */
   const [voiceBeat, setVoiceBeat] = useState<0 | 1>(0);
+  const [dialogueDone, setDialogueDone] = useState(false);
+  const [phoneDone, setPhoneDone] = useState(false);
   const bgRef = useRef<HTMLImageElement>(null);
   const sleeperRef = useRef<HTMLImageElement>(null);
+  const phoneHandleRef = useRef<NyxPhoneHandle | null>(null);
+  const dialogueActivateRef = useRef<(() => void) | null>(null);
+  const dialogueDoneRef = useRef(false);
+  const phoneDoneRef = useRef(false);
+  const dualFlushedRef = useRef(false);
+  const phoneActionRef = useRef<(() => void) | null>(null);
   const name = cleanNyxName(nameDraft);
   const late = ORDER.indexOf(step) >= ORDER.indexOf("months");
   const phoneOpen = PHONE_STEPS.has(step);
@@ -220,6 +248,8 @@ export function Prologue({ onDone }: Props) {
   const playerLabel = playerDisplayName(lang);
   const sceneCopy = sceneLine(lang, sceneStep(step), name);
   const scene = sceneCopy ? { ...sceneCopy, thoughtLabel: playerLabel } : null;
+  /** Phone UI + bottom dialogue together — both must finish before the scene continues. */
+  const dualMode = Boolean(phoneOpen && scene);
 
   const finish = (chosen: string) => {
     store.completePrologue(chosen);
@@ -227,6 +257,48 @@ export function Prologue({ onDone }: Props) {
   };
   const skip = () => finish("Nyx");
   const go = (next: Step) => setStep(next);
+
+  const advance = () => {
+    if (step === "consider") {
+      finish(name);
+      return;
+    }
+    if (step === "install" || step === "setup" || step === "setupTone") return;
+    const next = ORDER[ORDER.indexOf(step) + 1];
+    if (next) setStep(next);
+  };
+
+  const flushDual = () => {
+    if (!dialogueDoneRef.current || !phoneDoneRef.current) return;
+    if (dualFlushedRef.current) return;
+    dualFlushedRef.current = true;
+    const action = phoneActionRef.current;
+    phoneActionRef.current = null;
+    if (action) action();
+    else advance();
+  };
+
+  const markDialogueDone = () => {
+    if (!dialogueDoneRef.current) {
+      dialogueDoneRef.current = true;
+      setDialogueDone(true);
+    }
+    flushDual();
+  };
+
+  const markPhoneDone = (action?: () => void) => {
+    if (action) phoneActionRef.current = action;
+    if (!phoneDoneRef.current) {
+      phoneDoneRef.current = true;
+      setPhoneDone(true);
+    }
+    flushDual();
+  };
+
+  const runPhoneOrGate = (action: () => void) => {
+    if (dualMode) markPhoneDone(action);
+    else action();
+  };
 
   const placeSleeper = () => {
     const image = bgRef.current;
@@ -254,7 +326,21 @@ export function Prologue({ onDone }: Props) {
 
   useEffect(() => {
     setVoiceBeat(0);
-  }, [step]);
+    setDialogueDone(false);
+    setPhoneDone(false);
+    dialogueDoneRef.current = false;
+    phoneDoneRef.current = false;
+    dualFlushedRef.current = false;
+    phoneActionRef.current = null;
+    // Non-dual steps don't use the gate flags; keep them satisfied so pending props stay simple.
+    if (!dualMode) {
+      phoneDoneRef.current = true;
+      setPhoneDone(true);
+      dialogueDoneRef.current = true;
+      setDialogueDone(true);
+    }
+    // Intentionally step/dualMode only — `scene` is a fresh object each render.
+  }, [step, dualMode]);
 
   useEffect(() => {
     store.savePrologue({
@@ -299,16 +385,6 @@ export function Prologue({ onDone }: Props) {
     go("sleep");
   };
 
-  const advance = () => {
-    if (step === "consider") {
-      finish(name);
-      return;
-    }
-    if (step === "install" || step === "setup" || step === "setupTone") return;
-    const next = ORDER[ORDER.indexOf(step) + 1];
-    if (next) setStep(next);
-  };
-
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -325,6 +401,39 @@ export function Prologue({ onDone }: Props) {
         }
         return;
       }
+
+      if (dualMode) {
+        if (event.key === "1" || event.key === "2") {
+          if (phoneDoneRef.current) return;
+          const buttons = Array.from(
+            document.querySelectorAll<HTMLButtonElement>(".nyx-choices .btn, .prologue-hidden-choice"),
+          );
+          const index = Number(event.key) - 1;
+          if (buttons[index]) {
+            event.preventDefault();
+            event.stopPropagation();
+            buttons[index].click();
+          }
+          return;
+        }
+        if (event.key === "Enter" || event.key === " " || event.key === "e" || event.key === "E") {
+          event.preventDefault();
+          event.stopPropagation();
+          // Dialogue pending first, then phone — never soft-lock.
+          if (!dialogueDoneRef.current) {
+            dialogueActivateRef.current?.();
+            return;
+          }
+          if (!phoneDoneRef.current) {
+            const phone = phoneHandleRef.current;
+            if (phone?.choosing && phone.typingDone) return; // wait for 1/2
+            phone?.tryAdvance();
+          }
+          return;
+        }
+        return;
+      }
+
       if (step === "daysFriend" && (event.key === "Enter" || event.key === " " || event.key === "e" || event.key === "E")) {
         event.preventDefault();
         go("daysChoice");
@@ -345,7 +454,7 @@ export function Prologue({ onDone }: Props) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [step, name, phoneOpen, scene]);
+  }, [step, name, phoneOpen, scene, dualMode]);
 
   const chooseSleep = (sleep: SleepAnswer) => {
     setAnswers((current) => ({ ...current, sleep, tone }));
@@ -408,7 +517,14 @@ export function Prologue({ onDone }: Props) {
     : [];
 
   return (
-    <div className={`prologue ${late ? "late" : ""} ${phoneOpen ? "phone-open" : ""} ${step === "daysChoice" ? "days-choice" : ""} ${step === "search" || step === "result" ? "search-step" : ""} ${step === "outside" || step === "outside2" || step === "outside3" ? "distort" : ""}`} data-testid="prologue" data-step={step}>
+    <div
+      className={`prologue ${late ? "late" : ""} ${phoneOpen ? "phone-open" : ""} ${step === "daysChoice" ? "days-choice" : ""} ${step === "search" || step === "result" ? "search-step" : ""} ${step === "outside" || step === "outside2" || step === "outside3" ? "distort" : ""}`}
+      data-testid="prologue"
+      data-step={step}
+      data-dual={dualMode ? "1" : "0"}
+      data-dialogue-done={dialogueDone ? "1" : "0"}
+      data-phone-done={phoneDone ? "1" : "0"}
+    >
       <img ref={bgRef} className="prologue-bg" src={bg} alt="" onLoad={placeSleeper} />
       <img ref={sleeperRef} className="prologue-sleeper" data-testid="prologue-sleeper" src={sleeper} alt="" />
       {phoneOpen && <div className="prologue-dim" data-testid="prologue-dim" />}
@@ -442,15 +558,22 @@ export function Prologue({ onDone }: Props) {
           narrator={scene.narrator}
           thought={scene.thought}
           portrait={face}
-          canContinue={!phoneOpen || step === "consider"}
+          showContinue={!dualMode && (!phoneOpen || step === "consider")}
           continueLabel={copy.continue}
           seekLabel={copy.seekHelp}
           isConsider={step === "consider"}
           onContinue={advance}
           onSeek={() => finish(name)}
+          pending={dualMode ? !dialogueDone : true}
+          keysEnabled={!dualMode}
+          activateRef={dialogueActivateRef}
           onBeatDone={() => {
             if (voiceBeat === 0) {
               setVoiceBeat(1);
+              return;
+            }
+            if (dualMode) {
+              markDialogueDone();
               return;
             }
             // After player line: advance step when no phone UI is driving the beat.
@@ -474,16 +597,21 @@ export function Prologue({ onDone }: Props) {
             variant={friendStep || step === "daysFriend" ? "sms" : "nyx"}
             messages={phoneMessages}
             choices={chat?.choices}
+            disableKeys={dualMode}
+            pending={dualMode ? !phoneDone : true}
+            handleRef={phoneHandleRef}
             onAdvance={(choice) => {
-              if (choice === "awake" || choice === "restless") chooseSleep(choice);
-              else if (choice === "work" || choice === "alone") chooseWorry(choice);
-              else if (choice === "nobody" || choice === "coworker") chooseWho(choice);
-              else if (choice === "answer" || choice === "ignore") go("months");
-              else if (step === "agree") go("doubt");
-              else if (step === "suspicion") go("agree");
-              else if (step === "doubt") go("doubtReply");
-              else if (step === "outside3") go("friendMonths1");
-              else advance();
+              runPhoneOrGate(() => {
+                if (choice === "awake" || choice === "restless") chooseSleep(choice);
+                else if (choice === "work" || choice === "alone") chooseWorry(choice);
+                else if (choice === "nobody" || choice === "coworker") chooseWho(choice);
+                else if (choice === "answer" || choice === "ignore") go("months");
+                else if (step === "agree") go("doubt");
+                else if (step === "suspicion") go("agree");
+                else if (step === "doubt") go("doubtReply");
+                else if (step === "outside3") go("friendMonths1");
+                else advance();
+              });
             }}
           >
             {step === "offer" ? (
@@ -491,7 +619,7 @@ export function Prologue({ onDone }: Props) {
                 <img className="prologue-icon" src="./__cursor/assets/icon_nyx_app.webp" alt="" />
                 <strong>{copy.offerTitle}</strong>
                 <p>{copy.offerBody}</p>
-                <button type="button" className="btn primary" data-testid="prologue-install" onClick={() => go("install")}>{copy.install}</button>
+                <button type="button" className="btn primary" data-testid="prologue-install" onClick={() => runPhoneOrGate(() => go("install"))}>{copy.install}</button>
               </div>
             ) : step === "install" ? (
               <div className="phone-panel" data-testid="prologue-installing">
@@ -541,11 +669,11 @@ export function Prologue({ onDone }: Props) {
               <div className="phone-panel" data-testid="prologue-friend-panel">
                 <p className="phone-sms-label" data-testid="prologue-friend-channel">{copy.friendChannel}</p>
                 <p className="phone-sms-bubble prologue-friend" data-testid="prologue-friend">{copy.friendPing}</p>
-                <button type="button" className="btn primary" data-testid="prologue-friend-continue" onClick={() => go("daysChoice")}>{copy.continue}</button>
+                <button type="button" className="btn primary" data-testid="prologue-friend-continue" onClick={() => runPhoneOrGate(() => go("daysChoice"))}>{copy.continue}</button>
               </div>
             ) : step === "friendClose" ? (
               <div className="phone-panel">
-                <button type="button" className="btn" data-testid="prologue-close" onClick={() => go("catharsis1")}>{copy.closePhone}</button>
+                <button type="button" className="btn" data-testid="prologue-close" onClick={() => runPhoneOrGate(() => go("catharsis1"))}>{copy.closePhone}</button>
               </div>
             ) : step === "search" ? (
               <form
@@ -553,7 +681,7 @@ export function Prologue({ onDone }: Props) {
                 data-testid="prologue-search"
                 onSubmit={(event) => {
                   event.preventDefault();
-                  go("result");
+                  runPhoneOrGate(() => go("result"));
                 }}
               >
                 <label>
@@ -568,7 +696,7 @@ export function Prologue({ onDone }: Props) {
                 <strong>{copy.resultName}</strong>
                 <p data-testid="prologue-search-role">{copy.resultRole}</p>
                 <p>{copy.resultBody}</p>
-                <button type="button" className="btn primary" data-testid="prologue-result-continue" onClick={() => go("consider")}>{copy.continue}</button>
+                <button type="button" className="btn primary" data-testid="prologue-result-continue" onClick={() => runPhoneOrGate(() => go("consider"))}>{copy.continue}</button>
               </div>
             ) : undefined}
           </NyxPhone>
@@ -589,13 +717,13 @@ export function Prologue({ onDone }: Props) {
           ))}
           {step === "daysChoice" && (
             <>
-              <button type="button" className="prologue-hidden-choice" data-testid="prologue-answer-nyx" onClick={() => go("months")}>{copy.answerNyx(name)}</button>
-              <button type="button" className="prologue-hidden-choice" data-testid="prologue-ignore-friend" onClick={() => go("months")}>{copy.ignoreFriend(name)}</button>
+              <button type="button" className="prologue-hidden-choice" data-testid="prologue-answer-nyx" onClick={() => runPhoneOrGate(() => go("months"))}>{copy.answerNyx(name)}</button>
+              <button type="button" className="prologue-hidden-choice" data-testid="prologue-ignore-friend" onClick={() => runPhoneOrGate(() => go("months"))}>{copy.ignoreFriend(name)}</button>
             </>
           )}
-          {step === "suspicion" && <button type="button" className="prologue-hidden-choice" data-testid="prologue-suspicion" onClick={() => go("agree")}>{copy.suspicion}</button>}
-          {step === "doubt" && <button type="button" className="prologue-hidden-choice" data-testid="prologue-doubt" onClick={() => go("doubtReply")}>{copy.continue}</button>}
-          {step === "friendClose" && <button type="button" className="prologue-hidden-choice" data-testid="prologue-close-hidden" onClick={() => go("catharsis1")}>{copy.closePhone}</button>}
+          {step === "suspicion" && <button type="button" className="prologue-hidden-choice" data-testid="prologue-suspicion" onClick={() => runPhoneOrGate(() => go("agree"))}>{copy.suspicion}</button>}
+          {step === "doubt" && <button type="button" className="prologue-hidden-choice" data-testid="prologue-doubt" onClick={() => runPhoneOrGate(() => go("doubtReply"))}>{copy.continue}</button>}
+          {step === "friendClose" && <button type="button" className="prologue-hidden-choice" data-testid="prologue-close-hidden" onClick={() => runPhoneOrGate(() => go("catharsis1"))}>{copy.closePhone}</button>}
         </div>
       )}
     </div>
