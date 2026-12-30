@@ -52,7 +52,7 @@ const es: Dict = {
   finaleBody:
     "Esta noche están todos, menos Nyx. Puedes seguir explorando la fiesta o salir del sueño cuando quieras.",
   finaleStay: "Seguir explorando",
-  finaleReplay: "Salir del sueño",
+  finaleReplay: "Salir del sueño (final alternativo)",
   newGameConfirm: "¿Empezar de nuevo? Se borra el progreso guardado.",
   agentPrompt: "Elige un agente. Te dirá qué mascota falta y qué objeto la atrae.",
   missingLure: "Esta mascota busca algo especial. Revisa el ShigeruGear.",
@@ -135,7 +135,7 @@ const en: Dict = {
   finaleBody:
     "Tonight everyone is here except Nyx. You can keep exploring the party, or leave the dream whenever you want.",
   finaleStay: "Keep exploring",
-  finaleReplay: "Leave the dream",
+  finaleReplay: "Leave the dream (alternate ending)",
   newGameConfirm: "Start over? Saved progress will be cleared.",
   agentPrompt: "Choose an agent. They will tell you which pet is missing and which item attracts it.",
   missingLure: "This pet wants something special. Check the ShigeruGear.",

@@ -275,7 +275,7 @@ export default function App() {
                   {t(store.data.lang, "finaleStay")}
                 </button>
                 <button
-                  className="btn"
+                  className="btn finale-replay"
                   data-testid="finale-replay"
                   onClick={() => {
                     setFinale(false);
