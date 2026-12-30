@@ -1025,6 +1025,19 @@ canvas { image-rendering: pixelated; }
   padding: 12px 14px;
   cursor: pointer;
   min-height: 96px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.prologue .nyx-phone,
+.prologue .nyx-bubble,
+.prologue .nyx-speaker,
+.prologue .phone-sms-bubble,
+.prologue .phone-panel,
+.dialogue,
+.dialogue-body,
+.dialogue p {
+  user-select: none;
+  -webkit-user-select: none;
 }
 .prologue-line.prologue-thought {
   grid-template-columns: 92px 1fr;

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { voiceForSpeaker } from "../audio/babble";
 import { bus } from "../game/bus";
 import { speakerName } from "../i18n/strings";
@@ -73,16 +73,13 @@ function PhoneNyxLine({
   choices?: Record<string, string>;
   onAdvance: (choice?: string) => void;
 }) {
-  const phoneChoices =
-    last && choices ? Object.entries(choices).map(([id, label]) => ({ id, label })) : undefined;
-  return (
-    <NyxPhone
-      messages={[{ from: "nyx", text: withNyxName(line.text) }]}
-      choices={phoneChoices?.map((choice) => ({ ...choice, label: withNyxName(choice.label) }))}
-      onAdvance={onAdvance}
-      nyxVoice="nyx"
-    />
-  );
+  const text = withNyxName(line.text);
+  const messages = useMemo(() => [{ from: "nyx" as const, text }], [text]);
+  const phoneChoices = useMemo(() => {
+    if (!last || !choices) return undefined;
+    return Object.entries(choices).map(([id, label]) => ({ id, label: withNyxName(label) }));
+  }, [last, choices]);
+  return <NyxPhone messages={messages} choices={phoneChoices} onAdvance={onAdvance} nyxVoice="nyx" />;
 }
 
 function MapDialogueLine({
@@ -119,6 +116,7 @@ function MapDialogueLine({
           if (event.key === "e" || event.key === "E" || event.key === " " || event.key === "Enter") {
             event.preventDefault();
             event.stopPropagation();
+            event.stopImmediatePropagation();
             complete();
           }
           return;
@@ -126,6 +124,7 @@ function MapDialogueLine({
         if (event.key === "1" || event.key === "2") {
           event.preventDefault();
           event.stopPropagation();
+          event.stopImmediatePropagation();
           const ids = Object.keys(choices);
           const id = ids[event.key === "1" ? 0 : 1];
           if (id) onAdvance(id);
@@ -135,11 +134,12 @@ function MapDialogueLine({
       if (event.key === "e" || event.key === "E" || event.key === " " || event.key === "Enter") {
         event.preventDefault();
         event.stopPropagation();
+        event.stopImmediatePropagation();
         activate();
       }
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
   }, [line, last, choices, done, complete, onAdvance]);
 
   if (narrator) {

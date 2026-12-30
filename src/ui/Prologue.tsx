@@ -179,7 +179,13 @@ function PrologueVoiceBox({
   }, [done, beat, text, keysEnabled]);
 
   return (
-    <div className="prologue-voices" data-testid="prologue-voices" data-beat={beat} data-pending={pending ? "1" : "0"}>
+    <div
+      className="prologue-voices"
+      data-testid="prologue-voices"
+      data-beat={beat}
+      data-pending={pending ? "1" : "0"}
+      onClick={(event) => event.stopPropagation()}
+    >
       <div
         className={`prologue-line ${isNarrator ? "prologue-narrator" : "prologue-thought"}`}
         data-testid={isNarrator ? "prologue-narrator" : "prologue-thought"}
@@ -427,6 +433,7 @@ export function Prologue({ onDone }: Props) {
           if (!phoneDoneRef.current) {
             const phone = phoneHandleRef.current;
             if (phone?.choosing && phone.typingDone) return; // wait for 1/2
+            // Children panels (install / friend SMS / close): nudge via tryAdvance → onAdvance.
             phone?.tryAdvance();
           }
           return;
@@ -452,8 +459,8 @@ export function Prologue({ onDone }: Props) {
         advance();
       }
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
   }, [step, name, phoneOpen, scene, dualMode]);
 
   const chooseSleep = (sleep: SleepAnswer) => {
@@ -512,9 +519,28 @@ export function Prologue({ onDone }: Props) {
   }, [answers, copy, lang, name, step]);
 
   const friendStep = step === "friendMonths1" || step === "friendMonths2" || step === "friendMonths3";
-  const phoneMessages: NyxMessage[] = chat
-    ? [{ from: friendStep ? "friend" : step === "lovePlayer" || step === "suspicion" || step === "doubt" ? "player" : "nyx", text: chat.ask }]
-    : [];
+  const phoneMessages: NyxMessage[] = useMemo(() => {
+    if (!chat) return [];
+    const from: NyxMessage["from"] = friendStep
+      ? "friend"
+      : step === "lovePlayer" || step === "suspicion" || step === "doubt"
+        ? "player"
+        : "nyx";
+    return [{ from, text: chat.ask }];
+  }, [chat, friendStep, step]);
+
+  const activatePendingSide = () => {
+    if (!dualMode) return;
+    if (!dialogueDoneRef.current) {
+      dialogueActivateRef.current?.();
+      return;
+    }
+    if (!phoneDoneRef.current) {
+      const phone = phoneHandleRef.current;
+      if (phone?.choosing && phone.typingDone) return;
+      phone?.tryAdvance();
+    }
+  };
 
   return (
     <div
@@ -524,6 +550,13 @@ export function Prologue({ onDone }: Props) {
       data-dual={dualMode ? "1" : "0"}
       data-dialogue-done={dialogueDone ? "1" : "0"}
       data-phone-done={phoneDone ? "1" : "0"}
+      onClick={(event) => {
+        if (!dualMode) return;
+        const target = event.target as HTMLElement | null;
+        if (!target) return;
+        if (target.closest("button, input, textarea, a, label, .nyx-choices, .phone-tones, .phone-panel, .phone-search, .phone-result")) return;
+        activatePendingSide();
+      }}
     >
       <img ref={bgRef} className="prologue-bg" src={bg} alt="" onLoad={placeSleeper} />
       <img ref={sleeperRef} className="prologue-sleeper" data-testid="prologue-sleeper" src={sleeper} alt="" />
@@ -583,7 +616,7 @@ export function Prologue({ onDone }: Props) {
       )}
 
       {phoneOpen && (
-        <div data-testid="prologue-phone">
+        <div data-testid="prologue-phone" onClick={(event) => event.stopPropagation()}>
           {chat && <span className="sr-only" data-testid="prologue-line">{chat.ask}</span>}
           <span className="sr-only" data-testid="prologue-nyx-name">{name}</span>
           <NyxPhone
