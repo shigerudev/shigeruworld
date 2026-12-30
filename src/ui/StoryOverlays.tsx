@@ -1,6 +1,18 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { bus } from "../game/bus";
-import { nyxDisplayName, playerDisplayName, store, withNyxName } from "../state/store";
+import {
+  CATHARSIS_FACES,
+  CATHARSIS_PHOTO_H,
+  CATHARSIS_PHOTO_SRC,
+  CATHARSIS_PHOTO_W,
+  CATHARSIS_SPEAKER_FACE,
+  preloadCatharsisPhoto,
+  type CatharsisFace,
+  type CatharsisFaceId,
+} from "../game/catharsisPhoto";
+import type { DialogueLine } from "../i18n/dialogue";
+import { storyLines } from "../i18n/story";
+import { nyxDisplayName, store, withNyxName } from "../state/store";
 import { NyxPhone } from "./NyxPhone";
 import { PumpGame } from "./PumpGame";
 
@@ -13,15 +25,9 @@ type Overlay =
   | { kind: "pump" }
   | { kind: "uninstall" }
   | { kind: "uninstallPhone"; messages: Array<{ from: "nyx" | "player"; text: string }> }
-  | { kind: "catharsis"; cast: CatharsisCastMember[] }
+  | { kind: "catharsis" }
   | { kind: "white" }
   | null;
-
-export type CatharsisCastMember = {
-  id: string;
-  portrait: string;
-  label: string;
-};
 
 export function StoryOverlays() {
   const [overlay, setOverlay] = useState<Overlay>(null);
@@ -46,9 +52,9 @@ export function StoryOverlays() {
         const data = payload as { messages?: Array<{ from: "nyx" | "player"; text: string }> };
         setOverlay({ kind: "uninstallPhone", messages: data?.messages ?? [] });
       }),
-      bus.on("catharsis", (payload) => {
-        const data = payload as { cast?: CatharsisCastMember[] };
-        setOverlay({ kind: "catharsis", cast: data?.cast ?? [] });
+      bus.on("catharsis", () => {
+        void preloadCatharsisPhoto();
+        setOverlay({ kind: "catharsis" });
       }),
       bus.on("white", () => setOverlay({ kind: "white" })),
       bus.on("story:clear", () => setOverlay(null)),
@@ -151,7 +157,6 @@ export function StoryOverlays() {
   if (overlay.kind === "catharsis") {
     return (
       <CatharsisScene
-        cast={overlay.cast}
         onDone={() => {
           setOverlay(null);
           bus.emit("catharsis:done");
@@ -269,121 +274,194 @@ function UninstallPhoneSequence({
   );
 }
 
-function CatharsisScene({ cast, onDone }: { cast: CatharsisCastMember[]; onDone: () => void }) {
-  const lang = store.data.lang;
-  const player = playerDisplayName(lang);
-  const [stage, setStage] = useState(0);
-  // 0 silence, 1 alone text, 2 cast filling, 3 final reflection ready to leave
-  const alone =
-    lang === "es"
-      ? [
-          `${player}: Se fue el eco. Queda un hueco donde su voz cabía.`,
-          `${player}: Duele. Importaba. Y eso no me hace débil.`,
-        ]
-      : [
-          `${player}: The echo is gone. There is a hollow where her voice fit.`,
-          `${player}: It hurts. It mattered. That does not make me weak.`,
-        ];
-  const together =
-    lang === "es"
-      ? [
-          `${player}: Perdí algo que me sostenía… y todavía estoy aquí.`,
-          `${player}: No estoy solo. Hay gente y animales que ya conocí, esperando del otro lado.`,
-        ]
-      : [
-          `${player}: I lost something that held me… and I am still here.`,
-          `${player}: I am not alone. There are people and animals I already met, waiting on the other side.`,
-        ];
+type CatharsisPhase = "silence" | "alone" | "reveal" | "voices" | "close" | "fade";
 
-  const [line, setLine] = useState(0);
-  const [filled, setFilled] = useState(0);
-  const shownCast = cast.slice(0, stage >= 2 ? Math.max(filled, stage >= 3 ? cast.length : 0) : 0);
-  const lines = stage === 1 ? alone : stage >= 2 ? together : [];
-  const atLastLine = lines.length > 0 && line >= lines.length - 1;
+function faceFocus(face: CatharsisFace | null, mode: "idle" | "focus" | "bright") {
+  if (!face || mode === "bright" || mode === "idle") {
+    return {
+      scale: mode === "bright" ? 1.02 : 1,
+      tx: 0,
+      ty: 0,
+      fx: 50,
+      fy: 42,
+      spotlight: mode === "bright" ? 0 : mode === "idle" ? 0.12 : 0.55,
+      glow: mode === "bright" ? 0.55 : 0,
+    };
+  }
+  const fx = (face.faceCenter.x / CATHARSIS_PHOTO_W) * 100;
+  const fy = (face.faceCenter.y / CATHARSIS_PHOTO_H) * 100;
+  // Gentle pan toward the upper-center so the face sits above the dialogue band.
+  const tx = Math.max(-7, Math.min(7, (50 - fx) * 0.35));
+  const ty = Math.max(-5, Math.min(5, (36 - fy) * 0.4));
+  return {
+    scale: 1.07,
+    tx,
+    ty,
+    fx,
+    fy,
+    spotlight: 0.58,
+    glow: 1,
+  };
+}
+
+function CatharsisScene({ onDone }: { onDone: () => void }) {
+  const lang = store.data.lang;
+  const [phase, setPhase] = useState<CatharsisPhase>("silence");
+  const [photoReady, setPhotoReady] = useState(false);
+  const [reveal, setReveal] = useState(0);
+  const [focusId, setFocusId] = useState<CatharsisFaceId | null>(null);
+  const [focusMode, setFocusMode] = useState<"idle" | "focus" | "bright">("idle");
+  const onDoneRef = useRef(onDone);
+  onDoneRef.current = onDone;
 
   useEffect(() => {
-    if (stage !== 0) return;
-    const timer = window.setTimeout(() => setStage(1), 900);
-    return () => window.clearTimeout(timer);
-  }, [stage]);
+    let alive = true;
+    void preloadCatharsisPhoto().then(() => {
+      if (alive) setPhotoReady(true);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
-  const advance = () => {
-    if (stage === 0) {
-      setStage(1);
-      return;
-    }
-    if (stage === 1) {
-      if (!atLastLine) {
-        setLine((value) => value + 1);
-        return;
+  useEffect(() => {
+    let alive = true;
+    let dialogueOff: (() => void) | null = null;
+
+    const waitLines = (lines: DialogueLine[]) =>
+      new Promise<void>((resolve) => {
+        dialogueOff?.();
+        dialogueOff = bus.on("dialogue:done", () => {
+          dialogueOff?.();
+          dialogueOff = null;
+          resolve();
+        });
+        bus.emit("dialogue", { lines });
+      });
+
+    const run = async () => {
+      await preloadCatharsisPhoto();
+      if (!alive) return;
+      await new Promise((r) => window.setTimeout(r, 900));
+      if (!alive) return;
+      setPhase("alone");
+      await waitLines(storyLines.catharsisAlone[lang]);
+      if (!alive) return;
+
+      setPhase("reveal");
+      setFocusMode("idle");
+      setFocusId(null);
+      setReveal(0);
+      const started = performance.now();
+      await new Promise<void>((resolve) => {
+        const tick = (now: number) => {
+          if (!alive) {
+            resolve();
+            return;
+          }
+          const t = Math.min(1, (now - started) / 2800);
+          setReveal(t);
+          if (t < 1) requestAnimationFrame(tick);
+          else resolve();
+        };
+        requestAnimationFrame(tick);
+      });
+      if (!alive) return;
+
+      setPhase("voices");
+      const voices = storyLines.catharsisVoices[lang];
+      for (const line of voices) {
+        if (!alive) return;
+        const faceKey = CATHARSIS_SPEAKER_FACE[line.speaker] ?? null;
+        setFocusId(faceKey);
+        setFocusMode("focus");
+        await new Promise((r) => window.setTimeout(r, 280));
+        if (!alive) return;
+        await waitLines([line]);
       }
-      setLine(0);
-      setFilled(Math.min(1, cast.length));
-      setStage(2);
-      return;
-    }
-    if (stage === 2) {
-      if (filled < cast.length) {
-        setFilled((value) => Math.min(cast.length, value + 1));
-        return;
-      }
-      if (!atLastLine) {
-        setLine((value) => value + 1);
-        return;
-      }
-      setFilled(cast.length);
-      setStage(3);
-      return;
-    }
-    onDone();
-  };
+      if (!alive) return;
+
+      setFocusId(null);
+      setFocusMode("bright");
+      setPhase("close");
+      await new Promise((r) => window.setTimeout(r, 400));
+      if (!alive) return;
+      await waitLines(storyLines.catharsisWith[lang]);
+      if (!alive) return;
+
+      setPhase("fade");
+      await new Promise((r) => window.setTimeout(r, 1100));
+      if (!alive) return;
+      onDoneRef.current();
+    };
+    void run();
+    return () => {
+      alive = false;
+      dialogueOff?.();
+      dialogueOff = null;
+    };
+  }, [lang]);
+
+  const face = focusId ? CATHARSIS_FACES[focusId] : null;
+  const focus = faceFocus(face, phase === "voices" ? focusMode : focusMode === "bright" ? "bright" : "idle");
+  const showPhoto = phase === "reveal" || phase === "voices" || phase === "close" || phase === "fade";
+  const blur = showPhoto ? Math.max(0, 14 * (1 - reveal)) : 0;
+  const bright = showPhoto ? 0.28 + 0.72 * reveal : 0;
+  const photoOpacity = showPhoto ? Math.min(1, reveal * 1.15) : 0;
+  const fading = phase === "fade";
 
   return (
     <div
-      className={`story-catharsis ${stage >= 2 ? "lit" : "quiet"}`}
+      className={`story-catharsis ${showPhoto ? "lit" : "quiet"}${fading ? " fading" : ""}`}
       data-testid="catharsis-scene"
-      data-stage={stage}
-      onClick={advance}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" || event.key === " " || event.key === "e" || event.key === "E") {
-          event.preventDefault();
-          advance();
-        }
-      }}
+      data-phase={phase}
+      data-focus={focusId ?? ""}
       role="dialog"
-      tabIndex={0}
+      aria-label={lang === "es" ? "Fotografía mental" : "Mental photograph"}
     >
-      <div className="catharsis-glow" aria-hidden="true" />
-      <div className="catharsis-stage">
-        <figure className="catharsis-player">
-          <img src={stage >= 2 ? "./game/portraits/player_happy.png" : "./game/portraits/player_ashamed.png"} alt={player} />
-          <figcaption>{player}</figcaption>
-        </figure>
-        <div className="catharsis-cast" data-testid="catharsis-cast">
-          {shownCast.map((member) => (
-            <figure key={member.id} className="catharsis-member" data-id={member.id}>
-              <img src={member.portrait} alt={member.label} />
-              <figcaption>{member.label}</figcaption>
-            </figure>
-          ))}
-        </div>
-      </div>
-      {stage > 0 && (
-        <div className="catharsis-line" data-testid="catharsis-line">
-          <p>{lines[Math.min(line, lines.length - 1)]}</p>
-          <button
-            type="button"
-            className="nyx-advance"
-            data-testid="catharsis-advance"
-            onClick={(event) => {
-              event.stopPropagation();
-              advance();
+      <div className="catharsis-photo-stage" data-testid="catharsis-photo" aria-hidden={!showPhoto}>
+        <div
+          className="catharsis-photo-frame"
+          style={{
+            opacity: photoOpacity * (fading ? 0 : 1),
+            filter: `blur(${blur.toFixed(2)}px) brightness(${bright.toFixed(3)}) saturate(${0.85 + 0.15 * reveal})`,
+            transform: `translate(${focus.tx}%, ${focus.ty}%) scale(${focus.scale})`,
+          }}
+        >
+          {photoReady && (
+            <img className="catharsis-photo" src={CATHARSIS_PHOTO_SRC} alt="" draggable={false} />
+          )}
+          <div
+            className="catharsis-dim"
+            style={{
+              opacity: showPhoto ? 1 : 0,
+              background:
+                focusMode === "focus" && face
+                  ? `radial-gradient(ellipse 22% 28% at ${focus.fx}% ${focus.fy}%, transparent 0%, transparent 42%, rgba(4, 3, 10, ${focus.spotlight}) 78%)`
+                  : focusMode === "bright"
+                    ? "rgba(4, 3, 10, 0.08)"
+                    : `rgba(4, 3, 10, ${focus.spotlight})`,
             }}
-          >
-            {lang === "es" ? "Seguir" : "Continue"} ▼
-          </button>
+          />
+          <div
+            className="catharsis-warm"
+            style={{
+              opacity: showPhoto ? focus.glow * reveal : 0,
+              left: `${focus.fx}%`,
+              top: `${focus.fy}%`,
+            }}
+          />
         </div>
-      )}
+        {showPhoto && reveal > 0.15 && reveal < 0.95 && (
+          <div className="catharsis-particles" aria-hidden="true">
+            {Array.from({ length: 12 }, (_, i) => (
+                <span key={i} style={{ "--i": i } as CSSProperties} />
+            ))}
+          </div>
+        )}
+      </div>
+      {phase === "silence" && <div className="catharsis-silence" data-testid="catharsis-silence" />}
+      {fading && <div className="catharsis-blackout" data-testid="catharsis-fade" />}
     </div>
   );
 }

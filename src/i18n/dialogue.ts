@@ -4,6 +4,8 @@ export interface DialogueLine {
   speaker: string;
   portrait: string;
   text: string;
+  /** Optional display name override (e.g. Doña Tala instead of Mami). */
+  name?: string;
 }
 
 type Lines = Record<Lang, DialogueLine[]>;

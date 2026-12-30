@@ -16,6 +16,7 @@ import { actorScale, adultHeight, PET_CONTENT_H, type CleanSpriteManifest, type 
 import { store, type ItemId, type MemoryId, type PetId, type RescuerName, type ZoneId } from "../../state/store";
 import { FX_SHEETS } from "../ambient";
 import { SCENE_TEXTURES, sceneFor, type ScenePlacement } from "../sceneCatalog";
+import { preloadCatharsisPhoto } from "../catharsisPhoto";
 
 type Dir = SpriteDir;
 
@@ -199,6 +200,8 @@ export class WorldScene extends Phaser.Scene {
       if (store.data.zone === "apartment") void this.settleRescueHome().then(() => this.dreamBriefing()).then(() => this.returnToHugo());
     });
     void this.maybeEscape();
+    // Resume uninstall/catharsis after a mid-scene reload (create does not call afterZone).
+    void this.resumeUninstallIfNeeded();
     if (new URLSearchParams(window.location.search).get("smoke") === "1") {
       (window as Window & { __SHIGERU_DEBUG?: unknown }).__SHIGERU_DEBUG = {
         state: () => store.data,
@@ -5091,7 +5094,8 @@ export class WorldScene extends Phaser.Scene {
       }
 
       if (!store.hasFlag("nyxCatharsisDone")) {
-        await this.waitOverlay("catharsis", "catharsis:done", { cast: this.catharsisCast() });
+        void preloadCatharsisPhoto();
+        await this.waitOverlay("catharsis", "catharsis:done");
         store.setFlag("nyxCatharsisDone");
       }
 
@@ -5100,39 +5104,6 @@ export class WorldScene extends Phaser.Scene {
     } finally {
       this.storyBusy = false;
     }
-  }
-
-  private catharsisCast(): Array<{ id: string; portrait: string; label: string }> {
-    const lang = store.data.lang;
-    const cast: Array<{ id: string; portrait: string; label: string }> = [];
-    const push = (id: string, portrait: string, label: string) => {
-      if (cast.some((item) => item.id === id)) return;
-      cast.push({ id, portrait: `./game/portraits/${portrait}.png`, label });
-    };
-
-    if (store.hasFlag("rescuerNamed")) {
-      push("rescuer", "rescuer_friendly", store.data.rescuerName || (lang === "es" ? "Ella" : "Her"));
-      if (store.hasFlag("rescued_chispita")) push("chispita", "chispita", "Chispita");
-      if (store.hasFlag("rescued_nube")) push("nube", "nube", "Nube");
-      if (store.hasFlag("rescued_koda")) push("koda", "koda", "Koda");
-    }
-    if (store.hasFlag("hugoTalked") || store.hasFlag("hugo")) push("hugo", "hugo_calm", "Hugo");
-    if (store.hasFlag("ameliaTalked") || store.hasFlag("ameliaEscapeTalked")) push("amelia", "amelia_warm", "Amelia");
-    for (const pet of ACT1_PETS) {
-      if (store.hasFlag(`home_${pet}`) || store.data.pets.includes(pet)) {
-        const label = pet === "tutuke" ? "Tutuke" : pet === "sajani" ? "Sajani" : pet === "isis" ? "Isis" : "Mew";
-        push(pet, pet, label);
-      }
-    }
-    // Friends already met before the date/rave — no date/rave cast here.
-    if (store.hasItem("usb") || store.hasFlag("orsy") || store.data.memories.includes("developer")) push("orsy", "orsy", "Orsy");
-    if (store.hasItem("laser") || store.hasFlag("neih")) push("neih", "neih", "Neih");
-    if (store.hasItem("arrow") || store.hasFlag("dash")) push("dash", "dash", "Dash");
-    if (store.hasFlag("mami") || store.hasFlag("dinnerDone")) push("mami", "mami", "Mami");
-    if (store.hasFlag("dax") || store.hasFlag("daxBird")) push("dax", "dax", "Dax");
-    if (store.hasFlag("sauloLaunched") || store.hasItem("key")) push("saulo", "saulo", "Saulo");
-    if (store.hasItem("churu") || store.hasFlag("pao")) push("pao", "pao", "Paola");
-    return cast;
   }
 
   /** In-world ceremony: archetypes take posts around Nyx and fire converging beams. */
