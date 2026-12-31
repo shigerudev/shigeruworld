@@ -2556,7 +2556,7 @@ export class WorldScene extends Phaser.Scene {
       tutuke: petSpots[0],
       // Isis is below the stage, clearing the view of Dax.
       isis: { x: 855, y: 396 },
-      chispita: petSpots[2],
+      chispita: { x: 630, y: 298 },
       koda: petSpots[3],
       noctis: petSpots[4],
       mew: petSpots[5],
