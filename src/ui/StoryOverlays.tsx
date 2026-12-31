@@ -564,7 +564,7 @@ const BREATH_CYCLES = 3;
 const BREATH_IN_MS = 4000;
 const BREATH_OUT_MS = 6000;
 
-function Breath({ lang, guided, onDone }: { lang: "es" | "en"; guided: boolean; onDone: () => void }) {
+export function Breath({ lang, guided, onDone, guidance }: { lang: "es" | "en"; guided: boolean; onDone: () => void; guidance?: string[] }) {
   const [phase, setPhase] = useState(0);
   const ring = useRef<HTMLDivElement>(null);
   const doneRef = useRef(onDone);
@@ -603,6 +603,15 @@ function Breath({ lang, guided, onDone }: { lang: "es" | "en"; guided: boolean; 
             {phase % 2 === 0 ? (lang === "es" ? "Inhalá…" : "Breathe in…") : (lang === "es" ? "Exhalá…" : "Breathe out…")}
           </div>
           <div className="breath-count">{Math.floor(phase / 2) + 1} / {BREATH_CYCLES}</div>
+        </div>
+      )}
+      {guided && guidance && (
+        <div className="dialogue redemption-breath-guide" data-testid="redemption-breath-guide" data-speaker="hugo" aria-live="polite">
+          <img className="portrait" src="./game/portraits/hugo_calm.png" alt="" />
+          <div className="dialogue-body">
+            <div className="speaker">Hugo</div>
+            <p>{guidance[Math.floor(phase / 2)]}</p>
+          </div>
         </div>
       )}
     </div>

@@ -747,6 +747,18 @@ export const storyLines = {
       line("hugo", "hugo_calm", "Falling doesn't erase the path. Coming back is part of healing, too."),
     ],
   },
+  redemptionBreathing: {
+    es: [
+      line("hugo", "hugo_calm", "Siente tus pies, escucha tu respiración. Estás aquí, ahora."),
+      line("hugo", "hugo_calm", "Deja que el aire salga despacio y suelta la tensión de tus hombros. Aquí no tienes que apurarte."),
+      line("hugo", "hugo_calm", "Una respiración más, a tu ritmo. Estoy aquí contigo, acompañándote de vuelta al presente."),
+    ],
+    en: [
+      line("hugo", "hugo_calm", "Feel your feet, listen to your breathing. You are here, now."),
+      line("hugo", "hugo_calm", "Let the air out slowly and release the tension in your shoulders. There is no need to hurry here."),
+      line("hugo", "hugo_calm", "One more breath, at your own pace. I am here with you, helping you return to the present moment."),
+    ],
+  },
   redemptionNoctis: {
     es: [
       line("noctis", "noctis", "Soy tu Sombra, {player}. Me viste en la pantalla, disfrazada de Nyx. Mírame aquí: no vengo a tragarte, vengo a que me conozcas."),
@@ -785,14 +797,6 @@ export const storyLines = {
     ],
     en: [
       line("rescuer", "rescuer_happy", "You made it. We saved you a place."),
-    ],
-  },
-  happyEndingPets: {
-    es: [
-      line("narrator", "koda", "Koda trina suave, Nube ronronea contra tu pierna y Chispita mueve la cola con fuerza."),
-    ],
-    en: [
-      line("narrator", "koda", "Koda chirps softly, Nube purrs against your leg, and Chispita wags her tail eagerly."),
     ],
   },
 } satisfies Record<string, Pair>;

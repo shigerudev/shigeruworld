@@ -4,8 +4,9 @@ import type { DialogueLine } from "../i18n/dialogue";
 import { storyLines } from "../i18n/story";
 import { uiBgm } from "../audio/uiBgm";
 import { nyxDisplayName, playerDisplayName, store, withNyxName } from "../state/store";
+import { Breath } from "./StoryOverlays";
+import { HappyApartment } from "./HappyApartment";
 
-const TIDY_APARTMENT_BG = "./__cursor/assets/bg_prologue_apartment_night_nophone.png";
 const BROSSNET_PHOTO = "./game/props/brossnet_photo.png";
 
 const SHEETS = {
@@ -34,7 +35,7 @@ const SHEETS = {
 
 type SheetKey = keyof typeof SHEETS;
 
-type AwakenPhase = "black" | "archetypes" | "beams" | "white";
+type AwakenPhase = "black" | "breathing" | "archetypes" | "beams" | "white";
 type HappyPhase = "apartment" | "titlecard" | "photo" | "credits";
 
 function fillTokens(lines: DialogueLine[], lang: "es" | "en"): DialogueLine[] {
@@ -258,6 +259,7 @@ export function RedemptionEnding({
   const [happyPhase, setHappyPhase] = useState<HappyPhase>("apartment");
   const [tick, setTick] = useState(0);
   const [creditsDone, setCreditsDone] = useState(false);
+  const breathDone = useRef<(() => void) | null>(null);
   const onEnterRef = useRef(onEnterWhiteDoor);
   onEnterRef.current = onEnterWhiteDoor;
 
@@ -278,7 +280,20 @@ export function RedemptionEnding({
       setAwakenPhase("black");
       await sleep(700);
       if (!alive) return;
-      await waitDialogue(fillTokens(storyLines.redemptionHugo[lang], lang));
+      await waitDialogue(fillTokens(storyLines.redemptionHugo[lang].slice(0, 1), lang));
+      if (!alive) return;
+
+      store.setUiLock(true);
+      await new Promise<void>((resolve) => {
+        breathDone.current = resolve;
+        setAwakenPhase("breathing");
+      });
+      if (!alive) return;
+      breathDone.current = null;
+      store.setUiLock(false);
+      setAwakenPhase("black");
+
+      await waitDialogue(fillTokens(storyLines.redemptionHugo[lang].slice(1), lang));
       if (!alive) return;
 
       setAwakenPhase("archetypes");
@@ -327,7 +342,8 @@ export function RedemptionEnding({
       if (!alive) return;
       await waitDialogue(fillTokens(storyLines.happyEndingGirl[lang], lang));
       if (!alive) return;
-      await waitDialogue(fillTokens(storyLines.happyEndingPets[lang], lang));
+      // Let the pets move and make their sounds before showing the ending card.
+      await sleep(2200);
       if (!alive) return;
       setHappyPhase("titlecard");
     })();
@@ -405,6 +421,15 @@ export function RedemptionEnding({
           </div>
         )}
 
+        {awakenPhase === "breathing" && (
+          <Breath
+            lang={lang}
+            guided
+            guidance={storyLines.redemptionBreathing[lang].map((item) => item.text)}
+            onDone={() => breathDone.current?.()}
+          />
+        )}
+
         <div className={`redemption-white-wash${showBeams ? " rising" : ""}${isWhite ? " full" : ""}`} aria-hidden />
       </div>
     );
@@ -421,25 +446,7 @@ export function RedemptionEnding({
     >
       {(happyPhase === "apartment" || happyPhase === "titlecard") && (
         <div className="happy-apartment" data-testid="happy-apartment">
-          <img className="happy-apartment-bg" src={TIDY_APARTMENT_BG} alt="" draggable={false} />
-          <div className="happy-apartment-warmth" aria-hidden />
-          <div className="happy-cast">
-            <div className="happy-actor actor-girl">
-              <SpriteStrip sheet="girl" frame={0} size={72} label={girl} />
-            </div>
-            <div className="happy-actor actor-player">
-              <SpriteStrip sheet="player" frame={walkFrame} size={72} label={player} />
-            </div>
-            <div className="happy-actor actor-koda">
-              <SpriteStrip sheet="koda" frame={walkFrame} size={56} label="Koda" />
-            </div>
-            <div className="happy-actor actor-nube">
-              <SpriteStrip sheet="nube" frame={walkFrame} size={56} label="Nube" />
-            </div>
-            <div className="happy-actor actor-chispita">
-              <SpriteStrip sheet="chispita" frame={walkFrame} size={56} label="Chispita" />
-            </div>
-          </div>
+          <HappyApartment player={player} girl={girl} />
 
           {happyPhase === "titlecard" && (
             <div className="happy-title-card" data-testid="happy-title-card">
