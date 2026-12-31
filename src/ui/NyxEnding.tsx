@@ -86,6 +86,37 @@ function playSfx(file: string, volume = 0.45): void {
   void audio.play().catch(() => undefined);
 }
 
+let feedLaugh: HTMLAudioElement | null = null;
+let stopFeedLaughListener: (() => void) | null = null;
+
+function stopFeedLaugh(target?: HTMLAudioElement | null): void {
+  const a = feedLaugh;
+  if (!a || (target && target !== a)) return;
+  feedLaugh = null;
+  a.pause();
+  stopFeedLaughListener?.();
+  stopFeedLaughListener = null;
+}
+
+function playFeedLaugh(): HTMLAudioElement | null {
+  stopFeedLaugh();
+  if (store.data.muted) return null;
+  const a = new Audio("./assets/audio/sfx_evil_laugh.ogg");
+  a.volume = 0.7;
+  feedLaugh = a;
+  stopFeedLaughListener = store.subscribe(() => {
+    if (store.data.muted) stopFeedLaugh(a);
+  });
+  a.addEventListener("ended", () => {
+    if (feedLaugh !== a) return;
+    feedLaugh = null;
+    stopFeedLaughListener?.();
+    stopFeedLaughListener = null;
+  }, { once: true });
+  void a.play().catch(() => stopFeedLaugh(a));
+  return a;
+}
+
 function Sprite({
   sheet,
   dir,
@@ -210,6 +241,7 @@ export function NyxEnding({
   useEffect(() => {
     if (resumeEndcard) return;
     let cancelled = false;
+    let endingLaugh: HTMLAudioElement | null = null;
     const sleep = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms));
     const run = async () => {
       setPhase("blink");
@@ -299,6 +331,8 @@ export function NyxEnding({
       await sleep(400);
       if (cancelled) return;
       setGlitch(0);
+      // The feeding line is the first line of this dialogue in both languages and in the déjà-vu replay.
+      endingLaugh = playFeedLaugh();
       await waitDialogue(pack(storyLines.nyxEndingFeed[lang], lang));
       if (cancelled) return;
 
@@ -353,6 +387,7 @@ export function NyxEnding({
     void run();
     return () => {
       cancelled = true;
+      if (endingLaugh) stopFeedLaugh(endingLaugh);
     };
   }, [lang, resumeEndcard]);
 
