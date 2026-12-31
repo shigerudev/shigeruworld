@@ -169,3 +169,20 @@
   overflow: hidden;
   overflow-wrap: anywhere;
 }
+
+.memory-popup:not(.is-open) .memory-popup-trigger {
+  box-sizing: border-box;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+@media (orientation: portrait) and (max-width: 640px), (max-width: 599px) {
+  .memory-popup.is-open:not(.memory-diary-card) {
+    box-sizing: border-box;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    background: #0b0f14;
+  }
+}

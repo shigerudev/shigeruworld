@@ -150,7 +150,7 @@ export function HauntedTitle({
         },
         {
           speaker: "player",
-          portrait: "player_bad_hollow",
+          portrait: "player_bad_desperate",
           text: lang === "es" ? "Alguien… por favor, ayúdenme." : "Someone… please, help me.",
         },
       ]);

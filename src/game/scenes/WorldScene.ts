@@ -105,6 +105,7 @@ export class WorldScene extends Phaser.Scene {
   /** Scripted camera shot; `fitWidth` is the world width portrait phones must keep visible. */
   private shot: { fitWidth: number; center: () => { x: number; y: number } } | null = null;
   private controlsHidden = false;
+  private whiteControlsSynced = false;
   private introWalking = false;
   private introStopX = 0;
   private introWalkResolve: (() => void) | null = null;
@@ -562,7 +563,15 @@ export class WorldScene extends Phaser.Scene {
       this.touch.y = 0;
       this.touch.action = false;
     }
-    if (hidden === this.controlsHidden) return;
+    if (hidden === this.controlsHidden) {
+      // The recreated world starts unlocked, but touch controls may still be hidden
+      // from the previous scene. Synchronize once when the white portal appears.
+      if (this.whiteThreshold && !this.whiteControlsSynced) {
+        this.whiteControlsSynced = true;
+        bus.emit("controls-hidden", hidden);
+      }
+      return;
+    }
     this.controlsHidden = hidden;
     bus.emit("controls-hidden", hidden);
   }
@@ -5686,6 +5695,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private beginThreshold(white = false): void {
+    this.whiteControlsSynced = false;
     this.threshold = true;
     this.whiteThreshold = white;
     this.children.list.forEach((child) => {

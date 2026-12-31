@@ -1,6 +1,7 @@
 import { createPortal } from "react-dom";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { bus } from "../game/bus";
+import { isPortraitMobile } from "./isPortraitMobile";
 import { memoryCopy, t } from "../i18n/strings";
 import { MEMORY_IDS, store, withNyxName, type Lang, type MemoryId } from "../state/store";
 import { memoryIcon } from "./memoryIcons";
@@ -301,6 +302,19 @@ export function MemoryPopup() {
       if (vw < 600 && isOpen) widths.push(vw - margin * 2, 240);
 
       el.style.maxHeight = "";
+      if (isOpen && (isPortraitMobile(vw, vh) || vw < 600)) {
+        // The expanded card is read intentionally, so give it the viewport instead of
+        // shrinking it to avoid the mobile movement and touch controls.
+        const w = vw - 24;
+        el.style.width = `${w}px`;
+        const natural = el.scrollHeight + (el.offsetHeight - el.clientHeight);
+        const h = Math.min(natural, vh - 24);
+        el.style.left = "12px";
+        el.style.top = `${Math.round((vh - h) / 2)}px`;
+        el.style.maxHeight = `${Math.ceil(h)}px`;
+        el.style.visibility = "";
+        return;
+      }
       let best: { l: number; t: number; w: number; h: number; score: number } | null = null;
       const obstacles = hard;
 
@@ -411,6 +425,10 @@ export function MemoryPopup() {
   const icon = memoryIcon(current.id);
 
   const stop = (event: { stopPropagation: () => void }) => event.stopPropagation();
+  const openCard = () => {
+    setFading(false);
+    setOpened(current.seq);
+  };
 
   return (
     <div
@@ -423,8 +441,17 @@ export function MemoryPopup() {
       onPointerDown={stop}
       onPointerUp={stop}
       onTouchStart={stop}
-      onTouchEnd={stop}
-      onClick={stop}
+      onTouchEnd={(event) => {
+        event.stopPropagation();
+        if (!isOpen) {
+          event.preventDefault();
+          openCard();
+        }
+      }}
+      onClick={(event) => {
+        event.stopPropagation();
+        if (!isOpen && !(event.target as HTMLElement).closest(".memory-popup-trigger")) openCard();
+      }}
       onDoubleClick={stop}
     >
       {isOpen ? (
@@ -434,6 +461,8 @@ export function MemoryPopup() {
           type="button"
           className="memory-popup-trigger"
           data-testid="memory-popup-trigger"
+          aria-haspopup="dialog"
+          aria-expanded={false}
           onClick={(event) => {
             event.stopPropagation();
             event.currentTarget.blur();

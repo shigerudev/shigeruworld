@@ -69,6 +69,8 @@ function pack(lines: DialogueLine[], lang: "es" | "en"): DialogueLine[] {
   return lines.map((line) => ({ ...line, text: fillEnding(line.text, lang) }));
 }
 
+const DISTRESSED_PLAYER_PORTRAITS = new Set(["player_bad_exhausted", "player_bad_hollow", "player_bad_desperate"]);
+
 function waitDialogue(lines: DialogueLine[]): Promise<void> {
   return new Promise((resolve) => {
     const off = bus.on("dialogue:done", () => {
@@ -288,7 +290,7 @@ export function NyxEnding({
       }
 
       setPhase("mapTalk");
-      const mapLines = [...storyLines.nyxEndingMap1[lang]];
+      let mapLines = [...storyLines.nyxEndingMap1[lang]];
       if (dejaVu) {
         mapLines.splice(
           2,
@@ -296,6 +298,17 @@ export function NyxEnding({
           ...storyLines.nyxDejaVuDream[lang],
           ...storyLines.nyxDejaVuButHugo[lang],
           ...storyLines.nyxDejaVuDetail[lang],
+        );
+        mapLines = mapLines.map((line) =>
+          line.speaker === "player" && !DISTRESSED_PLAYER_PORTRAITS.has(line.portrait)
+            ? { ...line, portrait: "player_bad_desperate" }
+            : line,
+        );
+      } else {
+        mapLines = mapLines.map((line) =>
+          line.speaker === "player" && line.portrait === "player"
+            ? { ...line, portrait: "player_bad_hollow" }
+            : line,
         );
       }
       await waitDialogue(pack(mapLines, lang));

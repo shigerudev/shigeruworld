@@ -706,12 +706,12 @@ export const storyLines = {
     ],
   },
   nyxDejaVuDream: {
-    es: [line("player", "player", "¿Un sueño? ¿O un sueño dentro de otro sueño? Ya desperté aquí una vez... y desperté otra vez en el mismo lugar.")],
-    en: [line("player", "player", "A dream? Or a dream within a dream? I already woke up here once... and I woke up in the same place again.")],
+    es: [line("player", "player_bad_desperate", "¿Un sueño? ¿O un sueño dentro de otro sueño? Ya desperté aquí una vez... y desperté otra vez en el mismo lugar.")],
+    en: [line("player", "player_bad_desperate", "A dream? Or a dream within a dream? I already woke up here once... and I woke up in the same place again.")],
   },
   nyxDejaVuButHugo: {
-    es: [line("player", "player", "Pero Hugo... la terapia... {girl}... todos estaban ahí.")],
-    en: [line("player", "player", "But Hugo... therapy... {girl}... everyone was there.")],
+    es: [line("player", "player_bad_hollow", "Pero Hugo... la terapia... {girl}... todos estaban ahí.")],
+    en: [line("player", "player_bad_hollow", "But Hugo... therapy... {girl}... everyone was there.")],
   },
   nyxDejaVuDetail: {
     es: [line("player", "player_bad_exhausted", "Es un déjà vu... pero no se va. Sé lo que viene antes de que pase. Ahora {nyx} va a decir que nadie más estaba aquí.")],
