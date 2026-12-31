@@ -30,11 +30,11 @@ export const dialogues: Record<string, Lines> = {
   hugoMenuLife: {
     es: [
       { speaker: "hugo", portrait: "hugo", text: "Soy Hugo Arias, de Guatemala. Psicólogo con más de 10 años de experiencia, formado en la USAC entre 2010 y 2020." },
-      { speaker: "hugo", portrait: "hugo_think", text: "Después me reinventé: 2 años como Java & AI Developer, con el entrenamiento intensivo de Alura LATAM / Oracle. Hoy soy AI Developer en RedTec.AI." },
+      { speaker: "hugo", portrait: "hugo_think", text: "Después me reinventé: 2 años como Java & AI Developer, con el entrenamiento intensivo de Alura LATAM / Oracle. Hoy soy cofundador de Redtec: creamos agentes de IA para empresas en Latinoamérica." },
     ],
     en: [
       { speaker: "hugo", portrait: "hugo", text: "I'm Hugo Arias, from Guatemala. A psychologist with more than 10 years of experience, trained at USAC from 2010 to 2020." },
-      { speaker: "hugo", portrait: "hugo_think", text: "Then I reinvented myself: 2 years as a Java & AI Developer, through Alura LATAM / Oracle intensive training. Today I'm an AI Developer at RedTec.AI." },
+      { speaker: "hugo", portrait: "hugo_think", text: "Then I reinvented myself: 2 years as a Java & AI Developer, through Alura LATAM / Oracle intensive training. Today I'm a cofounder of Redtec: we build AI agents for businesses in Latin America." },
     ],
   },
   hugoMenuPhilosophy: {
