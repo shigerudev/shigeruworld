@@ -36,7 +36,7 @@ const SHEETS = {
 type SheetKey = keyof typeof SHEETS;
 
 type AwakenPhase = "black" | "breathing" | "archetypes" | "beams" | "white";
-type HappyPhase = "apartment" | "titlecard" | "photo" | "credits";
+type HappyPhase = "apartment" | "kiss" | "titlecard" | "photo" | "credits";
 
 function fillTokens(lines: DialogueLine[], lang: "es" | "en"): DialogueLine[] {
   const player = playerDisplayName(lang);
@@ -257,6 +257,7 @@ export function RedemptionEnding({
   const lang = store.data.lang;
   const [awakenPhase, setAwakenPhase] = useState<AwakenPhase>("black");
   const [happyPhase, setHappyPhase] = useState<HappyPhase>("apartment");
+  const [photoFaded, setPhotoFaded] = useState(false);
   const [tick, setTick] = useState(0);
   const [creditsDone, setCreditsDone] = useState(false);
   const breathDone = useRef<(() => void) | null>(null);
@@ -332,6 +333,7 @@ export function RedemptionEnding({
   useEffect(() => {
     if (mode !== "happy") return;
     let alive = true;
+    let cancelSwell: (() => void) | null = null;
     const sleep = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms));
     store.setFlag("nyxHappyEnding");
     uiBgm.set("nyxAngelic");
@@ -342,14 +344,20 @@ export function RedemptionEnding({
       if (!alive) return;
       await waitDialogue(fillTokens(storyLines.happyEndingGirl[lang], lang));
       if (!alive) return;
-      // Let the pets move and make their sounds before showing the ending card.
-      await sleep(2200);
+      await sleep(350);
+      if (!alive) return;
+      setHappyPhase("kiss");
+      await sleep(700);
+      if (!alive) return;
+      cancelSwell = uiBgm.swell();
+      await sleep(3200);
       if (!alive) return;
       setHappyPhase("titlecard");
     })();
 
     return () => {
       alive = false;
+      cancelSwell?.();
       store.clearFlag("nyxHappyEnding");
       store.setUiLock(false);
     };
@@ -444,9 +452,9 @@ export function RedemptionEnding({
       data-testid="redemption-happy"
       data-phase={happyPhase}
     >
-      {(happyPhase === "apartment" || happyPhase === "titlecard") && (
+      {(happyPhase === "apartment" || happyPhase === "kiss" || happyPhase === "titlecard") && (
         <div className="happy-apartment" data-testid="happy-apartment">
-          <HappyApartment player={player} girl={girl} />
+          <HappyApartment player={player} girl={girl} kissing={happyPhase === "kiss"} />
 
           {happyPhase === "titlecard" && (
             <div className="happy-title-card" data-testid="happy-title-card">
@@ -475,7 +483,13 @@ export function RedemptionEnding({
       {happyPhase === "photo" && (
         <div className="happy-photo-stage" data-testid="happy-brossnet-photo">
           <div className="polaroid-frame photo-cast">
-            <img className="photo-asset" src={BROSSNET_PHOTO} alt="" draggable={false} />
+            <img
+              className={`photo-asset happy-ending-photo${photoFaded ? " faded" : ""}`}
+              src={BROSSNET_PHOTO}
+              alt=""
+              draggable={false}
+              onLoad={() => window.requestAnimationFrame(() => window.requestAnimationFrame(() => setPhotoFaded(true)))}
+            />
             <p data-testid="happy-photo-caption">{photoCaption}</p>
           </div>
           <button

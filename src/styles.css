@@ -2463,3 +2463,60 @@ canvas { image-rendering: pixelated; }
   color: #fff;
   text-shadow: 0 1px 3px #000, 0 0 4px #000;
 }
+
+/* Happy ending kiss and final photograph */
+.happy-kiss-sprite {
+  position: absolute;
+  top: 0;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  transform: scaleX(-1);
+}
+.happy-kiss-hearts {
+  position: absolute;
+  left: 50%;
+  top: -12px;
+  width: 48px;
+  height: 42px;
+  transform: translate(-50%, -100%);
+  pointer-events: none;
+}
+.happy-kiss-heart {
+  display: block;
+  width: 44px;
+  height: 40px;
+  animation: happy-heart-pop 2.3s ease-out both;
+  filter: drop-shadow(0 2px 0 rgba(30, 10, 30, 0.8));
+}
+.happy-kiss-heart.small {
+  position: absolute;
+  left: -30px;
+  top: 18px;
+  width: 22px;
+  height: 20px;
+  animation-delay: 0.18s;
+}
+.happy-kiss-sparkle {
+  position: absolute;
+  left: 57px;
+  top: 12px;
+  width: 5px;
+  height: 5px;
+  background: #fff6b0;
+  box-shadow: 5px 0 #fff6b0, -5px 0 #fff6b0, 0 5px #fff6b0, 0 -5px #fff6b0;
+  animation: happy-heart-pop 2.3s ease-out 0.3s both;
+}
+@keyframes happy-heart-pop {
+  0% { opacity: 0; transform: translateY(10px) scale(0.2); }
+  12% { opacity: 1; transform: translateY(0) scale(1.2); }
+  22% { transform: translateY(-3px) scale(1); }
+  85% { opacity: 1; transform: translateY(-14px) scale(1); }
+  100% { opacity: 0; transform: translateY(-18px) scale(1); }
+}
+.happy-photo-stage img.happy-ending-photo {
+  filter: grayscale(0);
+  transition: filter 3.8s ease-in-out 0.7s;
+}
+.happy-photo-stage img.happy-ending-photo.faded {
+  filter: grayscale(1);
+}

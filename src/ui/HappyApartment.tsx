@@ -105,7 +105,31 @@ function petFrame(p: Pet): number {
   return base + [1, 0, 2, 0][step];
 }
 
-export function HappyApartment({ player, girl }: { player: string; girl: string }) {
+export function HappyApartment({ player, girl, kissing = false }: { player: string; girl: string; kissing?: boolean }) {
+  const [kissTime, setKissTime] = useState(-1);
+
+  useEffect(() => {
+    const image = new Image();
+    image.src = "./assets/sprites_clean/cheek_kiss_sheet.png";
+  }, []);
+
+  useEffect(() => {
+    if (!kissing) {
+      setKissTime(-1);
+      return;
+    }
+    const start = performance.now();
+    setKissTime(0);
+    let raf = 0;
+    const tick = () => {
+      setKissTime(performance.now() - start);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [kissing]);
+
+
   const [view, setView] = useState(() => ({ w: window.innerWidth, h: window.innerHeight }));
   const container = useState(() => ({ current: null as HTMLDivElement | null }))[0];
 
@@ -284,8 +308,58 @@ export function HappyApartment({ player, girl }: { player: string; girl: string 
       <div className="happy-scene-world" style={{ width: W, height: H, transform: `translate(${camera.x}px, ${camera.y}px) scale(${camera.scale})` }}>
         <img className="happy-scene-bg" src={BG} alt="" draggable={false} />
         <div className="happy-apartment-warmth" />
-        {sprite("chica_rescatista", GIRL_X, PAIR_Y, ADULT, 9, "girl", girl)}
-        {sprite("player", PLAYER_X, PAIR_Y, ADULT, 6, "player", player)}
+        {kissing && kissTime >= 750 ? (
+          <div
+            className="happy-scene-actor happy-kiss"
+            data-testid="happy-kiss"
+            data-frame={kissTime < 1150 ? 1 : kissTime < 1550 ? 2 : 3}
+            style={{
+              left: 768,
+              top: PAIR_Y,
+              width: ADULT,
+              height: ADULT,
+              zIndex: PAIR_Y + 4,
+            }}
+          >
+            <div
+              className="happy-kiss-sprite"
+              style={{
+                width: ADULT * 2,
+                height: ADULT,
+                left: ADULT * (0.5 - 75.5 / 64),
+                backgroundImage: 'url("./assets/sprites_clean/cheek_kiss_sheet.png")',
+                backgroundPosition: `${-(kissTime < 1150 ? 1 : kissTime < 1550 ? 2 : 3) * ADULT * 2}px 0`,
+                backgroundSize: `${ADULT * 8}px ${ADULT}px`,
+              }}
+              aria-hidden
+            />
+            {kissTime >= 1550 && (
+              <div className="happy-kiss-hearts" data-testid="happy-kiss-hearts" aria-hidden>
+                <svg className="happy-kiss-heart" viewBox="0 0 11 10" shapeRendering="crispEdges">
+                  <path fill="#ff4fb8" d="M2 1h3v1h1V1h3v1h2v3H10v1H9v1H8v1H7v1H4V8H3V7H2V6H1V5H0V2h2z" />
+                  <path fill="#fff" d="M2 2h2v1H3v1H2z" />
+                </svg>
+                <svg className="happy-kiss-heart small" viewBox="0 0 11 10" shapeRendering="crispEdges">
+                  <path fill="#ff9ed8" d="M2 1h3v1h1V1h3v1h2v3H10v1H9v1H8v1H7v1H4V8H3V7H2V6H1V5H0V2h2z" />
+                </svg>
+                <i className="happy-kiss-sparkle" />
+              </div>
+            )}
+          </div>
+        ) : (
+          <>
+            {sprite(
+              "chica_rescatista",
+              GIRL_X + (kissing && kissTime >= 0 && kissTime < 750 ? 30 * (kissTime / 750) : 0),
+              PAIR_Y,
+              ADULT,
+              kissing && kissTime >= 0 && kissTime < 750 ? [10, 9, 11, 9][Math.floor(kissTime / 130) % 4] : 9,
+              "girl",
+              kissing ? undefined : girl,
+            )}
+            {sprite("player", PLAYER_X, PAIR_Y, ADULT, 6, "player", kissing ? undefined : player)}
+          </>
+        )}
         {pets.map((p) => sprite(p.id, p.x, p.y, 64 * actorScale(p.id, true), petFrame(p), p.id))}
       </div>
     </div>

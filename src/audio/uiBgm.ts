@@ -120,6 +120,24 @@ class UiBgmController {
     this.crossfade(id);
   }
 
+  /** Gentle volume swell for the happy ending kiss. */
+  swell(): () => void {
+    const audio = this.current;
+    if (!audio || this.currentId !== "nyxAngelic" || store.data.muted || audio.paused) return () => undefined;
+    this.enqueueFade(audio, audio.volume, 0.62, false, 1300);
+    const timer = window.setTimeout(() => {
+      if (this.current === audio && this.currentId === "nyxAngelic" && !store.data.muted) {
+        this.enqueueFade(audio, audio.volume, TARGET_VOLUME, false, 1600);
+      }
+    }, 1600);
+    return () => {
+      window.clearTimeout(timer);
+      if (this.current === audio && this.currentId === "nyxAngelic" && !store.data.muted) {
+        this.enqueueFade(audio, audio.volume, TARGET_VOLUME, false, 600);
+      }
+    };
+  }
+
   private audioFor(id: UiBgmId): HTMLAudioElement {
     let audio = this.pool.get(id);
     if (!audio) {
