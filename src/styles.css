@@ -2527,8 +2527,13 @@ canvas { image-rendering: pixelated; }
 .haunt-layer { position: absolute; inset: 0; }
 .haunt-layer.hidden { visibility: hidden; }
 .haunt-normal { pointer-events: none; }
-.haunt-cg { position: absolute; inset: 0; overflow: hidden; container-type: size; }
-.haunt-cg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.haunt-cg { position: absolute; inset: 0; overflow: hidden; container-type: size; background: #0b030f; }
+.haunt-cg img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center;
+  translate: 0 8.5cqh;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 24px);
+  mask-image: linear-gradient(180deg, transparent 0, #000 24px);
+}
 .haunt-shade {
   position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(180deg, rgba(5, 0, 10, 0.55) 0%, rgba(5, 0, 10, 0.05) 28%, rgba(5, 0, 10, 0.1) 55%, rgba(5, 0, 10, 0.72) 100%);
@@ -2617,6 +2622,7 @@ canvas { image-rendering: pixelated; }
     inset: auto;
     left: clamp(calc(100cqw - var(--u) * 1280), calc(50cqw - var(--u) * 617), 0px);
     top: 0;
+    translate: 0 5.5cqh;
     width: calc(var(--u) * 1280);
     height: calc(var(--u) * 800);
     max-width: none;
