@@ -372,6 +372,9 @@ export const speakerName: Record<Lang, Record<string, string>> = {
     noctis: "Noctis",
     byte: "Byte",
     axolux: "Axolux",
+    sheldon: "Sheldon",
+    amy: "Amy",
+    dexter: "Dexter",
   },
   en: {
     hugo: "Hugo",
@@ -401,5 +404,8 @@ export const speakerName: Record<Lang, Record<string, string>> = {
     noctis: "Noctis",
     byte: "Byte",
     axolux: "Axolux",
+    sheldon: "Sheldon",
+    amy: "Amy",
+    dexter: "Dexter",
   },
 };

@@ -2855,6 +2855,323 @@
         "left": [6, 7, 8],
         "right": [9, 10, 11]
       }
-    }
+    },
+      "sheldon": {
+        "file": "/workspace/shigeru-game/assets/sprites_clean/sheldon_sheet.png",
+        "frame_width": 64,
+        "frame_height": 64,
+        "frame_count": 12,
+        "frames": {
+          "down": [
+            0
+          ],
+          "up": [
+            3
+          ],
+          "left": [
+            6
+          ],
+          "right": [
+            9
+          ]
+        },
+        "frame_details": [
+          {
+            "index": 0,
+            "dir": "down",
+            "pose": "idle"
+          },
+          {
+            "index": 3,
+            "dir": "up",
+            "pose": "idle"
+          },
+          {
+            "index": 6,
+            "dir": "left",
+            "pose": "idle"
+          },
+          {
+            "index": 9,
+            "dir": "right",
+            "pose": "idle"
+          },
+          {
+            "index": 1,
+            "dir": "down",
+            "pose": "walk"
+          },
+          {
+            "index": 2,
+            "dir": "down",
+            "pose": "walk"
+          },
+          {
+            "index": 4,
+            "dir": "up",
+            "pose": "walk"
+          },
+          {
+            "index": 5,
+            "dir": "up",
+            "pose": "walk"
+          },
+          {
+            "index": 7,
+            "dir": "left",
+            "pose": "walk"
+          },
+          {
+            "index": 8,
+            "dir": "left",
+            "pose": "walk"
+          },
+          {
+            "index": 10,
+            "dir": "right",
+            "pose": "walk"
+          },
+          {
+            "index": 11,
+            "dir": "right",
+            "pose": "walk"
+          }
+        ],
+        "source_sheet": "derived from mew sheet (pixel edit)",
+        "scale": 0.3718,
+        "layout_in_source": "row_dirs",
+        "walk": {
+          "down": [
+            0,
+            1,
+            2
+          ],
+          "up": [
+            3,
+            4,
+            5
+          ],
+          "left": [
+            6,
+            7,
+            8
+          ],
+          "right": [
+            9,
+            10,
+            11
+          ]
+        }
+      },
+      "amy": {
+        "file": "/workspace/shigeru-game/assets/sprites_clean/amy_sheet.png",
+        "frame_width": 64,
+        "frame_height": 64,
+        "frame_count": 12,
+        "frames": {
+          "down": [
+            0
+          ],
+          "up": [
+            3
+          ],
+          "left": [
+            6
+          ],
+          "right": [
+            9
+          ]
+        },
+        "frame_details": [
+          {
+            "index": 0,
+            "dir": "down",
+            "pose": "idle"
+          },
+          {
+            "index": 3,
+            "dir": "up",
+            "pose": "idle"
+          },
+          {
+            "index": 6,
+            "dir": "left",
+            "pose": "idle"
+          },
+          {
+            "index": 9,
+            "dir": "right",
+            "pose": "idle"
+          },
+          {
+            "index": 1,
+            "dir": "down",
+            "pose": "walk"
+          },
+          {
+            "index": 2,
+            "dir": "down",
+            "pose": "walk"
+          },
+          {
+            "index": 4,
+            "dir": "up",
+            "pose": "walk"
+          },
+          {
+            "index": 5,
+            "dir": "up",
+            "pose": "walk"
+          },
+          {
+            "index": 7,
+            "dir": "left",
+            "pose": "walk"
+          },
+          {
+            "index": 8,
+            "dir": "left",
+            "pose": "walk"
+          },
+          {
+            "index": 10,
+            "dir": "right",
+            "pose": "walk"
+          },
+          {
+            "index": 11,
+            "dir": "right",
+            "pose": "walk"
+          }
+        ],
+        "source_sheet": "derived from nube sheet (pixel edit)",
+        "scale": 0.3694,
+        "layout_in_source": "rescue",
+        "walk": {
+          "down": [
+            1,
+            2
+          ],
+          "up": [
+            4,
+            5
+          ],
+          "left": [
+            7,
+            8
+          ],
+          "right": [
+            10,
+            11
+          ]
+        }
+      },
+      "dexter": {
+        "file": "/workspace/shigeru-game/assets/sprites_clean/dexter_sheet.png",
+        "frame_width": 64,
+        "frame_height": 64,
+        "frame_count": 12,
+        "frames": {
+          "down": [
+            0
+          ],
+          "up": [
+            3
+          ],
+          "left": [
+            6
+          ],
+          "right": [
+            9
+          ]
+        },
+        "frame_details": [
+          {
+            "index": 0,
+            "dir": "down",
+            "pose": "idle"
+          },
+          {
+            "index": 3,
+            "dir": "up",
+            "pose": "idle"
+          },
+          {
+            "index": 6,
+            "dir": "left",
+            "pose": "idle"
+          },
+          {
+            "index": 9,
+            "dir": "right",
+            "pose": "idle"
+          },
+          {
+            "index": 1,
+            "dir": "down",
+            "pose": "walk"
+          },
+          {
+            "index": 2,
+            "dir": "down",
+            "pose": "walk"
+          },
+          {
+            "index": 4,
+            "dir": "up",
+            "pose": "walk"
+          },
+          {
+            "index": 5,
+            "dir": "up",
+            "pose": "walk"
+          },
+          {
+            "index": 7,
+            "dir": "left",
+            "pose": "walk"
+          },
+          {
+            "index": 8,
+            "dir": "left",
+            "pose": "walk"
+          },
+          {
+            "index": 10,
+            "dir": "right",
+            "pose": "walk"
+          },
+          {
+            "index": 11,
+            "dir": "right",
+            "pose": "walk"
+          }
+        ],
+        "source_sheet": "derived from isis sheet (pixel edit)",
+        "scale": 0.3602,
+        "layout_in_source": "row_dirs",
+        "walk": {
+          "down": [
+            0,
+            1,
+            2
+          ],
+          "up": [
+            3,
+            4,
+            5
+          ],
+          "left": [
+            6,
+            7,
+            8
+          ],
+          "right": [
+            9,
+            10,
+            11
+          ]
+        }
+      }
   }
 }

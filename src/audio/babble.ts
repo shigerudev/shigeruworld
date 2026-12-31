@@ -8,6 +8,9 @@ export type BabbleVoice =
   | "nyx"
   | "nyxSuccubus"
   | "cat"
+  | "catSheldon"
+  | "catAmy"
+  | "catDexter"
   | "dog"
   | "bird"
   | "owl"
@@ -45,6 +48,9 @@ export function voiceForSpeaker(speaker: string, portrait?: string): BabbleVoice
   if (FEMALE.has(id)) return "female";
   if (CHILD_MALE.has(id)) return "childMale";
   if (MALE.has(id)) return "male";
+  if (id === "sheldon") return "catSheldon";
+  if (id === "amy") return "catAmy";
+  if (id === "dexter") return "catDexter";
   if (CAT.has(id)) return "cat";
   if (DOG.has(id)) return "dog";
   if (BIRD.has(id)) return "bird";
@@ -76,6 +82,10 @@ const TUNES: Record<BabbleVoice, VoiceTune> = {
   nyx: { kind: "dual", base: 340, spread: 50, dur: 0.055, vol: 0.048, type: "sine", grit: 0.22, dualRatio: 1.01 },
   nyxSuccubus: { kind: "dual", base: 95, spread: 28, dur: 0.07, vol: 0.07, type: "sawtooth", grit: 0.55, dualRatio: 0.97 },
   cat: { kind: "tone", base: 720, spread: 120, dur: 0.035, vol: 0.045, type: "sine" },
+  // Paola & Joshua's cats and Orsy & Neih's cat: same cat blip, slightly different pitch each.
+  catSheldon: { kind: "tone", base: 800, spread: 120, dur: 0.035, vol: 0.045, type: "sine" },
+  catAmy: { kind: "tone", base: 640, spread: 100, dur: 0.04, vol: 0.045, type: "sine" },
+  catDexter: { kind: "tone", base: 560, spread: 90, dur: 0.045, vol: 0.048, type: "sine" },
   dog: { kind: "noise", base: 220, spread: 40, dur: 0.04, vol: 0.05 },
   bird: { kind: "tone", base: 1400, spread: 250, dur: 0.028, vol: 0.04, type: "sine" },
   owl: { kind: "tone", base: 240, spread: 30, dur: 0.08, vol: 0.045, type: "sine" },

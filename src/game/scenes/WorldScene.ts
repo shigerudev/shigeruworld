@@ -622,6 +622,7 @@ export class WorldScene extends Phaser.Scene {
     } else {
       this.setupRaveFloor();
     }
+    this.spawnPaolaCats();
 
     this.prompt = this.add
       .text(0, 0, "[E]", {
@@ -1361,6 +1362,7 @@ export class WorldScene extends Phaser.Scene {
   private solidBodyFor(char: string, kind: "npc" | "pet"): { halfW: number; halfH: number } {
     const scale = this.scaleFor(char);
     if (this.illustratedRoom()) {
+      if (char === "sheldon" || char === "amy" || char === "dexter") return { halfW: Math.round(12 * scale), halfH: Math.round(11 * scale) };
       return kind === "pet"
         ? { halfW: Math.round(12 * scale), halfH: Math.round(11 * scale) }
         : { halfW: Math.round(12 * scale), halfH: Math.round(14 * scale) };
@@ -2472,6 +2474,53 @@ export class WorldScene extends Phaser.Scene {
     return new Promise((resolve) => this.time.delayedCall(duration, () => resolve()));
   }
 
+  /**
+   * Sheldon and Amy, Paola and Joshua's cats: solid, stationary "living props" in Capitol and at the rave.
+   * Spawned as kind "npc" so they stay solid at the rave (rave pets are walk-through talk targets).
+   */
+  private spawnPaolaCats(): void {
+    const scale = this.zone.mapScale ?? 1;
+    let spots: Array<{ id: string; x: number; y: number; facing: Dir }> = [];
+    if (this.zone.id === "capitol") {
+      // Just south of Dash (640, 500) and Paola (900, 510), below the Pump It Up pad (y 360–500).
+      spots = [
+        { id: "sheldon", x: 575, y: 575, facing: "right" },
+        { id: "amy", x: 965, y: 585, facing: "left" },
+      ];
+    } else if (this.zone.id === "brossnet") {
+      // Open floor south of the centre table, between Orsy (300, 500) and Neih (1120, 500).
+      spots = [{ id: "dexter", x: 640, y: 760, facing: "down" }];
+    } else if (this.zone.id === "dream" && this.rave) {
+      // Beside Dash (680, 510) and Paola (800, 510) on the mandala crowd.
+      spots = [
+        { id: "sheldon", x: 612 * scale, y: 520 * scale, facing: "right" },
+        { id: "amy", x: 868 * scale, y: 520 * scale, facing: "left" },
+        // In front of Orsy (625, 535) and Neih (855, 535), south of the crowd.
+        { id: "dexter", x: 740 * scale, y: 585 * scale, facing: "up" },
+      ];
+    }
+    spots.forEach((spot) => {
+      if (this.actors.some((actor) => actor.id === spot.id)) return;
+      this.spawnActor(spot.id, spot.id, spot.x, spot.y, "npc", 0);
+      const actor = this.actors.find((item) => item.id === spot.id);
+      if (!actor) return;
+      actor.wander = 0;
+      actor.facing = spot.facing;
+      actor.sprite.setFrame(this.idleFrame(spot.id, spot.facing));
+    });
+  }
+
+  /** In-place tail/step cycle so the cats read as alive without wandering into paths. */
+  private animatePaolaCat(actor: Actor): void {
+    const key = actor.sprite.texture.key;
+    const frames = this.walkFrames(key, actor.facing);
+    if (frames.length < 2) return;
+    const phase = Math.floor(this.time.now / 420 + (actor.id === "amy" ? 1.5 : actor.id === "dexter" ? 0.7 : 0)) % (frames.length + 1);
+    actor.sprite.anims.stop();
+    actor.sprite.setFrame(phase === frames.length ? frames[0] : frames[phase]);
+    actor.sprite.setDepth(actor.sprite.y);
+  }
+
   private setupRaveFloor(): void {
     const scale = this.zone.mapScale ?? 1;
     // Pets: two staggered rows on the floor below the DJ stairs, ahead of the third-eye rug (y≈348).
@@ -2634,6 +2683,14 @@ export class WorldScene extends Phaser.Scene {
       await this.giveDreamDisc();
       return;
     }
+    if (id === "sheldon" || id === "amy") {
+      await this.say(id === "sheldon" ? storyLines.sheldonCapitol[store.data.lang] : storyLines.amyCapitol[store.data.lang]);
+      return;
+    }
+    if (id === "dexter") {
+      await this.say(storyLines.dexterBrossnet[store.data.lang]);
+      return;
+    }
     if (id === "dash") {
       await this.say(dialogues.dash[store.data.lang]);
       this.grant("philosophy");
@@ -2696,6 +2753,14 @@ export class WorldScene extends Phaser.Scene {
       noctis: storyLines.raveNoctis,
       byte: storyLines.raveByte,
     };
+    if (id === "sheldon" || id === "amy") {
+      await this.say(this.storyText(storyLines.raveCats[store.data.lang]));
+      return;
+    }
+    if (id === "dexter") {
+      await this.say(this.storyText(storyLines.raveDexter[store.data.lang]));
+      return;
+    }
     const pack = lines[id];
     if (pack) {
       await this.say(this.storyText(pack[store.data.lang]));
@@ -3443,6 +3508,14 @@ export class WorldScene extends Phaser.Scene {
 
   private updateStoryActor(actor: Actor, dt: number): void {
     if (!actor.sprite.active) return;
+    if (actor.id === "sheldon" || actor.id === "amy" || actor.id === "dexter") {
+      if (actor.paused || this.talkingTo === actor.id) {
+        actor.sprite.setDepth(actor.sprite.y);
+        return;
+      }
+      this.animatePaolaCat(actor);
+      return;
+    }
     if (this.rave) {
       // Beat advances once in update(); dancers share the same phase.
       this.updateRaveDance(actor, dt);

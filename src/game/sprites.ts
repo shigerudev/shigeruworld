@@ -28,6 +28,9 @@ export const PET_CONTENT_H: Record<string, number> = {
   axolux: 42,
   noctis: 57,
   byte: 57,
+  sheldon: 58,
+  amy: 58,
+  dexter: 58,
 };
 
 export const PET_SCALE: Record<string, number> = {
@@ -41,6 +44,9 @@ export const PET_SCALE: Record<string, number> = {
   axolux: 0.82,
   noctis: 0.62,
   byte: 0.6,
+  sheldon: 0.58,
+  amy: 0.58,
+  dexter: 0.58,
 };
 
 /** Illustrated-room adults are drawn at 3× so they stand about 1.2× a chair. */

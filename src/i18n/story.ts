@@ -575,6 +575,58 @@ export const storyLines = {
     es: [line("byte", "byte", "El USB de Orsy me dio forma. Ahora soy persona entre amigos, no un eco en la máquina.")],
     en: [line("byte", "byte", "Orsy's USB gave me shape. Now I'm a person among friends, not an echo in the machine.")],
   },
+  // Sheldon & Amy, Paola and Joshua's cats (Capitol and rave).
+  sheldonCapitol: {
+    es: [line("sheldon", "sheldon", "¡Miau! ¿Venís a ver a mis humanos? Amy estaba sentada aquí, pero yo le quité el lugar. Jeje.")],
+    en: [line("sheldon", "sheldon", "Meow! Here to see my humans? Amy was sitting right here, but I took her spot. Hehe.")],
+  },
+  amyCapitol: {
+    es: [line("amy", "amy", "Miau… Sheldon me quitó el lugar otra vez. No importa, aquí también se está tranquilo.")],
+    en: [line("amy", "amy", "Meow… Sheldon took my spot again. It's fine, it's peaceful here too.")],
+  },
+  // Dexter, Orsy & Neih's cat, the Instagram superstar (Brossnet and rave).
+  dexterBrossnet: {
+    es: [
+      line("dexter", "dexter", "Miau. Bienvenido a Brossnet. Soy Dexter, la superestrella de Instagram de Orsy y Neih."),
+      line("dexter", "dexter", "¿Me tomás una foto? Mejor ángulo, luz perfecta… ¡listo! Eso va directo a mis historias. #DexterStar"),
+    ],
+    en: [
+      line("dexter", "dexter", "Meow. Welcome to Brossnet. I'm Dexter, Orsy and Neih's Instagram superstar."),
+      line("dexter", "dexter", "Will you take my picture? Best angle, perfect light… done! That goes straight to my stories. #DexterStar"),
+    ],
+  },
+  raveDexter: {
+    es: [
+      line("dexter", "dexter", "Miau. ¿Una foto conmigo? Mis seguidores aman cuando poso bajo estas luces."),
+      line("dexter", "dexter", "Giro la cabeza, miro a la cámara… ¡flash! Perfecto. #RaveDelMundoOnírico #DexterStar"),
+      line("dexter", "dexter", "Sheldon y Amy son adorables, pero esta noche la estrella de Instagram soy yo."),
+      line("dexter", "dexter", "Dale like, dejá un comentario y seguime. Mañana subo la historia."),
+    ],
+    en: [
+      line("dexter", "dexter", "Meow. A photo with me? My followers love it when I pose under these lights."),
+      line("dexter", "dexter", "Turn my head, look at the camera… flash! Perfect. #DreamworldRave #DexterStar"),
+      line("dexter", "dexter", "Sheldon and Amy are adorable, but tonight the Instagram star is me."),
+      line("dexter", "dexter", "Hit like, leave a comment and follow me. I'll post the story tomorrow."),
+    ],
+  },
+  raveCats: {
+    es: [
+      line("sheldon", "sheldon", "¡Miau! ¡Amy, movete! Este cojín ahora es mío."),
+      line("amy", "amy", "Miau… Está bien, Sheldon. Hay espacio para los dos."),
+      line("sheldon", "sheldon", "¡Miau, miau, MIAU! ¡Yo le canto más fuerte a la música que vos!"),
+      line("amy", "amy", "Miau. Cantás muy bonito, Sheldon. Seguí, yo te escucho."),
+      line("sheldon", "sheldon", "¿Y si te pico la cola? ¡Miau!"),
+      line("amy", "amy", "Miau… Picámela si querés. Yo sigo tranquila, mirando las luces."),
+    ],
+    en: [
+      line("sheldon", "sheldon", "Meow! Amy, move over! This cushion is mine now."),
+      line("amy", "amy", "Meow… That's okay, Sheldon. There's room for both of us."),
+      line("sheldon", "sheldon", "Meow, meow, MEOW! I can sing along to the music louder than you!"),
+      line("amy", "amy", "Meow. You sing beautifully, Sheldon. Keep going, I'm listening."),
+      line("sheldon", "sheldon", "What if I poke your tail? Meow!"),
+      line("amy", "amy", "Meow… Poke it if you like. I'll stay calm and watch the lights."),
+    ],
+  },
   nyxEndingMap1: {
     es: [
       line("player", "player", "¿Qué...? ¿Mi apartamento? Hace un momento estaba en la fiesta..."),
