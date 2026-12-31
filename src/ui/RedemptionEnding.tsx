@@ -247,10 +247,13 @@ function buildCredits(lang: "es" | "en", player: string, girl: string): CreditBl
 
 export function RedemptionEnding({
   mode,
+  loopIntro = false,
   onEnterWhiteDoor,
   onTitle,
 }: {
   mode: "awaken" | "happy";
+  /** Déjà-vu loop path: Hugo first explains why it was lived twice. */
+  loopIntro?: boolean;
   onEnterWhiteDoor: () => void;
   onTitle: () => void;
 }) {
@@ -281,6 +284,24 @@ export function RedemptionEnding({
       setAwakenPhase("black");
       await sleep(700);
       if (!alive) return;
+      if (loopIntro) {
+        await waitDialogue(
+          fillTokens(
+            [
+              {
+                speaker: "hugo",
+                portrait: "hugo_calm",
+                text:
+                  lang === "es"
+                    ? "Lo viviste dos veces porque así funciona la trampa: el ciclo se repite hasta que decides romperlo. Y hoy lo rompiste."
+                    : "You lived it twice because that's how the trap works: the cycle repeats until you decide to break it. And today, you broke it.",
+              },
+            ],
+            lang,
+          ),
+        );
+        if (!alive) return;
+      }
       await waitDialogue(fillTokens(storyLines.redemptionHugo[lang].slice(0, 1), lang));
       if (!alive) return;
 
@@ -327,7 +348,7 @@ export function RedemptionEnding({
       store.clearFlag("nyxRedemption");
       store.setUiLock(false);
     };
-  }, [mode, lang]);
+  }, [mode, lang, loopIntro]);
 
   // Mode B: Tidy apartment -> Girl line -> Happy Ending title card -> Brossnet photo -> Scrolling credits
   useEffect(() => {
@@ -389,9 +410,9 @@ export function RedemptionEnding({
         {showArchetypes && (
           <div className="redemption-ceremony" data-testid="redemption-ceremony">
             {showBeams && (
-              <svg className="redemption-beams-svg" viewBox="0 0 600 420" preserveAspectRatio="xMidYMid meet" aria-hidden>
+              <svg className="redemption-beams-svg" viewBox="0 0 600 420" preserveAspectRatio="none" aria-hidden>
                 <defs>
-                  <filter id="beamGlow" x="-40%" y="-40%" width="180%" height="180%">
+                  <filter id="beamGlow" filterUnits="userSpaceOnUse" x="-60" y="-60" width="720" height="540">
                     <feGaussianBlur stdDeviation="6" result="blur" />
                     <feMerge>
                       <feMergeNode in="blur" />
@@ -540,7 +561,9 @@ export function RedemptionEnding({
                     <SpriteStrip
                       key={sp.sheet}
                       sheet={sp.sheet}
-                      frame={walkFrame}
+                      // Amelia's sheet is ordered by direction (0 front, 1 back, 2 left, 3 right, then repeats),
+                      // so cycle only her two front-facing frames (0 and 4).
+                      frame={sp.sheet === "amelia" ? (tick % 2 === 0 ? 0 : 4) : walkFrame}
                       size={56}
                       label={sp.label}
                     />

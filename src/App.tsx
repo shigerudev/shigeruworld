@@ -18,6 +18,8 @@ import { StoryOverlays } from "./ui/StoryOverlays";
 import { RescuerName } from "./ui/RescuerName";
 import { PlayerName } from "./ui/PlayerName";
 import { NyxEnding } from "./ui/NyxEnding";
+import { HauntedTitle } from "./ui/HauntedTitle";
+import { readHaunt, writeHaunt, type HauntState } from "./ui/nyxHaunt";
 import { RedemptionEnding } from "./ui/RedemptionEnding";
 import { RaveLeaveButton } from "./ui/RaveLeaveButton";
 import { MemoryPopup } from "./ui/MemoryPopup";
@@ -59,7 +61,11 @@ export default function App() {
   const [nyxEnding, setNyxEnding] = useState(
     () => store.hasFlag("nyxEnding") || store.hasFlag("nyxEndingDone"),
   );
-  const [redemption, setRedemption] = useState<"awaken" | "happy" | null>(null);
+  const [redemption, setRedemption] = useState<"awaken" | "happy" | null>(() => (readHaunt() === "awaken" ? "awaken" : null));
+  const [haunt, setHaunt] = useState<HauntState | null>(() => readHaunt());
+  /** True once the player pressed Continuar on the haunted title (the déjà-vu replay). */
+  const [hauntReplay, setHauntReplay] = useState(false);
+  const hauntShort = useRef(readHaunt() !== null);
   const [zone, setZone] = useState<ZoneId>(store.data.zone);
   const [rave, setRave] = useState(false);
   const [toast, setToast] = useState<Toast | null>(null);
@@ -100,6 +106,7 @@ export default function App() {
 
   // Title / naming: intro. Prologue owns its own track switch. Main game / ending set elsewhere.
   useEffect(() => {
+    if (haunt && !hauntReplay && !playing) return; // HauntedTitle drives its own music.
     if (redemption) {
       uiBgm.set("nyxAngelic");
       bus.emit("world-bgm-stop");
@@ -123,7 +130,7 @@ export default function App() {
     }
     if (prologue) return; // Prologue drives intro → neglected
     uiBgm.set("intro");
-  }, [playing, prologue, naming, nyxEnding, redemption, store.data.muted]);
+  }, [playing, prologue, naming, nyxEnding, redemption, haunt, hauntReplay, store.data.muted]);
 
   useEffect(() => {
     const offs = [
@@ -278,6 +285,20 @@ export default function App() {
             setPlaying(true);
           }}
         />
+      ) : !playing && (haunt === "title" || haunt === "loop") ? (
+        <HauntedTitle
+          short={hauntShort.current}
+          onContinue={() => {
+            writeHaunt("loop");
+            setHaunt("loop");
+            setHauntReplay(true);
+            store.clearFlag("nyxEndingDone");
+            store.clearFlag("nyxEndingMetal");
+            store.setFlag("nyxEnding");
+            setNyxEnding(true);
+            setPlaying(true);
+          }}
+        />
       ) : !playing ? (
         <TitleScreen onPlay={play} />
       ) : (
@@ -329,6 +350,18 @@ export default function App() {
           )}
           {nyxEnding && (
             <NyxEnding
+              dejaVu={hauntReplay}
+              loopEnd={haunt === "loop"}
+              onWake={() => {
+                writeHaunt("awaken");
+                setHaunt("awaken");
+                store.setUiLock(false);
+                store.clearFlag("nyxEnding");
+                store.clearFlag("nyxEndingDone");
+                store.clearFlag("nyxEndingMetal");
+                setNyxEnding(false);
+                setRedemption("awaken");
+              }}
               onRave={() => {
                 store.setUiLock(false);
                 store.clearFlag("nyxEnding");
@@ -338,7 +371,11 @@ export default function App() {
                 setRedemption("awaken");
               }}
               onTitle={() => {
-                uiBgm.set("intro");
+                // Not the normal title any more: the haunted title takes over.
+                writeHaunt("title");
+                hauntShort.current = false;
+                setHaunt("title");
+                setHauntReplay(false);
                 setNyxEnding(false);
                 setRedemption(null);
                 setPlaying(false);
@@ -348,7 +385,10 @@ export default function App() {
           {redemption && (
             <RedemptionEnding
               mode={redemption}
+              loopIntro={haunt === "awaken"}
               onEnterWhiteDoor={() => {
+                writeHaunt(null);
+                setHaunt(null);
                 store.setUiLock(false);
                 store.setFlag("nyxRedeemed");
                 store.setFlag("nyxWhiteThreshold");

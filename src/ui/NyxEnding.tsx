@@ -5,6 +5,7 @@ import { storyLines } from "../i18n/story";
 import { uiBgm } from "../audio/uiBgm";
 import { nyxDisplayName, playerDisplayName, store } from "../state/store";
 import { isTouchUi } from "./isPortraitMobile";
+import { setDialogueRate } from "./useTypewriter";
 
 const BG = "./__cursor/assets/bg_prologue_apartment_neglected_nophone.png";
 const CG = {
@@ -127,9 +128,23 @@ function Sprite({
   return <div className={`nyx-ending-sprite ${className}`} style={style} aria-hidden />;
 }
 
-export function NyxEnding({ onTitle, onRave }: { onTitle: () => void; onRave: () => void }) {
+export function NyxEnding({
+  onTitle,
+  onRave,
+  onWake,
+  dejaVu = false,
+  loopEnd = false,
+}: {
+  onTitle: () => void;
+  onRave: () => void;
+  onWake?: () => void;
+  /** Replaying the horror scene after "Continuar" on the haunted title. */
+  dejaVu?: boolean;
+  /** The haunted loop is active: the end card offers only "Despertar". */
+  loopEnd?: boolean;
+}) {
   const lang = store.data.lang;
-  const resumeEndcard = store.hasFlag("nyxEndingDone") && !store.hasFlag("nyxEnding");
+  const resumeEndcard = !dejaVu && store.hasFlag("nyxEndingDone") && !store.hasFlag("nyxEnding");
   const [phase, setPhase] = useState<Phase>(resumeEndcard ? "endcard" : "blink");
   const [nyxVisible, setNyxVisible] = useState(0);
   const [phoneGlow, setPhoneGlow] = useState(0);
@@ -176,8 +191,14 @@ export function NyxEnding({ onTitle, onRave }: { onTitle: () => void; onRave: ()
     });
     return () => {
       store.setUiLock(false);
+      setDialogueRate(1);
     };
   }, []);
+
+  useEffect(() => {
+    setDialogueRate(dejaVu ? 1.35 : 1);
+    return () => setDialogueRate(1);
+  }, [dejaVu]);
 
   useEffect(() => {
     // Only pin the in-progress flag once on a live ending mount — never when
@@ -197,6 +218,27 @@ export function NyxEnding({ onTitle, onRave }: { onTitle: () => void; onRave: ()
 
       setPhase("map");
       setPhoneGlow(0);
+      if (dejaVu) {
+        setPlayerBad(true);
+        await sleep(500);
+        if (cancelled) return;
+        await waitDialogue(
+          pack(
+            [
+              {
+                speaker: "player",
+                portrait: "player_bad_desperate",
+                text:
+                  lang === "es"
+                    ? "Espera… esto ya lo viví. Este momento, este cuarto… Me estoy volviendo loco. Tengo mucho miedo."
+                    : "Wait… I've lived this before. This moment, this room… I'm going crazy. I'm so scared.",
+              },
+            ],
+            lang,
+          ),
+        );
+        if (cancelled) return;
+      }
       await sleep(450);
       if (cancelled) return;
       for (let i = 0; i <= 12; i++) {
@@ -468,7 +510,7 @@ export function NyxEnding({ onTitle, onRave }: { onTitle: () => void; onRave: ()
 
   return (
     <div
-      className={`nyx-ending${glitch ? ` glitch-${glitch}` : ""}${phase === "blink" ? " black" : ""}${showStick ? " walk-stick" : ""}`}
+      className={`nyx-ending${glitch ? ` glitch-${glitch}` : ""}${phase === "blink" ? " black" : ""}${showStick ? " walk-stick" : ""}${dejaVu ? " dejavu" : ""}`}
       data-testid="nyx-ending"
       data-phase={phase}
     >
@@ -539,12 +581,46 @@ export function NyxEnding({ onTitle, onRave }: { onTitle: () => void; onRave: ()
               ? "La fiesta era real. Elegir la pantalla otra vez no lo fue."
               : "The party was real. Choosing the screen again was not."}
           </p>
+          {loopEnd ? (
           <button
             type="button"
             className="btn primary"
+            data-testid="nyx-ending-wake"
+            onClick={onWake}
+            autoFocus
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                e.stopPropagation();
+                if (!e.repeat) onWake?.();
+              }
+            }}
+          >
+            {lang === "es" ? "Despertar" : "Wake up"}
+          </button>
+          ) : (
+          <>
+          <button
+            type="button"
+            className="btn primary"
+            data-testid="nyx-ending-title"
+            onClick={onTitle}
+            autoFocus
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                e.stopPropagation();
+                if (!e.repeat) onTitle();
+              }
+            }}
+          >
+            {lang === "es" ? "Volver al título" : "Back to title"}
+          </button>
+          <button
+            type="button"
+            className="btn"
             data-testid="nyx-ending-rave"
             onClick={onRave}
-            autoFocus
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
@@ -555,9 +631,8 @@ export function NyxEnding({ onTitle, onRave }: { onTitle: () => void; onRave: ()
           >
             {lang === "es" ? "Respirar de nuevo" : "Breathe again"}
           </button>
-          <button type="button" className="btn" data-testid="nyx-ending-title" onClick={onTitle}>
-            {lang === "es" ? "Volver al título" : "Back to title"}
-          </button>
+          </>
+          )}
         </div>
       )}
     </div>

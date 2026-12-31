@@ -2520,3 +2520,138 @@ canvas { image-rendering: pixelated; }
 .happy-photo-stage img.happy-ending-photo.faded {
   filter: grayscale(1);
 }
+
+@font-face { font-family: "Pixelify Sans"; src: url("../assets/fonts/PixelifySans.ttf") format("truetype"); font-display: swap; }
+/* —— Nyx haunted title (meta loop) —— */
+.haunt-root { position: absolute; inset: 0; overflow: hidden; background: #050505; z-index: 30; }
+.haunt-layer { position: absolute; inset: 0; }
+.haunt-layer.hidden { visibility: hidden; }
+.haunt-normal { pointer-events: none; }
+.haunt-cg { position: absolute; inset: 0; overflow: hidden; container-type: size; }
+.haunt-cg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.haunt-shade {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(5, 0, 10, 0.55) 0%, rgba(5, 0, 10, 0.05) 28%, rgba(5, 0, 10, 0.1) 55%, rgba(5, 0, 10, 0.72) 100%);
+}
+.haunt-logo {
+  position: absolute; top: max(14px, env(safe-area-inset-top)); left: 0; right: 0;
+  display: flex; justify-content: center; align-items: center; height: clamp(48px, 11vh, 110px);
+  pointer-events: none; z-index: 3;
+}
+.haunt-logo img { height: 100%; width: auto; max-width: 86vw; object-fit: contain; image-rendering: pixelated; filter: drop-shadow(0 0 10px rgba(255, 42, 109, 0.45)); }
+.haunt-logo.glitching img, .haunt-logo.glitching .haunt-logo-text { animation: haunt-logo-jitter 0.12s steps(2) infinite; }
+.haunt-logo-text {
+  position: relative; font-family: "Pixelify Sans", Orbitron, sans-serif; font-weight: 700;
+  color: #fcee0a; letter-spacing: 0.02em; white-space: nowrap; line-height: 1;
+  -webkit-text-stroke: 3px #00e5ff; paint-order: stroke fill;
+  text-shadow: 0 4px 0 #05060f, 4px 0 0 #05060f, -4px 0 0 #05060f, 0 -3px 0 #05060f, 0 0 18px rgba(255, 42, 109, 0.8);
+  max-width: 94vw;
+}
+.haunt-logo-text::before, .haunt-logo-text::after {
+  content: attr(data-text); position: absolute; left: 0; top: 0; width: 100%;
+  -webkit-text-stroke: 0; mix-blend-mode: screen; opacity: 0.8;
+}
+.haunt-logo-text::before { color: #ff2a6d; transform: translate(-3px, 1px); clip-path: inset(0 0 55% 0); }
+.haunt-logo-text::after { color: #00e5ff; transform: translate(3px, -1px); clip-path: inset(50% 0 0 0); }
+@keyframes haunt-logo-jitter {
+  0% { transform: translate(0, 0) skewX(0deg); }
+  50% { transform: translate(2px, -1px) skewX(-6deg); }
+  100% { transform: translate(-2px, 1px) skewX(4deg); }
+}
+.haunt-menu {
+  position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%);
+  display: flex; flex-direction: column; gap: 12px; width: min(320px, 80vw); z-index: 4;
+}
+.haunt-menu .btn { width: 100%; min-height: 48px; }
+.haunt-new { position: relative; overflow: visible; }
+.haunt-new.dissolving { animation: haunt-dissolve 1.5s steps(12) forwards; }
+@keyframes haunt-dissolve {
+  0% { opacity: 1; filter: none; transform: none; }
+  40% { opacity: 0.75; filter: contrast(1.6) hue-rotate(40deg); transform: translate(2px, 0); }
+  100% { opacity: 0; filter: blur(2px) contrast(2); transform: translate(-3px, 6px) scale(1.04); letter-spacing: 0.3em; }
+}
+.haunt-pixels { position: absolute; inset: 0; pointer-events: none; }
+.haunt-pixels i {
+  position: absolute; width: 6px; height: 6px; background: #ff2a6d;
+  left: calc((var(--i) * 37) % 100 * 1%); top: calc((var(--i) * 53) % 100 * 1%);
+  animation: haunt-pixel-fly 1.4s ease-out forwards;
+  animation-delay: calc((var(--i) % 7) * 40ms);
+  opacity: 0;
+}
+.haunt-pixels i:nth-child(3n) { background: #00e5ff; }
+.haunt-pixels i:nth-child(3n + 1) { background: #fcee0a; }
+@keyframes haunt-pixel-fly {
+  0% { opacity: 1; transform: translate(0, 0); }
+  100% { opacity: 0; transform: translate(calc(((var(--i) % 9) - 4) * 14px), calc(30px + (var(--i) % 5) * 16px)); }
+}
+.haunt-tear {
+  position: absolute; inset: 0; pointer-events: none; z-index: 6;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.28) 0 2px, transparent 2px 4px),
+    linear-gradient(90deg, rgba(255, 0, 80, 0.16), transparent 35%, rgba(0, 220, 255, 0.16));
+  animation: haunt-tear 0.22s steps(3) forwards;
+}
+@keyframes haunt-tear {
+  0% { opacity: 0.9; transform: translateX(-6px); }
+  50% { opacity: 0.5; transform: translateX(5px); }
+  100% { opacity: 0; transform: translateX(0); }
+}
+.haunt-scan {
+  position: absolute; inset: 0; pointer-events: none; z-index: 2;
+  background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 3px);
+  animation: haunt-scan 3.2s steps(4) infinite;
+}
+@keyframes haunt-scan { 0%, 88%, 100% { opacity: 0.55; } 90% { opacity: 0.9; } 94% { opacity: 0.35; } }
+.haunt-tools { z-index: 8; }
+.haunt-root .dialogue { z-index: 9; }
+.haunt-root .dialogue[data-speaker="player"] { animation: haunt-tremble 0.09s steps(2) infinite; }
+.haunt-root .dialogue[data-speaker="player"] p { font-size: 15px; }
+@keyframes haunt-tremble {
+  0% { transform: translate(calc(-50% + 0.6px), 0.4px); }
+  50% { transform: translate(calc(-50% - 0.7px), -0.3px); }
+  100% { transform: translate(calc(-50% + 0.3px), 0.5px); }
+}
+@media (orientation: portrait) and (max-width: 640px) {
+  .haunt-cg img {
+    --u: max(100cqw / 1280, 100cqh / 800);
+    inset: auto;
+    left: clamp(calc(100cqw - var(--u) * 1280), calc(50cqw - var(--u) * 617), 0px);
+    top: 0;
+    width: calc(var(--u) * 1280);
+    height: calc(var(--u) * 800);
+    max-width: none;
+  }
+  .haunt-menu { top: 42%; }
+}
+/* Déjà-vu replay: extra glitch / chromatic flicker. */
+.nyx-ending.dejavu::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 6;
+  background: linear-gradient(90deg, rgba(255, 0, 70, 0.10), transparent 40%, rgba(0, 220, 255, 0.10));
+  mix-blend-mode: screen;
+  animation: dejavu-flicker 2.6s steps(1) infinite;
+}
+.nyx-ending.dejavu .nyx-ending-cg img, .nyx-ending.dejavu .nyx-ending-bg { animation: dejavu-chroma 3.1s steps(1) infinite; }
+@keyframes dejavu-flicker {
+  0%, 100% { opacity: 0; transform: translateX(0); }
+  41% { opacity: 0; }
+  42% { opacity: 1; transform: translateX(-4px); }
+  44% { opacity: 0.3; }
+  45% { opacity: 0.9; transform: translateX(3px); }
+  47% { opacity: 0; }
+  78% { opacity: 0; }
+  79% { opacity: 0.8; transform: translateX(2px); }
+  81% { opacity: 0; }
+}
+@keyframes dejavu-chroma {
+  0%, 100% { filter: none; }
+  60% { filter: none; }
+  61% { filter: contrast(1.2) saturate(1.4) hue-rotate(-10deg); }
+  63% { filter: none; }
+  64% { filter: contrast(1.1) hue-rotate(8deg); }
+  66% { filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .haunt-logo.glitching img, .haunt-logo.glitching .haunt-logo-text, .haunt-tear, .haunt-scan,
+  .haunt-root .dialogue[data-speaker="player"], .nyx-ending.dejavu::after,
+  .nyx-ending.dejavu .nyx-ending-cg img, .nyx-ending.dejavu .nyx-ending-bg { animation: none; }
+}
