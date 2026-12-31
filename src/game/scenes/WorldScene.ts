@@ -3721,9 +3721,10 @@ export class WorldScene extends Phaser.Scene {
 
   private updateStoryActor(actor: Actor, dt: number): void {
     if (!actor.sprite.active) return;
-    // Friends' cats wander in a small area (also at the rave, instead of the dance loop).
+    // Friends' cats dance with the other pets at the rave and wander elsewhere.
     if (actor.id === "sheldon" || actor.id === "amy" || actor.id === "dexter") {
-      this.updateActor(actor, dt);
+      if (this.rave) this.updateRaveDance(actor, dt);
+      else this.updateActor(actor, dt);
       return;
     }
     if (this.rave) {
@@ -3750,12 +3751,15 @@ export class WorldScene extends Phaser.Scene {
 
   private updateRaveDance(actor: Actor, dt: number): void {
     if (!actor.sprite.visible || actor.id === "dax") return;
+    // Friend cats keep their NPC kind (and no collision) but use the pets' choreography.
+    const dancesAsPet =
+      actor.kind === "pet" || actor.id === "sheldon" || actor.id === "amy" || actor.id === "dexter";
     // Hold still while the player talks to this dancer, then resume on resumeActors().
     if (actor.paused || this.talkingTo === actor.id) {
       actor.sprite.x = actor.homeX;
       actor.sprite.y = actor.homeY;
       actor.sprite.anims.stop();
-      if (actor.kind === "pet") {
+      if (dancesAsPet) {
         actor.sprite.setFrame(this.idleFrame(actor.sprite.texture.key, actor.facing));
       } else {
         const danceKey = this.raveDanceKey(actor.id);
@@ -3770,7 +3774,7 @@ export class WorldScene extends Phaser.Scene {
     }
     const step = this.raveDanceFrame();
     const sway = step === 1 || step === 2 ? RAVE_PET_SWAY : -RAVE_PET_SWAY;
-    if (actor.kind === "pet") {
+    if (dancesAsPet) {
       const targetX = actor.homeX + sway;
       const dx = targetX - actor.sprite.x;
       actor.facing = dx >= 0 ? "right" : "left";
