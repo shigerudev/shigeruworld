@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { bus } from "../game/bus";
 import { memoryCopy, t } from "../i18n/strings";
@@ -87,6 +88,131 @@ function modalOpen(): boolean {
 
 function intersects(a: Box, b: Box): boolean {
   return a.l < b.r && a.r > b.l && a.t < b.b && a.b > b.t;
+}
+
+function MemoryCard({ id, lang, onClose, modal = false }: { id: MemoryId; lang: Lang; onClose: () => void; modal?: boolean }) {
+  const copy = memoryCopy[lang][id];
+  const more = MORE[lang][id];
+  const icon = "./game/icons/" + ICONS[id] + ".png";
+  return (
+        <section className="memory-popup-card" role="dialog" aria-modal={modal} aria-label={copy.title} data-testid="memory-popup-card">
+          <header>
+            <img src={icon} alt="" draggable={false} />
+            <div>
+              <span className="memory-popup-kicker">{t(lang, "toastMemory")}</span>
+              <h2>{copy.title}</h2>
+            </div>
+            <button
+              type="button"
+              className="memory-popup-close"
+              data-testid="memory-popup-close"
+              aria-label={t(lang, "close")}
+              title={t(lang, "close")}
+              onClick={(event) => {
+                event.stopPropagation();
+                onClose();
+              }}
+            >
+              ✕
+            </button>
+          </header>
+          <p>{withNyxName(copy.body)}</p>
+          {id === "pumpitup" && (
+            <a
+              className="memory-pump-link"
+              data-testid="memory-pump-link"
+              href="https://www.instagram.com/reel/DfeJnNgtFGX/"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(event) => event.stopPropagation()}
+              onKeyDown={(event) => event.stopPropagation()}
+            >
+              {lang === "es"
+                ? "Ver a Joshua y Pao con el campeón mundial de PIU, Fefemz"
+                : "Watch Joshua and Pao with PIU world champion Fefemz"} ↗
+            </a>
+          )}
+          {more && (
+            <div className="memory-popup-more">
+              <strong>{lang === "es" ? "Más sobre Hugo" : "More about Hugo"}</strong>
+              <p>{more}</p>
+            </div>
+          )}
+        </section>
+  );
+}
+
+export function DiaryMemoryCard({ id, onClose }: { id: MemoryId; onClose: () => void }) {
+  const lang = store.data.lang;
+  const ref = useRef<HTMLDivElement>(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+
+  useEffect(() => {
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const focusables = () =>
+      Array.from(ref.current?.querySelectorAll<HTMLElement>("button, a[href]") ?? []);
+    focusables()[0]?.focus({ preventScroll: true });
+
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target;
+      if ((event.key === "Enter" || event.key === " ") && target instanceof HTMLElement &&
+          ref.current?.contains(target) && target.matches("button, a[href]")) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (!event.repeat) target.click();
+        return;
+      }
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        closeRef.current();
+      } else if (event.key === "Tab") {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        const items = focusables();
+        if (!items.length) return;
+        const index = items.indexOf(document.activeElement as HTMLElement);
+        const next = event.shiftKey
+          ? (index <= 0 ? items.length - 1 : index - 1)
+          : (index + 1) % items.length;
+        items[next].focus();
+      }
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => {
+      window.removeEventListener("keydown", onKey, true);
+      if (previous?.isConnected) previous.focus({ preventScroll: true });
+    };
+  }, []);
+
+  const stop = (event: { stopPropagation: () => void }) => event.stopPropagation();
+  const container = document.querySelector(".app") ?? document.body;
+  return createPortal(
+    <div
+      className="memory-diary-overlay"
+      data-testid="memory-diary-overlay"
+      onPointerDown={stop}
+      onPointerUp={stop}
+      onTouchStart={stop}
+      onTouchEnd={stop}
+      onDoubleClick={stop}
+      onClick={(event) => {
+        event.stopPropagation();
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <div
+        ref={ref}
+        className="memory-popup is-open memory-diary-card"
+        data-testid="memory-diary-card"
+        data-memory={id}
+      >
+        <MemoryCard id={id} lang={lang} onClose={onClose} modal />
+      </div>
+    </div>,
+    container,
+  );
 }
 
 export function MemoryPopup() {
@@ -290,7 +416,6 @@ export function MemoryPopup() {
   if (!current) return null;
   const lang = store.data.lang;
   const copy = memoryCopy[lang][current.id];
-  const more = MORE[lang][current.id];
   const icon = `./game/icons/${ICONS[current.id]}.png`;
 
   const stop = (event: { stopPropagation: () => void }) => event.stopPropagation();
@@ -311,50 +436,7 @@ export function MemoryPopup() {
       onDoubleClick={stop}
     >
       {isOpen ? (
-        <section className="memory-popup-card" role="dialog" aria-modal="false" aria-label={copy.title} data-testid="memory-popup-card">
-          <header>
-            <img src={icon} alt="" draggable={false} />
-            <div>
-              <span className="memory-popup-kicker">{t(lang, "toastMemory")}</span>
-              <h2>{copy.title}</h2>
-            </div>
-            <button
-              type="button"
-              className="memory-popup-close"
-              data-testid="memory-popup-close"
-              aria-label={t(lang, "close")}
-              title={t(lang, "close")}
-              onClick={(event) => {
-                event.stopPropagation();
-                dismiss(current.seq);
-              }}
-            >
-              ✕
-            </button>
-          </header>
-          <p>{withNyxName(copy.body)}</p>
-          {current.id === "pumpitup" && (
-            <a
-              className="memory-pump-link"
-              data-testid="memory-pump-link"
-              href="https://www.instagram.com/reel/DfeJnNgtFGX/"
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(event) => event.stopPropagation()}
-              onKeyDown={(event) => event.stopPropagation()}
-            >
-              {lang === "es"
-                ? "Ver a Joshua y Pao con el campeón mundial de PIU, Fefemz"
-                : "Watch Joshua and Pao with PIU world champion Fefemz"} ↗
-            </a>
-          )}
-          {more && (
-            <div className="memory-popup-more">
-              <strong>{lang === "es" ? "Más sobre Hugo" : "More about Hugo"}</strong>
-              <p>{more}</p>
-            </div>
-          )}
-        </section>
+        <MemoryCard id={current.id} lang={lang} onClose={() => dismiss(current.seq)} />
       ) : (
         <button
           type="button"

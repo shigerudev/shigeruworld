@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { GEAR_TOUR_ORDER, gearTourCopy, type AgentId, type GearTabId } from "../i18n/gearGuide";
 import { agentLinks, storyHint } from "../i18n/story";
 import { itemCopy, memoryCopy, petCopy, speakerName, t } from "../i18n/strings";
-import { ITEM_IDS, MEMORY_IDS, PET_IDS, store, withNyxName } from "../state/store";
+import { ITEM_IDS, MEMORY_IDS, PET_IDS, store, withNyxName, type MemoryId } from "../state/store";
+import { DiaryMemoryCard } from "./MemoryPopup";
 
 const AGENTS = ["sentinell", "ataraxia", "aura", "kaikei"] as const;
 const TABS = ["agents", "radar", "journal", "bag"] as const;
@@ -25,6 +26,7 @@ export function ShigeruGear({ onClose, tour = false, onTourDone, focusTab, focus
   const [agent, setAgent] = useState<AgentId>(focusAgent ?? "sentinell");
   const [tourStep, setTourStep] = useState(0);
   const [tourActive, setTourActive] = useState(tour);
+  const [diaryMemory, setDiaryMemory] = useState<MemoryId | null>(null);
   const hint = useMemo(() => {
     if (tipOverride) return withNyxName(tipOverride);
     return withNyxName(storyHint(lang, agent, store.data.flags, store.data.items, store.isFollowedPet("mew") ? "mew" : store.data.following));
@@ -72,6 +74,40 @@ export function ShigeruGear({ onClose, tour = false, onTourDone, focusTab, focus
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [tourActive, tourStep]);
+
+  // Tab normally toggles the Gear; within the journal it moves between unlocked memories.
+  useEffect(() => {
+    if (tab !== "journal" || tourActive || diaryMemory) return;
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      if ((event.key === "Enter" || event.key === " ") && target instanceof HTMLElement &&
+          target.closest('[data-testid="gear-journal"]') && target.matches("button.memory-diary-more, a[href]")) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        if (!event.repeat) target.click();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const inJournal = target.closest('[data-testid="gear-journal"]') !== null;
+      const onJournalTab = target.closest('[data-testid="gear-tab-journal"]') !== null;
+      if (!inJournal && !onJournalTab) return;
+      const journal = document.querySelector('[data-testid="gear-journal"]');
+      if (!journal) return;
+      const items = Array.from(journal.querySelectorAll<HTMLElement>("button, a[href]"));
+      const journalTab = document.querySelector<HTMLElement>('[data-testid="gear-tab-journal"]');
+      if (journalTab) items.unshift(journalTab);
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      const index = items.indexOf(target as HTMLElement);
+      const next = index < 0
+        ? (event.shiftKey ? items.length - 1 : 0)
+        : (index + (event.shiftKey ? -1 : 1) + items.length) % items.length;
+      items[next].focus();
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [tab, tourActive, diaryMemory]);
 
   const tourTab = GEAR_TOUR_ORDER[tourStep];
 
@@ -175,7 +211,14 @@ export function ShigeruGear({ onClose, tour = false, onTourDone, focusTab, focus
                         "memory_pumpitup",
                       ][index];
                       return (
-                        <article key={memory} className={open ? "memory open" : "memory"}>
+                        <article
+                          key={memory}
+                          className={open ? "memory open memory-reopenable" : "memory"}
+                          onClick={open && !tourActive ? (event) => {
+                            event.currentTarget.querySelector<HTMLElement>(".memory-diary-more")?.focus({ preventScroll: true });
+                            setDiaryMemory(memory);
+                          } : undefined}
+                        >
                           <img src={`./game/icons/${badge}.png`} alt="" />
                           <div>
                             <strong>{open ? memoryCopy[lang][memory].title : t(lang, "journalLocked")}</strong>
@@ -195,6 +238,17 @@ export function ShigeruGear({ onClose, tour = false, onTourDone, focusTab, focus
                 : "Watch Joshua and Pao with PIU world champion Fefemz"} ↗
             </a>
           )}
+                            {open && !tourActive && (
+                              <button
+                                type="button"
+                                className="memory-diary-more"
+                                data-testid={"diary-memory-" + memory}
+                                aria-haspopup="dialog"
+                                aria-label={(lang === "es" ? "ver más" : "more") + ": " + memoryCopy[lang][memory].title}
+                              >
+                                {lang === "es" ? "ver más" : "more"} ›
+                              </button>
+                            )}
                           </div>
                         </article>
                       );
@@ -234,6 +288,9 @@ export function ShigeruGear({ onClose, tour = false, onTourDone, focusTab, focus
           )}
         </div>
       </div>
+      {diaryMemory && store.data.memories.includes(diaryMemory) && (
+        <DiaryMemoryCard id={diaryMemory} onClose={() => setDiaryMemory(null)} />
+      )}
     </div>
   );
 }
