@@ -174,137 +174,169 @@ export function t(lang: Lang, key: string): string {
   return dictionaries[lang][key] ?? dictionaries.es[key] ?? key;
 }
 
-export const memoryCopy: Record<Lang, Record<MemoryId, { title: string; body: string }>> = {
+export const memoryCopy: Record<Lang, Record<MemoryId, { title: string; body: string; teaser: string }>> = {
   es: {
     identity: {
       title: "Hugo Arias, Shigeru",
       body: "Hugo Arias, conocido como Shigeru, es de Guatemala. Recibe a quien llega con calma, humor y una curiosidad enorme por las personas.",
+      teaser: "Conocido como Shigeru, es de Guatemala y siente una gran curiosidad por las personas.",
     },
     psychologist: {
       title: "Psicólogo, 10+ años",
       body: "Estudió y ejerció psicología con más de 10 años de experiencia, formado en la USAC entre 2010 y 2020. Escucha antes de construir.",
+      teaser: "Psicólogo con más de 10 años de experiencia, formado en la USAC.",
     },
     developer: {
       title: "Java, IA y RedTec.AI",
       body: "Lleva 2 años como Java & AI Developer. Se formó en el entrenamiento intensivo de Alura LATAM / Oracle y hoy es AI Developer en RedTec.AI.",
+      teaser: "Lleva 2 años como Java & AI Developer y hoy trabaja como AI Developer en RedTec.AI.",
     },
     philosophy: {
       title: "Alma humana, rigor técnico",
       body: "Su brújula: “Building software with human soul and technical rigor”. Es arquitecto y orquestador de software con IA, UX guiada por psicología, Spec-Driven Development y Human-in-the-Loop.",
+      teaser: "Su brújula: “Building software with human soul and technical rigor”.",
     },
     sentinell: {
       title: "Sentinell",
       body: "1er lugar, Grok Bot Guatemala Hackathon. Analista de seguridad Linux self-hosted con Rust, TypeScript, React, MCP y revisión humana.",
+      teaser: "1er lugar, Grok Bot Guatemala Hackathon. Analista de seguridad Linux self-hosted.",
     },
     aura: {
       title: "Aura Engine",
       body: "Ganador en Guatemala, The Next Craft Hackathon. Motor de inteligencia competitiva y contra-narrativa con IA.",
+      teaser: "Motor de inteligencia competitiva y contra-narrativa con IA.",
     },
     churn: {
       title: "Churn Alert",
       body: "Finalista, Hackathon Oracle / Alura LATAM / NoCountry 2026. Predicción de retención con Java/Spring Boot, Python y React.",
+      teaser: "Predicción de retención con Java/Spring Boot, Python y React.",
     },
     cuchulink: {
       title: "Cuchulink",
       body: "1er lugar, ETHVolcano Hackathon. Digitaliza los cuchubales guatemaltecos para la inclusión financiera comunitaria.",
+      teaser: "1er lugar, ETHVolcano Hackathon. Digitaliza los cuchubales guatemaltecos.",
     },
     trustlink: {
       title: "TrustLink",
       body: "3er lugar, ETHGuatemala Buildathon. Verificación de documentos con blockchain y pruebas de conocimiento cero.",
+      teaser: "Verificación de documentos con blockchain y pruebas de conocimiento cero.",
     },
     kaikei: {
       title: "Kaikei",
       body: "Plataforma auditable de consolidación de presupuestos grupales + MCP, presentada en Open2 Build & Pitch.",
+      teaser: "Plataforma auditable de consolidación de presupuestos grupales + MCP.",
     },
     sos: {
       title: "SOS y Dejavu",
       body: "SOS: Save Our Souls, Global Game Jam 2025, un juego narrativo introspectivo en Unity/C#. También impulsa Dejavu Game Studio.",
+      teaser: "Un juego narrativo introspectivo en Unity/C# de la Global Game Jam 2025.",
     },
     ataraxia: {
       title: "Ataraxia y el tercer ojo",
       body: "Psicología Trascendental y Ataraxia unen arquetipos junguianos, empatía clínica e HITL. En este mundo, Hugo abre su mente con el poder del tercer ojo.",
+      teaser: "En este mundo, Hugo abre su mente con el poder del tercer ojo.",
     },
     futbol: {
       title: "La cancha de Hugo",
       body: "No todos los héroes patean balones. Mientras Yonathan corría tras la pelota, Hugo encontró su cancha en las pantallas, los libros y la magia.",
+      teaser: "Hugo encontró su cancha en las pantallas, los libros y la magia.",
     },
     gameboy: {
       title: "El legendario RED",
       body: "Este Game Boy es una pieza de colección. Adentro vive una partida de Pokémon de 1ª generación con los 151 Pokémon atrapados, stats al máximo y más de 500 horas de juego, guardada a nombre de RED. Fue su primera maestría de vida: armar equipos, anticipar al rival y orquestar cada movimiento. Treinta años después, esa misma estrategia orquesta agentes de IA. Es la prueba de que su niño interior fue, y sigue siendo, muy feliz.",
+      teaser: "Un Game Boy de colección con los 151 Pokémon y más de 500 horas de juego.",
     },
     clubnintendo: {
       title: "Club Nintendo",
       body: "Antes de internet, la revista Club Nintendo era la única forma de aprender trucos, descubrir consolas y accesorios y enterarte de los próximos juegos. Hugo las guardaba como tesoros. Un gamer de corazón: por eso este mundo está hecho con pasión y esmero, potenciado por IA.",
+      teaser: "Hugo guardaba las revistas Club Nintendo como tesoros.",
     },
     pumpitup: {
       title: "Pump It Up: donde empezó todo",
       body: "Sobre estas flechas Hugo conoció a sus mejores amigos. Nunca va a olvidar las capiusadas de Orsy ni su entrenamiento Saiyajin en Capitol, sudando canción tras canción. Aquí empezaron muchas historias, incluida la historia de amor de Dash y Pao. Y su admiración por Joshua y Pao no tiene límites: representaron a Guatemala en el B1g One 2026.",
+      teaser: "Sobre estas flechas Hugo conoció a sus mejores amigos.",
     },
   },
   en: {
     identity: {
       title: "Hugo Arias, Shigeru",
       body: "Hugo Arias, known as Shigeru, is from Guatemala. He welcomes visitors with calm, humor, and a huge curiosity about people.",
+      teaser: "Known as Shigeru, he is from Guatemala and has a huge curiosity about people.",
     },
     psychologist: {
       title: "Psychologist, 10+ years",
       body: "He studied and practiced psychology for more than 10 years, trained at USAC from 2010 to 2020. He listens before he builds.",
+      teaser: "A psychologist trained at USAC, with more than 10 years of experience.",
     },
     developer: {
       title: "Java, AI, and RedTec.AI",
       body: "He has spent 2 years as a Java & AI Developer. He trained intensively with Alura LATAM / Oracle and now works as an AI Developer at RedTec.AI.",
+      teaser: "A Java & AI Developer for 2 years, he now works as an AI Developer at RedTec.AI.",
     },
     philosophy: {
       title: "Human soul, technical rigor",
       body: "His compass: “Building software with human soul and technical rigor.” He is an AI software architect and orchestrator, with psychology-driven UX, Spec-Driven Development, and Human-in-the-Loop.",
+      teaser: "His compass: “Building software with human soul and technical rigor.”",
     },
     sentinell: {
       title: "Sentinell",
       body: "1st Place, Grok Bot Guatemala Hackathon. A self-hosted Linux security analyst with Rust, TypeScript, React, MCP, and human review.",
+      teaser: "1st Place, Grok Bot Guatemala Hackathon. A self-hosted Linux security analyst.",
     },
     aura: {
       title: "Aura Engine",
       body: "Winner in Guatemala, The Next Craft Hackathon. A competitive intelligence and counter-narrative AI engine.",
+      teaser: "A competitive intelligence and counter-narrative AI engine.",
     },
     churn: {
       title: "Churn Alert",
       body: "Finalist, Hackathon Oracle / Alura LATAM / NoCountry 2026. Retention prediction with Java/Spring Boot, Python, and React.",
+      teaser: "Retention prediction with Java/Spring Boot, Python, and React.",
     },
     cuchulink: {
       title: "Cuchulink",
       body: "1st Place, ETHVolcano Hackathon. Digitalizing Guatemalan cuchubales for community financial inclusion.",
+      teaser: "1st Place, ETHVolcano Hackathon. Digitalizing Guatemalan cuchubales.",
     },
     trustlink: {
       title: "TrustLink",
       body: "3rd Place, ETHGuatemala Buildathon. Document verification with blockchain and zero-knowledge proofs.",
+      teaser: "Document verification with blockchain and zero-knowledge proofs.",
     },
     kaikei: {
       title: "Kaikei",
       body: "An auditable group budget consolidation platform + MCP, presented at Open2 Build & Pitch.",
+      teaser: "An auditable group budget consolidation platform + MCP.",
     },
     sos: {
       title: "SOS and Dejavu",
       body: "SOS: Save Our Souls, Global Game Jam 2025, an introspective narrative game in Unity/C#. He also drives Dejavu Game Studio.",
+      teaser: "SOS: an introspective narrative game in Unity/C#. He also drives Dejavu Game Studio.",
     },
     ataraxia: {
       title: "Ataraxia and the third eye",
       body: "Psicología Trascendental and Ataraxia join Jungian archetypes, clinical empathy, and HITL. In this world, Hugo opens his mind with the third-eye power.",
+      teaser: "In this world, Hugo opens his mind with the third-eye power.",
     },
     futbol: {
       title: "Hugo's Playing Field",
       body: "Not every hero kicks a ball. While Yonathan ran after the soccer ball, Hugo found his own playing field in screens, books, and magic.",
+      teaser: "Hugo found his own playing field in screens, books, and magic.",
     },
     gameboy: {
       title: "The Legendary RED",
       body: "This Game Boy is a collector's piece. Inside is a first-generation Pokémon save with all 151 Pokémon caught, maxed-out stats, and more than 500 hours of play, saved under the name RED. It was his first mastery in life: building teams, anticipating his opponent, and orchestrating every move. Thirty years later, that same strategy orchestrates AI agents. It is proof that his inner child was, and still is, very happy.",
+      teaser: "A collector's Game Boy with all 151 Pokémon and more than 500 hours of play.",
     },
     clubnintendo: {
       title: "Club Nintendo",
       body: "Before the internet, Club Nintendo magazine was the only way to learn cheat codes, discover consoles and accessories, and hear about upcoming games. Hugo kept these issues like treasures. He's a gamer at heart: that's why this world was made with passion and care, powered by AI.",
+      teaser: "Hugo kept his Club Nintendo magazine issues like treasures.",
     },
     pumpitup: {
       title: "Pump It Up: Where It All Began",
       body: "On these arrows Hugo met his best friends. He'll never forget Orsy's 'capiusadas' or his Saiyan training at Capitol, sweating song after song. Many stories began here, including Dash and Pao's love story. And his admiration for Joshua and Pao knows no limits: they represented Guatemala at B1g One 2026.",
+      teaser: "On these arrows Hugo met his best friends.",
     },
   },
 };

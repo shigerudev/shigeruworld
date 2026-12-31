@@ -42,7 +42,7 @@ const MODALS = [
   ".player-name", ".rescuer-name",
 ].join(",");
 
-const VISIBLE_MS = 5000;
+const VISIBLE_MS = 7000;
 const FADE_MS = 700;
 
 interface Box { l: number; t: number; r: number; b: number }
@@ -444,7 +444,7 @@ export function MemoryPopup() {
           <img src={icon} alt="" draggable={false} />
           <span className="memory-popup-label">
             <strong>{copy.title}</strong>
-            <span>{lang === "es" ? "Conocé un poco más a Hugo" : "Learn a little more about Hugo"}</span>
+            <span className="memory-popup-teaser">{withNyxName(copy.teaser)}</span>
           </span>
         </button>
       )}

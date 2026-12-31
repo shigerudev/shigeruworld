@@ -160,3 +160,12 @@
 .app:has(.hugo-pc-overlay) .memory-popup:not(.memory-diary-card) {
   z-index: 13;
 }
+
+.memory-popup-label > span.memory-popup-teaser {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
