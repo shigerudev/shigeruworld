@@ -1958,6 +1958,20 @@ canvas { image-rendering: pixelated; }
     -webkit-mask-image: none;
     mask-image: none;
   }
+  /* Final CG: full-screen cover centered on the player and his phone. */
+  .nyx-ending .nyx-ending-cg[data-cg="final"] img:not(.nyx-ending-cg-back) {
+    --u: max(100cqw / 1280, 100cqh / 800);
+    inset: auto;
+    left: clamp(calc(100cqw - var(--u) * 1280), calc(50cqw - var(--u) * 617), 0px);
+    top: 0;
+    width: calc(var(--u) * 1280);
+    height: calc(var(--u) * 800);
+    max-width: none;
+    object-fit: cover;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .nyx-ending .nyx-ending-cg[data-cg="final"] img.nyx-ending-cg-back { display: none; }
   .nyx-ending-stage { width: 100%; }
   .nyx-ending-hint.touch-hint { bottom: 210px; white-space: nowrap; }
   .nyx-ending-card {
