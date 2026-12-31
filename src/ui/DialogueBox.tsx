@@ -38,6 +38,7 @@ const ENDING_PORTRAITS = new Set([
 function portraitUrl(key: string): string {
   if (ENDING_PORTRAITS.has(key)) return `./__cursor/assets/nyx-ending/portraits/${key}.webp`;
   if (key === "dexter") return "./game/portraits/dexter_v2.png";
+  if (key === "sheldon") return "./game/portraits/sheldon_v2.png";
   return `./game/portraits/${key}.png`;
 }
 

@@ -2857,7 +2857,7 @@
       }
     },
       "sheldon": {
-        "file": "/workspace/shigeru-game/assets/sprites_clean/sheldon_sheet.png",
+        "file": "/workspace/shigeru-game/assets/sprites_clean/sheldon_sheet_v2.png",
         "frame_width": 64,
         "frame_height": 64,
         "frame_count": 12,
