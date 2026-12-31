@@ -120,7 +120,7 @@ function Sprite({
   return <div className={`nyx-ending-sprite ${className}`} style={style} aria-hidden />;
 }
 
-export function NyxEnding({ onTitle, onNewGame }: { onTitle: () => void; onNewGame: () => void }) {
+export function NyxEnding({ onTitle, onNewGame, onRave }: { onTitle: () => void; onNewGame: () => void; onRave: () => void }) {
   const lang = store.data.lang;
   const resumeEndcard = store.hasFlag("nyxEndingDone") && !store.hasFlag("nyxEnding");
   const [phase, setPhase] = useState<Phase>(resumeEndcard ? "endcard" : "blink");
@@ -482,6 +482,9 @@ export function NyxEnding({ onTitle, onNewGame }: { onTitle: () => void; onNewGa
           </p>
           <button type="button" className="btn primary" data-testid="nyx-ending-new" onClick={onNewGame}>
             {lang === "es" ? "Empezar una partida nueva" : "Start a new game"}
+          </button>
+          <button type="button" className="btn" data-testid="nyx-ending-rave" onClick={onRave}>
+            {lang === "es" ? "Volver a la rave" : "Back to the rave"}
           </button>
           <button type="button" className="btn" data-testid="nyx-ending-title" onClick={onTitle}>
             {lang === "es" ? "Volver al título" : "Back to title"}

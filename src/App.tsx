@@ -45,6 +45,7 @@ interface GearFocus {
 export default function App() {
   const [, setTick] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [gameRestore, setGameRestore] = useState(0);
   const [naming, setNaming] = useState(false);
   const [prologue, setPrologue] = useState(false);
   const [gear, setGear] = useState(false);
@@ -158,7 +159,7 @@ export default function App() {
       game.current?.destroy(true);
       game.current = null;
     };
-  }, [playing]);
+  }, [playing, gameRestore]);
 
   const openGear = (focus: GearFocus = {}) => {
     setGearFocus(focus);
@@ -305,6 +306,12 @@ export default function App() {
           )}
           {nyxEnding && (
             <NyxEnding
+              onRave={() => {
+                uiBgm.set(null);
+                store.setUiLock(false);
+                play(false);
+                setGameRestore((value) => value + 1);
+              }}
               onTitle={() => {
                 uiBgm.set("intro");
                 setNyxEnding(false);

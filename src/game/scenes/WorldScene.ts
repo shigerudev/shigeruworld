@@ -4511,6 +4511,7 @@ export class WorldScene extends Phaser.Scene {
       await this.blinkTransition(() => {
         this.clearDinnerScene();
         this.placeDinnerStandingCast(sauloAway);
+        this.placeDinnerPets(false);
       });
       this.releaseDinnerCast();
       store.setFlag("dinnerDone");
@@ -4627,26 +4628,56 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private clearPetsFromDinnerEntrance(): void {
-    const park = [
-      { x: 280, y: 860 },
-      { x: 1120, y: 860 },
-      { x: 240, y: 780 },
-      { x: 1160, y: 780 },
-    ];
-    let slot = 0;
-    this.actors.forEach((actor) => {
-      if (actor.kind !== "pet" || !actor.sprite.visible) return;
-      const inCorridor = actor.sprite.x > 620 && actor.sprite.x < 920 && actor.sprite.y > 780;
-      const inTable =
-        actor.sprite.x > 430 && actor.sprite.x < 900 && actor.sprite.y > 470 && actor.sprite.y < 780;
-      if (!inCorridor && !inTable) return;
-      const spot = park[slot % park.length];
-      slot += 1;
+    this.placeDinnerPets(false);
+  }
+
+  /** Keep the pets that are already in the house around the table, on open floor. */
+  private placeDinnerPets(seated: boolean): void {
+    const spots: Array<{ x: number; y: number; facing: Dir }> = seated
+      ? [
+          { x: 450, y: 940, facing: "up" },
+          { x: 910, y: 477, facing: "down" },
+          { x: 915, y: 940, facing: "up" },
+          { x: 460, y: 477, facing: "down" },
+          { x: 600, y: 955, facing: "up" },
+          { x: 345, y: 850, facing: "up" },
+        ]
+      : [
+          { x: 440, y: 940, facing: "up" },
+          { x: 935, y: 940, facing: "up" },
+          { x: 555, y: 940, facing: "up" },
+          { x: 970, y: 805, facing: "up" },
+          { x: 320, y: 945, facing: "up" },
+          { x: 975, y: 477, facing: "down" },
+        ];
+    const ids = this.followerIds();
+    const pets = this.actors
+      .filter((actor) => actor.kind === "pet" && actor.sprite.active && actor.sprite.visible)
+      .sort((a, b) => {
+        const ai = ids.indexOf(a.id);
+        const bi = ids.indexOf(b.id);
+        return (ai < 0 ? ids.length : ai) - (bi < 0 ? ids.length : bi);
+      });
+    const reserved: Array<{ x: number; y: number }> = [];
+    const free = (actor: Actor, x: number, y: number) =>
+      !this.hitsSolid(x, y, actor.halfW, actor.halfH) &&
+      reserved.every((spot) => Math.hypot(spot.x - x, spot.y - y) >= 64);
+
+    pets.forEach((actor) => {
+      const index = spots.findIndex((candidate) => free(actor, candidate.x, candidate.y));
+      const spot = index >= 0
+        ? spots.splice(index, 1)[0]
+        : { x: actor.sprite.x, y: actor.sprite.y, facing: actor.facing };
+      reserved.push(spot);
       actor.paused = true;
-      actor.wander = 0;
+      actor.mode = "idle";
+      actor.facing = spot.facing;
       actor.sprite.setPosition(spot.x, spot.y);
       actor.homeX = spot.x;
       actor.homeY = spot.y;
+      actor.sprite.anims.stop();
+      actor.sprite.setFrame(this.idleFrame(actor.sprite.texture.key, actor.facing));
+      this.applyStepBob(actor.sprite, false);
       actor.sprite.setDepth(spot.y);
     });
   }
@@ -4896,9 +4927,11 @@ export class WorldScene extends Phaser.Scene {
     });
     this.player.setVisible(false);
     this.actors.forEach((actor) => {
+      if (actor.kind === "pet") return;
       actor.sprite.setVisible(false);
       this.dinnerHidden.push(actor.sprite);
     });
+    this.placeDinnerPets(true);
 
     const layer = (key: string, x: number, y: number, depth: number) => {
       if (!this.textures.exists(key)) return;
