@@ -6,6 +6,7 @@ import { uiBgm } from "../audio/uiBgm";
 import { nyxDisplayName, playerDisplayName, store, withNyxName } from "../state/store";
 import { Breath } from "./StoryOverlays";
 import { HappyApartment } from "./HappyApartment";
+import { hasSubmittedSurvey, SurveyAgent, type SurveyEnding } from "./SurveyAgent";
 
 const BROSSNET_PHOTO = "./game/props/brossnet_photo.png";
 
@@ -263,6 +264,19 @@ export function RedemptionEnding({
   const [photoFaded, setPhotoFaded] = useState(false);
   const [tick, setTick] = useState(0);
   const [creditsDone, setCreditsDone] = useState(false);
+  const [surveyDismissed, setSurveyDismissed] = useState(false);
+  const [forceSurvey, setForceSurvey] = useState(false);
+  const detectedEnding: SurveyEnding =
+    store.hasFlag("nyxRedeemed") && store.data.finaleSeen
+      ? "both"
+      : store.hasFlag("nyxRedeemed")
+        ? "nyx_redemption"
+        : "happy";
+  const showSurvey =
+    happyPhase === "credits" &&
+    (creditsDone || forceSurvey) &&
+    !surveyDismissed &&
+    !hasSubmittedSurvey();
   const breathDone = useRef<(() => void) | null>(null);
   const onEnterRef = useRef(onEnterWhiteDoor);
   onEnterRef.current = onEnterWhiteDoor;
@@ -557,7 +571,14 @@ export function RedemptionEnding({
             type="button"
             className="btn happy-credits-skip"
             data-testid="happy-credits-skip"
-            onClick={onTitle}
+            onClick={() => {
+              if (!surveyDismissed && !hasSubmittedSurvey()) {
+                setCreditsDone(true);
+                setForceSurvey(true);
+              } else {
+                onTitle();
+              }
+            }}
           >
             {lang === "es" ? "Saltar créditos" : "Skip credits"}
           </button>
@@ -620,6 +641,14 @@ export function RedemptionEnding({
               </button>
             </footer>
           </div>
+          {showSurvey && (
+            <SurveyAgent
+              lang={lang}
+              detectedEnding={detectedEnding}
+              onDismiss={() => setSurveyDismissed(true)}
+              onReturnToTitle={onTitle}
+            />
+          )}
         </div>
       )}
     </div>

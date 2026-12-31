@@ -2662,3 +2662,312 @@ canvas { image-rendering: pixelated; }
   .haunt-root .dialogue[data-speaker="player"], .nyx-ending.dejavu::after,
   .nyx-ending.dejavu .nyx-ending-cg img, .nyx-ending.dejavu .nyx-ending-bg { animation: none; }
 }
+
+
+/* ========== End-of-Game Pixel Hugo Survey (matches shigeru.dev Pixel Helper) ========== */
+.sw-survey-root {
+  --sw-cyan: #00e5ff;
+  --sw-yellow: #fcee0a;
+  --sw-magenta: #ff2ef4;
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  z-index: 1400;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  pointer-events: none;
+  transform: translateX(120px);
+  opacity: 0;
+  transition: transform 0.65s steps(6), opacity 0.35s ease;
+}
+.sw-survey-root.entered {
+  transform: translateX(0);
+  opacity: 1;
+}
+.sw-survey-root *, .sw-survey-root *::before, .sw-survey-root *::after {
+  box-sizing: border-box;
+}
+
+.sw-survey-panel {
+  pointer-events: auto;
+  width: min(430px, calc(100vw - 28px));
+  max-height: min(560px, calc(100dvh - 185px));
+  display: flex;
+  flex-direction: column;
+  background: rgba(11, 15, 20, 0.96);
+  border: 1px solid var(--sw-cyan);
+  box-shadow: 4px 4px 0 rgba(255, 46, 244, 0.55), 0 0 22px rgba(0, 229, 255, 0.22);
+  color: #f0f4f8;
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+  animation: sw-survey-in 0.18s steps(3) both;
+}
+@keyframes sw-survey-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.sw-survey-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(0, 229, 255, 0.45);
+  background: #0b0f14;
+}
+.sw-survey-title {
+  font-family: Orbitron, sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--sw-yellow);
+  text-transform: uppercase;
+}
+.sw-survey-close {
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid var(--sw-cyan);
+  background: #0b0f14;
+  color: #f0f4f8;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+}
+.sw-survey-close:hover {
+  background: var(--sw-yellow);
+  color: #050505;
+  border-color: var(--sw-yellow);
+}
+
+.sw-survey-history {
+  flex: 1 1 auto;
+  min-height: 100px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--sw-cyan) #0b0f14;
+}
+
+.sw-survey-bubble {
+  padding: 9px 10px;
+  background: rgba(11, 15, 20, 0.92);
+  border: 1px solid var(--sw-cyan);
+}
+.sw-survey-bubble-hugo {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+}
+.sw-survey-bubble-player {
+  display: block;
+  border-color: rgba(252, 238, 10, 0.75);
+}
+.sw-survey-portrait {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  object-position: center top;
+  border: 2px solid var(--sw-magenta);
+  background: #050505;
+  image-rendering: pixelated;
+}
+.sw-survey-speaker {
+  font-family: Orbitron, sans-serif;
+  color: var(--sw-cyan);
+  margin-bottom: 4px;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+.sw-survey-bubble-player .sw-survey-speaker {
+  color: var(--sw-yellow);
+}
+.sw-survey-bubble p {
+  margin: 0;
+  line-height: 1.42;
+  font-size: 14.5px;
+  overflow-wrap: anywhere;
+  color: #f0f4f8;
+}
+.sw-survey-bubble-player p {
+  color: var(--sw-yellow);
+}
+
+.sw-survey-controls {
+  padding: 8px 10px 10px;
+  border-top: 1px solid rgba(0, 229, 255, 0.35);
+  background: #0b0f14;
+}
+.sw-survey-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sw-survey-choice {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--sw-yellow);
+  background: var(--sw-yellow);
+  color: #050505;
+  padding: 8px 12px;
+  font-family: Orbitron, sans-serif;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  line-height: 1.25;
+}
+.sw-survey-choice:hover, .sw-survey-choice:focus-visible {
+  background: #0b0f14;
+  color: var(--sw-yellow);
+  outline: 1px solid var(--sw-cyan);
+}
+.sw-survey-choice.secondary {
+  background: #0b0f14;
+  color: #e6f4ff;
+  border-color: var(--sw-cyan);
+}
+.sw-survey-choice.secondary:hover, .sw-survey-choice.secondary:focus-visible {
+  background: var(--sw-cyan);
+  color: #050505;
+}
+.sw-survey-choice.detected {
+  box-shadow: 0 0 0 2px var(--sw-cyan);
+}
+.sw-survey-badge {
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  background: #0b0f14;
+  color: var(--sw-cyan);
+  border: 1px solid var(--sw-cyan);
+  text-transform: uppercase;
+}
+
+.sw-survey-stars {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+.sw-survey-choice.star {
+  flex-direction: column;
+  padding: 7px 4px;
+  gap: 2px;
+}
+.sw-star-glyph {
+  font-size: 11px;
+  letter-spacing: -1px;
+}
+.sw-star-num {
+  font-size: 12px;
+}
+
+.sw-survey-comment-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sw-survey-textarea {
+  width: 100%;
+  resize: vertical;
+  min-height: 68px;
+  background: #050505;
+  border: 1px solid rgba(0, 229, 255, 0.65);
+  color: #f0f4f8;
+  padding: 8px 10px;
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.sw-survey-textarea:focus {
+  outline: none;
+  border-color: var(--sw-yellow);
+}
+.sw-survey-comment-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sw-survey-charcount {
+  font-size: 11px;
+  color: #8bb4c8;
+}
+.sw-survey-comment-btns {
+  display: flex;
+  gap: 8px;
+}
+.sw-survey-status {
+  font-size: 13px;
+  color: var(--sw-cyan);
+  padding: 4px 0;
+}
+
+.sw-survey-avatar {
+  pointer-events: auto;
+  position: relative;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  line-height: 0;
+  display: block;
+  -webkit-tap-highlight-color: transparent;
+}
+.sw-survey-avatar:focus-visible {
+  outline: 2px dashed var(--sw-cyan);
+  outline-offset: 2px;
+}
+.sw-survey-sprite {
+  display: block;
+  background-image: url("/pixel-helper/hugo_actions.webp");
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  filter: drop-shadow(2px 3px 0 rgba(0, 0, 0, 0.55));
+}
+
+@media (max-width: 640px) {
+  .sw-survey-root {
+    right: max(10px, env(safe-area-inset-right, 0px));
+    bottom: max(6px, env(safe-area-inset-bottom, 0px));
+    gap: 4px;
+  }
+  .sw-survey-panel {
+    width: calc(100vw - 20px);
+    max-height: min(68dvh, calc(100dvh - 148px));
+  }
+  .sw-survey-bubble-hugo {
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 8px;
+  }
+  .sw-survey-portrait {
+    width: 48px;
+    height: 48px;
+  }
+  .sw-survey-bubble p {
+    font-size: 14px;
+  }
+  .sw-survey-choices .sw-survey-choice {
+    flex: 1 1 auto;
+  }
+  .sw-survey-textarea {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sw-survey-root, .sw-survey-panel {
+    transition: none;
+    animation: none;
+  }
+}

@@ -21,6 +21,7 @@ import { NyxEnding } from "./ui/NyxEnding";
 import { HauntedTitle } from "./ui/HauntedTitle";
 import { readHaunt, writeHaunt, type HauntState } from "./ui/nyxHaunt";
 import { RedemptionEnding } from "./ui/RedemptionEnding";
+import { flushPendingSurvey, SurveyAgent, type SurveyEnding } from "./ui/SurveyAgent";
 import { RaveLeaveButton } from "./ui/RaveLeaveButton";
 import { MemoryPopup } from "./ui/MemoryPopup";
 import { nyxEndingUiBgm, uiBgm } from "./audio/uiBgm";
@@ -62,6 +63,19 @@ export default function App() {
     () => store.hasFlag("nyxEnding") || store.hasFlag("nyxEndingDone"),
   );
   const [redemption, setRedemption] = useState<"awaken" | "happy" | null>(() => (readHaunt() === "awaken" ? "awaken" : null));
+  const [debugSurvey, setDebugSurvey] = useState<{ lang: "es" | "en"; ending: SurveyEnding } | null>(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("survey") === "1") {
+        const qLang = params.get("lang") === "en" ? "en" : "es";
+        const rawEnd = params.get("ending");
+        const qEnd: SurveyEnding =
+          rawEnd === "nyx_redemption" || rawEnd === "both" ? rawEnd : "happy";
+        return { lang: qLang, ending: qEnd };
+      }
+    } catch { /* ignore */ }
+    return null;
+  });
   const [haunt, setHaunt] = useState<HauntState | null>(() => readHaunt());
   /** True once the player pressed Continuar on the haunted title (the déjà-vu replay). */
   const [hauntReplay, setHauntReplay] = useState(false);
@@ -95,6 +109,13 @@ export default function App() {
     uiBgm.init();
     if (new URLSearchParams(window.location.search).get("smoke") === "1") {
       (window as Window & { __UI_BGM__?: typeof uiBgm; __START_REDEMPTION__?: (m: "awaken" | "happy") => void }).__UI_BGM__ = uiBgm;
+      void flushPendingSurvey();
+      (window as Window & { __OPEN_SURVEY__?: (opts?: { lang?: "es" | "en"; ending?: SurveyEnding }) => void }).__OPEN_SURVEY__ = (opts) => {
+        setDebugSurvey({
+          lang: opts?.lang || store.data.lang,
+          ending: opts?.ending || "happy",
+        });
+      };
       (window as Window & { __START_REDEMPTION__?: (m: "awaken" | "happy") => void }).__START_REDEMPTION__ = (m) => {
         setFinale(false);
         setNyxEnding(false);
@@ -300,7 +321,18 @@ export default function App() {
           }}
         />
       ) : !playing ? (
-        <TitleScreen onPlay={play} />
+        <>
+          <TitleScreen onPlay={play} />
+          {debugSurvey && (
+            <SurveyAgent
+              lang={debugSurvey.lang}
+              detectedEnding={debugSurvey.ending}
+              debugMode
+              onDismiss={() => setDebugSurvey(null)}
+              onReturnToTitle={() => setDebugSurvey(null)}
+            />
+          )}
+        </>
       ) : (
         <>
           <div className="game-host" ref={host} />
@@ -445,6 +477,18 @@ export default function App() {
             </aside>
           )}
           <TouchControls />
+          {debugSurvey && (
+            <SurveyAgent
+              lang={debugSurvey.lang}
+              detectedEnding={debugSurvey.ending}
+              debugMode
+              onDismiss={() => setDebugSurvey(null)}
+              onReturnToTitle={() => {
+                setDebugSurvey(null);
+                setPlaying(false);
+              }}
+            />
+          )}
           {rave && zone === "dream" && !finale && !nyxEnding && !redemption && !gear && !pc && (
             <RaveLeaveButton
               onLeave={(redeemed) => {
