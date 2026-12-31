@@ -221,7 +221,12 @@ export const ZONES: Record<ZoneId, ZoneMap> = {
     npcs: [{ id: "mami", char: "mami", x: 372, y: 548 }],
     pets: [],
     items: [],
-    spots: [{ id: "photos", x: 1368, y: 640 }],
+    spots: [
+      { id: "photos", x: 1368, y: 640 },
+      { id: "futbol", x: 1188, y: 878 },
+      { id: "gameboy", x: 1246, y: 862 },
+      { id: "clubnintendo", x: 1315, y: 842 },
+    ],
     // Spawn on open sidewalk south of the Comedor Mami planter collision (clear at y>=1400).
     doors: [{ id: "toStreet", x: 708, y: 952, w: 140, h: 68, to: "street", spawnX: 1752, spawnY: 1400 }],
     solids: [

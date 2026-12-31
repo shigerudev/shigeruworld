@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { store } from "../state/store";
+import { MEMORY_IDS, store } from "../state/store";
 import { memoryCopy, t } from "../i18n/strings";
 import { bus } from "../game/bus";
 import type { ZoneId } from "../state/store";
@@ -100,7 +100,7 @@ export function Hud({ zone, rave, onGear }: Props) {
         </span>
         <span className="hud-stat" title={t(lang, "hudMemories")}>
           <span className="hud-stat-label">{portrait ? "★" : t(lang, "hudMemories")}</span>{" "}
-          {store.data.memories.length}/12
+          {store.data.memories.length}/{MEMORY_IDS.length}
         </span>
         {!mobileUi && (
           <button className="btn hud-icon-btn" onClick={onGear} aria-label={t(lang, "hudGear")} title={t(lang, "hudGear")}>

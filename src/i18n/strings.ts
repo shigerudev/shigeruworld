@@ -224,6 +224,18 @@ export const memoryCopy: Record<Lang, Record<MemoryId, { title: string; body: st
       title: "Ataraxia y el tercer ojo",
       body: "Psicología Trascendental y Ataraxia unen arquetipos junguianos, empatía clínica e HITL. En este mundo, Hugo abre su mente con el poder del tercer ojo.",
     },
+    futbol: {
+      title: "La cancha de Hugo",
+      body: "No todos los héroes patean balones. Mientras Yonathan corría tras la pelota, Hugo encontró su cancha en las pantallas, los libros y la magia.",
+    },
+    gameboy: {
+      title: "El legendario RED",
+      body: "Este Game Boy es una pieza de colección. Adentro vive una partida de Pokémon de 1ª generación con los 151 Pokémon atrapados, stats al máximo y más de 500 horas de juego, guardada a nombre de RED. Fue su primera maestría de vida: armar equipos, anticipar al rival y orquestar cada movimiento. Treinta años después, esa misma estrategia orquesta agentes de IA. Es la prueba de que su niño interior fue, y sigue siendo, muy feliz.",
+    },
+    clubnintendo: {
+      title: "Club Nintendo",
+      body: "Antes de internet, la revista Club Nintendo era la única forma de aprender trucos, descubrir consolas y accesorios y enterarte de los próximos juegos. Hugo las guardaba como tesoros. Un gamer de corazón: por eso este mundo está hecho con pasión y esmero, potenciado por IA.",
+    },
   },
   en: {
     identity: {
@@ -273,6 +285,18 @@ export const memoryCopy: Record<Lang, Record<MemoryId, { title: string; body: st
     ataraxia: {
       title: "Ataraxia and the third eye",
       body: "Psicología Trascendental and Ataraxia join Jungian archetypes, clinical empathy, and HITL. In this world, Hugo opens his mind with the third-eye power.",
+    },
+    futbol: {
+      title: "Hugo's Playing Field",
+      body: "Not every hero kicks a ball. While Yonathan ran after the soccer ball, Hugo found his own playing field in screens, books, and magic.",
+    },
+    gameboy: {
+      title: "The Legendary RED",
+      body: "This Game Boy is a collector's piece. Inside is a first-generation Pokémon save with all 151 Pokémon caught, maxed-out stats, and more than 500 hours of play, saved under the name RED. It was his first mastery in life: building teams, anticipating his opponent, and orchestrating every move. Thirty years later, that same strategy orchestrates AI agents. It is proof that his inner child was, and still is, very happy.",
+    },
+    clubnintendo: {
+      title: "Club Nintendo",
+      body: "Before the internet, Club Nintendo magazine was the only way to learn cheat codes, discover consoles and accessories, and hear about upcoming games. Hugo kept these issues like treasures. He's a gamer at heart: that's why this world was made with passion and care, powered by AI.",
     },
   },
 };

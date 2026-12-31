@@ -17,6 +17,9 @@ const ICONS: Record<MemoryId, string> = {
   kaikei: "badge_pets",
   sos: "badge_sos",
   ataraxia: "item_crystal",
+  futbol: "memory_futbol",
+  gameboy: "memory_gameboy",
+  clubnintendo: "memory_clubnintendo",
 };
 
 const MORE: Record<Lang, Partial<Record<MemoryId, string>>> = {

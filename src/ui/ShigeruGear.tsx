@@ -169,6 +169,9 @@ export function ShigeruGear({ onClose, tour = false, onTourDone, focusTab, focus
                         "badge_pets",
                         "badge_sos",
                         "badge_music",
+                        "memory_futbol",
+                        "memory_gameboy",
+                        "memory_clubnintendo",
                       ][index];
                       return (
                         <article key={memory} className={open ? "memory open" : "memory"}>

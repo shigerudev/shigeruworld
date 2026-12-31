@@ -183,6 +183,30 @@ export const dialogues: Record<string, Lines> = {
       { speaker: "system", portrait: "player", text: "The retro console holds a save of SOS: Save Our Souls, the introspective Global Game Jam 2025 game. Beside it, a Dejavu Game Studio sticker." },
     ],
   },
+  futbol: {
+    es: [
+      { speaker: "mami", portrait: "mami", text: "¡Ah, esa pelota! Es de Yonathan. A mi Huguito nunca le gustó el fútbol… él prefería quedarse adentro con su Game Boy." },
+    ],
+    en: [
+      { speaker: "mami", portrait: "mami", text: "Oh, that ball! It's Yonathan's. My little Hugo never liked soccer… he'd rather stay inside with his Game Boy." },
+    ],
+  },
+  gameboy: {
+    es: [
+      { speaker: "narrator", portrait: "", text: "Encendés el Game Boy… 151/151. 500+ horas. Jugador: RED. Te vuela la cabeza." },
+    ],
+    en: [
+      { speaker: "narrator", portrait: "", text: "You switch on the Game Boy… 151/151. 500+ hours. Player: RED. Mind = blown." },
+    ],
+  },
+  clubnintendo: {
+    es: [
+      { speaker: "narrator", portrait: "", text: "Recogés unas viejas revistas Club Nintendo del piso. Hugo las conservó, llenas de trucos, secretos y noticias de videojuegos." },
+    ],
+    en: [
+      { speaker: "narrator", portrait: "", text: "You pick up a few old Club Nintendo magazines from the floor. Hugo kept them, packed with cheat codes, secrets, and video game news." },
+    ],
+  },
   photos: {
     es: [{ speaker: "system", portrait: "mami", text: "Las fotos familiares muestran a Hugo niño, a Saulo riendo y una mesa llena. Mami escribió detrás: “que nunca falte casa”." }],
     en: [{ speaker: "system", portrait: "mami", text: "The family photos show young Hugo, laughing Saulo, and a full table. Mami wrote on the back: “may home never be missing.”" }],

@@ -29,6 +29,9 @@ export const MEMORY_IDS = [
   "kaikei",
   "sos",
   "ataraxia",
+  "futbol",
+  "gameboy",
+  "clubnintendo",
 ] as const;
 
 export const PET_IDS = [
