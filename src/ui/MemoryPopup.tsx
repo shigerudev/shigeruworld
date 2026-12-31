@@ -20,6 +20,7 @@ const ICONS: Record<MemoryId, string> = {
   futbol: "memory_futbol",
   gameboy: "memory_gameboy",
   clubnintendo: "memory_clubnintendo",
+  pumpitup: "memory_pumpitup",
 };
 
 const MORE: Record<Lang, Partial<Record<MemoryId, string>>> = {
@@ -332,6 +333,21 @@ export function MemoryPopup() {
             </button>
           </header>
           <p>{withNyxName(copy.body)}</p>
+          {current.id === "pumpitup" && (
+            <a
+              className="memory-pump-link"
+              data-testid="memory-pump-link"
+              href="https://www.instagram.com/reel/DfeJnNgtFGX/"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(event) => event.stopPropagation()}
+              onKeyDown={(event) => event.stopPropagation()}
+            >
+              {lang === "es"
+                ? "Ver a Joshua y Pao con el campeón mundial de PIU, Fefemz"
+                : "Watch Joshua and Pao with PIU world champion Fefemz"} ↗
+            </a>
+          )}
           {more && (
             <div className="memory-popup-more">
               <strong>{lang === "es" ? "Más sobre Hugo" : "More about Hugo"}</strong>

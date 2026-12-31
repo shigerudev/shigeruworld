@@ -3050,7 +3050,7 @@ export class WorldScene extends Phaser.Scene {
       this.grant("sos");
       return;
     }
-    if (id === "futbol" || id === "gameboy" || id === "clubnintendo") {
+    if (id === "futbol" || id === "gameboy" || id === "clubnintendo" || id === "pumpitup") {
       await this.say(dialogues[id][lang]);
       this.grant(id);
       return;

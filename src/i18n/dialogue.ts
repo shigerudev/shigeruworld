@@ -207,6 +207,10 @@ export const dialogues: Record<string, Lines> = {
       { speaker: "narrator", portrait: "", text: "You pick up a few old Club Nintendo magazines from the floor. Hugo kept them, packed with cheat codes, secrets, and video game news." },
     ],
   },
+  pumpitup: {
+    es: [{ speaker: "narrator", portrait: "", text: "La vieja Pump It Up de Capitol. Las flechas brillan como si recordaran cada partida." }],
+    en: [{ speaker: "narrator", portrait: "", text: "The old Pump It Up at Capitol. The arrows glow as if they remembered every game." }],
+  },
   photos: {
     es: [{ speaker: "system", portrait: "mami", text: "Las fotos familiares muestran a Hugo niño, a Saulo riendo y una mesa llena. Mami escribió detrás: “que nunca falte casa”." }],
     en: [{ speaker: "system", portrait: "mami", text: "The family photos show young Hugo, laughing Saulo, and a full table. Mami wrote on the back: “may home never be missing.”" }],

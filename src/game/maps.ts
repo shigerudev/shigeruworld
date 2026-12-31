@@ -356,7 +356,7 @@ export const ZONES: Record<ZoneId, ZoneMap> = {
     ],
     pets: [],
     items: [],
-    spots: [],
+    spots: [{ id: "pumpitup", x: 778, y: 414 }],
     doors: [{ id: "toStreet", x: 700, y: 948, w: 140, h: 70, to: "street", spawnX: 4134, spawnY: 1400 }],
     solids: [
       { x: 0, y: 0, w: 1536, h: 262 },

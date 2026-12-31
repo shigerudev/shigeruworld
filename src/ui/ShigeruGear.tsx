@@ -172,6 +172,7 @@ export function ShigeruGear({ onClose, tour = false, onTourDone, focusTab, focus
                         "memory_futbol",
                         "memory_gameboy",
                         "memory_clubnintendo",
+                        "memory_pumpitup",
                       ][index];
                       return (
                         <article key={memory} className={open ? "memory open" : "memory"}>
@@ -179,6 +180,21 @@ export function ShigeruGear({ onClose, tour = false, onTourDone, focusTab, focus
                           <div>
                             <strong>{open ? memoryCopy[lang][memory].title : t(lang, "journalLocked")}</strong>
                             <p>{open ? memoryCopy[lang][memory].body : "???"}</p>
+                            {open && memory === "pumpitup" && (
+            <a
+              className="memory-pump-link"
+              data-testid="memory-pump-link"
+              href="https://www.instagram.com/reel/DfeJnNgtFGX/"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(event) => event.stopPropagation()}
+              onKeyDown={(event) => event.stopPropagation()}
+            >
+              {lang === "es"
+                ? "Ver a Joshua y Pao con el campeón mundial de PIU, Fefemz"
+                : "Watch Joshua and Pao with PIU world champion Fefemz"} ↗
+            </a>
+          )}
                           </div>
                         </article>
                       );

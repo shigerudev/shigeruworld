@@ -236,6 +236,10 @@ export const memoryCopy: Record<Lang, Record<MemoryId, { title: string; body: st
       title: "Club Nintendo",
       body: "Antes de internet, la revista Club Nintendo era la única forma de aprender trucos, descubrir consolas y accesorios y enterarte de los próximos juegos. Hugo las guardaba como tesoros. Un gamer de corazón: por eso este mundo está hecho con pasión y esmero, potenciado por IA.",
     },
+    pumpitup: {
+      title: "Pump It Up: donde empezó todo",
+      body: "Sobre estas flechas Hugo conoció a sus mejores amigos. Nunca va a olvidar las capiusadas de Orsy ni su entrenamiento Saiyajin en Capitol, sudando canción tras canción. Aquí empezaron muchas historias, incluida la historia de amor de Dash y Pao. Y su admiración por Joshua y Pao no tiene límites: representaron a Guatemala en el B1g One 2026.",
+    },
   },
   en: {
     identity: {
@@ -297,6 +301,10 @@ export const memoryCopy: Record<Lang, Record<MemoryId, { title: string; body: st
     clubnintendo: {
       title: "Club Nintendo",
       body: "Before the internet, Club Nintendo magazine was the only way to learn cheat codes, discover consoles and accessories, and hear about upcoming games. Hugo kept these issues like treasures. He's a gamer at heart: that's why this world was made with passion and care, powered by AI.",
+    },
+    pumpitup: {
+      title: "Pump It Up: Where It All Began",
+      body: "On these arrows Hugo met his best friends. He'll never forget Orsy's 'capiusadas' or his Saiyan training at Capitol, sweating song after song. Many stories began here, including Dash and Pao's love story. And his admiration for Joshua and Pao knows no limits: they represented Guatemala at B1g One 2026.",
     },
   },
 };
