@@ -7,7 +7,6 @@ const TROPHIES: Array<{ memory: MemoryId; icon: string }> = [
   { memory: "aura", icon: "badge_design" },
   { memory: "churn", icon: "badge_developer" },
   { memory: "cuchulink", icon: "badge_home" },
-  { memory: "trustlink", icon: "badge_justice" },
   { memory: "kaikei", icon: "badge_pets" },
 ];
 

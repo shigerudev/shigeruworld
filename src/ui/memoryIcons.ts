@@ -10,7 +10,6 @@ export const MEMORY_ICONS: Record<MemoryId, string> = {
   aura: "badge_design",
   churn: "badge_play",
   cuchulink: "badge_home",
-  trustlink: "badge_justice",
   kaikei: "badge_pets",
   sos: "badge_sos",
   ataraxia: "item_crystal",

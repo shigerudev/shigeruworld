@@ -216,11 +216,6 @@ export const memoryCopy: Record<Lang, Record<MemoryId, { title: string; body: st
       body: "1er lugar, ETHVolcano Hackathon. Digitaliza los cuchubales guatemaltecos para la inclusión financiera comunitaria.",
       teaser: "1er lugar, ETHVolcano Hackathon. Digitaliza los cuchubales guatemaltecos.",
     },
-    trustlink: {
-      title: "TrustLink",
-      body: "3er lugar, ETHGuatemala Buildathon. Verificación de documentos con blockchain y pruebas de conocimiento cero.",
-      teaser: "Verificación de documentos con blockchain y pruebas de conocimiento cero.",
-    },
     kaikei: {
       title: "Kaikei",
       body: "Plataforma auditable de consolidación de presupuestos grupales + MCP, presentada en Open2 Build & Pitch.",
@@ -297,11 +292,6 @@ export const memoryCopy: Record<Lang, Record<MemoryId, { title: string; body: st
       title: "Cuchulink",
       body: "1st Place, ETHVolcano Hackathon. Digitalizing Guatemalan cuchubales for community financial inclusion.",
       teaser: "1st Place, ETHVolcano Hackathon. Digitalizing Guatemalan cuchubales.",
-    },
-    trustlink: {
-      title: "TrustLink",
-      body: "3rd Place, ETHGuatemala Buildathon. Document verification with blockchain and zero-knowledge proofs.",
-      teaser: "Document verification with blockchain and zero-knowledge proofs.",
     },
     kaikei: {
       title: "Kaikei",
