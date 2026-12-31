@@ -20,6 +20,7 @@ import { PlayerName } from "./ui/PlayerName";
 import { NyxEnding } from "./ui/NyxEnding";
 import { RedemptionEnding } from "./ui/RedemptionEnding";
 import { RaveLeaveButton } from "./ui/RaveLeaveButton";
+import { MemoryPopup } from "./ui/MemoryPopup";
 import { nyxEndingUiBgm, uiBgm } from "./audio/uiBgm";
 import { isPortraitMobile, onPortraitChange } from "./ui/isPortraitMobile";
 import type { AgentId, GearTabId } from "./i18n/gearGuide";
@@ -285,6 +286,7 @@ export default function App() {
           <Hud zone={zone} rave={rave} onGear={() => openGear()} />
           <DialogueBox />
           <ItemReveal />
+          <MemoryPopup />
           <ItemMenu />
           <StoryOverlays />
           <RescuerName />

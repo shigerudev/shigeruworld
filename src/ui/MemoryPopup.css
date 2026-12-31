@@ -1,0 +1,89 @@
+.memory-popup {
+  position: fixed;
+  z-index: 11;
+  top: 10px;
+  right: 10px;
+  width: min(270px, calc(100vw - 20px));
+  pointer-events: auto;
+  color: #f0f4f8;
+  background: rgba(11, 15, 20, 0.95);
+  border: 2px solid var(--yellow);
+  box-shadow: 0 0 0 2px #050505, 0 0 12px rgba(252, 238, 10, 0.45), 0 0 24px rgba(0, 229, 255, 0.22);
+  touch-action: manipulation;
+  animation: memory-popup-in 320ms steps(4, end) both, memory-popup-glow 1.8s ease-in-out 320ms infinite;
+  transition: opacity var(--memory-fade, 700ms) ease;
+}
+.memory-popup.is-open {
+  border-color: var(--cyan);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  animation: none;
+  opacity: 1;
+}
+.memory-popup.is-fading {
+  opacity: 0;
+  animation: none;
+}
+.memory-popup.is-paused {
+  display: none;
+}
+.memory-popup button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.memory-popup .memory-popup-trigger {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 76px;
+  padding: 9px 12px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.memory-popup .memory-popup-trigger img {
+  flex: 0 0 auto;
+  width: 56px;
+  height: 56px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.memory-popup-label { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.memory-popup-label strong { color: var(--yellow); font: 700 13px/1.25 Orbitron, sans-serif; overflow-wrap: anywhere; }
+.memory-popup-label > span { color: var(--cyan); font-size: 12px; line-height: 1.3; }
+.memory-popup-card { padding: 12px 14px 14px; }
+.memory-popup-card header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.memory-popup-card header img { flex: 0 0 auto; width: 48px; height: 48px; object-fit: contain; image-rendering: pixelated; }
+.memory-popup-card header > div { flex: 1; min-width: 0; }
+.memory-popup-kicker { display: block; color: var(--cyan); font-size: 11px; letter-spacing: 0.06em; margin-bottom: 3px; }
+.memory-popup-card h2 { margin: 0; color: var(--yellow); font: 700 15px/1.25 Orbitron, sans-serif; overflow-wrap: anywhere; }
+.memory-popup-card p { margin: 0; font-size: 14px; line-height: 1.45; }
+.memory-popup-more { margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(0, 229, 255, 0.35); }
+.memory-popup-more strong { display: block; margin-bottom: 4px; color: var(--cyan); font-size: 12px; }
+.memory-popup .memory-popup-close {
+  flex: 0 0 auto;
+  align-self: flex-start;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--cyan);
+  background: #0b0f14;
+  color: #f0f4f8;
+  font-size: 16px;
+  cursor: pointer;
+}
+.memory-popup button:focus-visible { outline: 2px solid var(--cyan); outline-offset: -2px; }
+@keyframes memory-popup-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.82); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes memory-popup-glow {
+  0%, 100% { box-shadow: 0 0 0 2px #050505, 0 0 8px rgba(252, 238, 10, 0.35), 0 0 18px rgba(0, 229, 255, 0.16); }
+  50% { box-shadow: 0 0 0 2px #050505, 0 0 16px rgba(252, 238, 10, 0.65), 0 0 28px rgba(0, 229, 255, 0.32); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .memory-popup { animation: none; }
+}

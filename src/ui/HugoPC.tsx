@@ -21,6 +21,7 @@ export function HugoPC({ onClose }: Props) {
   const unlock = (memory: MemoryId) => {
     if (store.unlockMemory(memory)) {
       bus.emit("toast", { title: t(lang, "toastMemory"), body: memoryCopy[lang][memory].title });
+      bus.emit("memory", memory);
     }
   };
 

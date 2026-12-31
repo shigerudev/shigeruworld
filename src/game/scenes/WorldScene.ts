@@ -4,7 +4,7 @@ import { isPortraitMobile } from "../../ui/isPortraitMobile";
 import { dialogues, type DialogueLine } from "../../i18n/dialogue";
 import { agentPopupLines } from "../../i18n/gearGuide";
 import { rescuerNamedLine, storyLines } from "../../i18n/story";
-import { itemCopy, petCopy, t } from "../../i18n/strings";
+import { itemCopy, memoryCopy, petCopy, t } from "../../i18n/strings";
 import {
   APARTMENT_SPAWN,
   DREAM_PET_ESCAPE_CYCLES,
@@ -3108,7 +3108,7 @@ export class WorldScene extends Phaser.Scene {
   private grant(memory: MemoryId): void {
     if (store.unlockMemory(memory)) {
       this.playSfx("sfx_quest_complete", 0.4);
-      bus.emit("toast", { title: t(store.data.lang, "toastMemory"), body: memory });
+      bus.emit("toast", { title: t(store.data.lang, "toastMemory"), body: memoryCopy[store.data.lang][memory].title });
       bus.emit("memory", memory);
     }
   }
