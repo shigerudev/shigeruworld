@@ -4,6 +4,7 @@ import { bus } from "../game/bus";
 import { speakerName } from "../i18n/strings";
 import { playerDisplayName, store, withNyxName } from "../state/store";
 import type { DialogueLine } from "../i18n/dialogue";
+import { isPortraitMobile } from "./isPortraitMobile";
 import { NyxPhone } from "./NyxPhone";
 import { useTypewriter } from "./useTypewriter";
 
@@ -141,6 +142,17 @@ function MapDialogueLine({
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
   }, [line, last, choices, done, complete, onAdvance]);
+
+  // Portrait phones: a tap on the scene behind the box also completes / advances.
+  useEffect(() => {
+    const onTap = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (!isPortraitMobile() || !target || target.closest("button, a, .dialogue")) return;
+      if (target.closest(".game-host, .story-catharsis, .nyx-ending")) activate();
+    };
+    document.addEventListener("click", onTap);
+    return () => document.removeEventListener("click", onTap);
+  }, [done, complete, onAdvance]);
 
   if (narrator) {
     return (

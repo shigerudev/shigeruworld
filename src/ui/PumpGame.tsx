@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { store } from "../state/store";
+import { isPortraitMobile } from "./isPortraitMobile";
+
+const PAD_GLYPH = { dl: "↙", ul: "↖", c: "◯", ur: "↗", dr: "↘" } as const;
 
 const LANES = [
   { key: "z", dir: "dl", color: "#ff3d55" },
@@ -117,6 +120,7 @@ function drawArrow(ctx: CanvasRenderingContext2D, x: number, y: number, size: nu
 export function PumpGame({ onDone }: { onDone: () => void }) {
   const lang = store.data.lang;
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const padsRef = useRef<HTMLDivElement>(null);
   const notes = useRef(chart());
   const held = useRef(new Set<number>());
   const score = useRef(0);
@@ -268,7 +272,10 @@ export function PumpGame({ onDone }: { onDone: () => void }) {
 
       const mobile = width < 760;
       const fieldW = Math.min(mobile ? width - 88 : 460, width * (mobile ? 0.72 : 0.42));
-      const fieldH = Math.min(height - (mobile ? 176 : 132), height * 0.74);
+      const portrait = isPortraitMobile();
+      // Portrait: end the note highway above the thumb pads.
+      const padsTop = portrait ? padsRef.current?.getBoundingClientRect().top : undefined;
+      const fieldH = padsTop ? padsTop - 72 - 8 : Math.min(height - (mobile ? 176 : 132), height * 0.74);
       const fieldX = (width - fieldW) / 2;
       const fieldY = mobile ? 72 : 64;
       const laneW = fieldW / 5;
@@ -376,7 +383,8 @@ export function PumpGame({ onDone }: { onDone: () => void }) {
       ctx.textAlign = "center";
       ctx.fillStyle = "#d7fbff";
       ctx.font = `${mobile ? 12 : 14}px monospace`;
-      const help = lang === "es" ? "Z Q S E C   ·   mantén las notas largas" : "Z Q S E C   ·   hold the long notes";
+      const keysHint = portrait ? "" : "Z Q S E C   ·   ";
+      const help = keysHint + (lang === "es" ? "mantén las notas largas" : "hold the long notes");
       ctx.fillText(help, width / 2, height - 6);
 
       if (now >= SONG && !finished.current) {
@@ -431,20 +439,23 @@ export function PumpGame({ onDone }: { onDone: () => void }) {
       <span className="sr-only" data-testid="pump-score">{hud.score}</span>
       <span className="sr-only" data-testid="pump-judgment">{hud.judgment}</span>
       <span className="sr-only" data-testid="pump-combo">{hud.combo}</span>
-      <div className="pump-pads" aria-hidden="true">
+      <div className="pump-pads" ref={padsRef} aria-hidden="true">
         {LANES.map((lane, index) => (
           <button
             key={lane.key}
             type="button"
-            className="pump-pad"
+            className={`pump-pad pump-pad-${lane.dir}`}
             data-testid={`pump-pad-${lane.key}`}
             onPointerDown={(event) => {
               event.preventDefault();
               pressRef.current(index);
             }}
             onPointerUp={() => releaseRef.current(index)}
+            onPointerCancel={() => releaseRef.current(index)}
+            onLostPointerCapture={() => releaseRef.current(index)}
+            onContextMenu={(event) => event.preventDefault()}
           >
-            {lane.key.toUpperCase()}
+            {isPortraitMobile() ? PAD_GLYPH[lane.dir] : lane.key.toUpperCase()}
           </button>
         ))}
       </div>

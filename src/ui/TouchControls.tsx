@@ -1,9 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { bus } from "../game/bus";
+import { store } from "../state/store";
 import { isPortraitMobile, isTouchUi, onPortraitChange } from "./isPortraitMobile";
 
 const DEAD = 0.22;
 const RUN_EDGE = 0.82;
+/** Any of these on screen means the joystick and buttons must get out of the way. */
+const BLOCKERS = [
+  ".dialogue", ".overlay", ".gear-screen", ".pc-screen", ".item-menu", ".item-reveal",
+  ".nyx-stage", ".story-eyelids", ".story-white", ".story-uninstall", ".uninstall-panel",
+  ".story-pump", ".story-catharsis", ".story-polaroid", ".story-dinner", ".story-breath",
+  ".nyx-ending", ".player-name", ".rescuer-name",
+].join(",");
 
 function snap8(x: number, y: number): { x: number; y: number } {
   const mag = Math.hypot(x, y);
@@ -15,10 +23,6 @@ function snap8(x: number, y: number): { x: number; y: number } {
   let sy = Math.sin(snapped);
   if (Math.abs(sx) < 0.01) sx = 0;
   if (Math.abs(sy) < 0.01) sy = 0;
-  if (sx !== 0 && sy !== 0) {
-    sx *= 0.707;
-    sy *= 0.707;
-  }
   return { x: sx, y: sy };
 }
 
@@ -50,40 +54,25 @@ export function TouchControls() {
   }, []);
 
   useEffect(() => {
+    const root = document.querySelector(".app");
+    let sceneHidden = false;
     const checkBlocked = () => {
-      const root = document.querySelector(".app");
-      if (!root) {
-        setBlocked(false);
-        return;
-      }
-      const locked =
-        Boolean(root.querySelector(".dialogue")) ||
-        Boolean(root.querySelector(".overlay")) ||
-        Boolean(root.querySelector(".gear-screen")) ||
-        Boolean(root.querySelector(".pc-screen")) ||
-        Boolean(root.querySelector(".item-menu")) ||
-        Boolean(root.querySelector(".item-reveal")) ||
-        Boolean(root.querySelector(".story-pump")) ||
-        Boolean(root.querySelector(".story-catharsis")) ||
-        Boolean(root.querySelector(".story-polaroid")) ||
-        Boolean(root.querySelector(".story-dinner")) ||
-        Boolean(root.querySelector(".story-breath")) ||
-        Boolean(root.querySelector(".story-uninstall")) ||
-        Boolean(root.querySelector(".nyx-ending")) ||
-        Boolean(root.querySelector(".rescuer-name")) ||
-        Boolean(root.querySelector(".player-name"));
-      setBlocked(locked);
+      setBlocked(sceneHidden || store.uiLock || Boolean(root?.querySelector(BLOCKERS)));
     };
     checkBlocked();
     const obs = new MutationObserver(checkBlocked);
-    const root = document.querySelector(".app");
     if (root) obs.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+    const offHidden = bus.on("controls-hidden", (hidden) => {
+      sceneHidden = Boolean(hidden);
+      checkBlocked();
+    });
     const offDialogue = bus.on("dialogue", () => setBlocked(true));
     const offDone = bus.on("dialogue:done", () => {
       window.setTimeout(checkBlocked, 0);
     });
     return () => {
       obs.disconnect();
+      offHidden();
       offDialogue();
       offDone();
     };
@@ -99,8 +88,16 @@ export function TouchControls() {
     emitMove(0, 0, false);
   };
 
+  // Stop cleanly if an overlay appears mid-drag, or the window loses focus.
+  useEffect(() => {
+    if (blocked) clearMove();
+    window.addEventListener("blur", clearMove);
+    return () => window.removeEventListener("blur", clearMove);
+  }, [blocked]);
+
   const onZoneDown = (event: React.PointerEvent) => {
-    if (blocked) return;
+    // A second finger in the zone must not steal the stick.
+    if (blocked || pointerId.current !== null) return;
     event.preventDefault();
     const zone = zoneRef.current;
     if (!zone) return;
@@ -157,6 +154,7 @@ export function TouchControls() {
         onPointerMove={onZoneMove}
         onPointerUp={onZoneUp}
         onPointerCancel={onZoneUp}
+        onLostPointerCapture={onZoneUp}
       >
         {stick.active && (
           <div className="joystick" data-testid="touch-joystick" style={{ left: stick.baseX, top: stick.baseY }}>
@@ -197,7 +195,7 @@ export function TouchControls() {
             bus.emit("gear", {});
           }}
         >
-          G
+          {portrait ? "⚙" : "G"}
         </button>
         <button
           type="button"

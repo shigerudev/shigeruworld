@@ -333,6 +333,17 @@ export default function App() {
                   ? `Gracias por recorrer mi mundo, ${store.data.playerName || "viajero"}. Lo creé con inteligencia artificial y 100% intención humana. Todavía guarda detalles por descubrir.`
                   : `Thank you for exploring my world, ${store.data.playerName || "traveler"}. I created it with artificial intelligence and 100% human intention. It still holds details to discover.`}
               </p>
+              {portraitMobile && (
+                <button
+                  type="button"
+                  className="btn rave-note-close"
+                  data-testid="rave-note-close"
+                  aria-label={t(store.data.lang, "close")}
+                  onClick={() => setRaveNote(false)}
+                >
+                  ✕
+                </button>
+              )}
               <div className="rave-note-links">
                 <a href="https://shigeru.dev" target="_blank" rel="noreferrer">
                   shigeru.dev

@@ -5,19 +5,24 @@ import { isPortraitMobile } from "../ui/isPortraitMobile";
 
 const GAME_W = 960;
 const GAME_H = 540;
+const PORTRAIT_H = 600;
 
-function applyScaleMode(game: Phaser.Game): void {
-  const portrait = isPortraitMobile();
-  // Portrait phones: cover the screen height and crop the sides (world is horizontal).
-  // Desktop + phone landscape: keep FIT letterboxing exactly as before.
-  const mode = portrait ? Phaser.Scale.ENVELOP : Phaser.Scale.FIT;
-  if (game.scale.scaleMode !== mode) {
-    game.scale.scaleMode = mode;
+/** Portrait phones match the viewport aspect (so camera width = visible width); everything else is 960x540. */
+function gameSize(parent: HTMLElement): { width: number; height: number } {
+  const vw = parent.clientWidth || window.innerWidth;
+  const vh = parent.clientHeight || window.innerHeight;
+  if (!isPortraitMobile()) return { width: GAME_W, height: GAME_H };
+  return { width: Math.round((PORTRAIT_H * vw) / vh), height: PORTRAIT_H };
+}
+
+function applyGameSize(game: Phaser.Game, parent: HTMLElement): void {
+  const { width, height } = gameSize(parent);
+  game.scale.getParentBounds();
+  if (game.scale.width !== width || game.scale.height !== height) {
+    // Emits "resize": cameras follow the new size and WorldScene re-applies zoom and bounds.
+    game.scale.setGameSize(width, height);
   }
-  game.scale.setParentSize(game.scale.parentSize.width, game.scale.parentSize.height);
   game.scale.refresh();
-  const scene = game.scene.getScene("world") as (WorldScene & { onDisplayResize?: () => void }) | null;
-  scene?.onDisplayResize?.();
 }
 
 export function createGame(parent: HTMLElement): Phaser.Game {
@@ -29,10 +34,9 @@ export function createGame(parent: HTMLElement): Phaser.Game {
     roundPixels: true,
     antialias: false,
     scale: {
-      mode: isPortraitMobile() ? Phaser.Scale.ENVELOP : Phaser.Scale.FIT,
+      mode: Phaser.Scale.FIT,
       autoCenter: Phaser.Scale.CENTER_BOTH,
-      width: GAME_W,
-      height: GAME_H,
+      ...gameSize(parent),
     },
     physics: {
       default: "arcade",
@@ -46,21 +50,23 @@ export function createGame(parent: HTMLElement): Phaser.Game {
   });
   (window as Window & { __SHIGERU_GAME?: Phaser.Game }).__SHIGERU_GAME = game;
 
-  const onResize = () => applyScaleMode(game);
+  // iOS can report stale dimensions on rotation, so measure again shortly after.
+  let late = 0;
+  const onResize = () => {
+    applyGameSize(game, parent);
+    window.clearTimeout(late);
+    late = window.setTimeout(() => applyGameSize(game, parent), 300);
+  };
   window.addEventListener("resize", onResize);
   window.addEventListener("orientationchange", onResize);
-  const mql = window.matchMedia("(orientation: portrait)");
-  mql.addEventListener?.("change", onResize);
 
   const prevDestroy = game.destroy.bind(game);
   game.destroy = ((removeCanvas?: boolean, noReturn?: boolean) => {
+    window.clearTimeout(late);
     window.removeEventListener("resize", onResize);
     window.removeEventListener("orientationchange", onResize);
-    mql.removeEventListener?.("change", onResize);
     return prevDestroy(removeCanvas as boolean, noReturn as boolean);
   }) as typeof game.destroy;
 
-  // Ensure mode matches the live viewport after mount.
-  window.setTimeout(() => applyScaleMode(game), 0);
   return game;
 }

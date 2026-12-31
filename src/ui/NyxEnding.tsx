@@ -4,6 +4,7 @@ import type { DialogueLine } from "../i18n/dialogue";
 import { storyLines } from "../i18n/story";
 import { uiBgm } from "../audio/uiBgm";
 import { nyxDisplayName, playerDisplayName, store } from "../state/store";
+import { isTouchUi } from "./isPortraitMobile";
 
 const BG = "./__cursor/assets/bg_prologue_apartment_neglected_nophone.png";
 const CG = {
@@ -37,6 +38,12 @@ type Dir = "down" | "up" | "left" | "right";
 
 const DIR_BASE: Record<Dir, number> = { down: 0, up: 3, left: 6, right: 9 };
 const WALK_MS = 16000;
+const PAD_KEYS = [
+  ["up", "arrowup", "▲"],
+  ["left", "arrowleft", "◀"],
+  ["right", "arrowright", "▶"],
+  ["down", "arrowdown", "▼"],
+] as const;
 
 function girlLabel(lang: "es" | "en"): string {
   if (store.hasFlag("rescuerNamedByPlayer") && store.data.rescuerName) return store.data.rescuerName;
@@ -128,6 +135,7 @@ export function NyxEnding({ onTitle, onNewGame }: { onTitle: () => void; onNewGa
   const [dir, setDir] = useState<Dir>("down");
   const [walking, setWalking] = useState(false);
   const [doorBlocked, setDoorBlocked] = useState(false);
+  const [canWalk, setCanWalk] = useState(false);
   const keys = useRef<Record<string, boolean>>({});
   const posRef = useRef(pos);
   const dirRef = useRef(dir);
@@ -246,6 +254,7 @@ export function NyxEnding({ onTitle, onNewGame }: { onTitle: () => void; onNewGa
       store.setUiLock(false);
       doorSaid.current = false;
       doorBusy.current = false;
+      setCanWalk(true);
       const walkStart = performance.now();
       await new Promise<void>((resolve) => {
         const tick = () => {
@@ -258,6 +267,7 @@ export function NyxEnding({ onTitle, onNewGame }: { onTitle: () => void; onNewGa
         tick();
       });
       if (cancelled) return;
+      setCanWalk(false);
       store.setUiLock(true);
 
       await waitDialogue(pack(storyLines.nyxEndingScroll[lang], lang));
@@ -365,6 +375,12 @@ export function NyxEnding({ onTitle, onNewGame }: { onTitle: () => void; onNewGa
     };
   }, [phase, lang]);
 
+  const showPad = isTouchUi() && phase === "walk" && canWalk && !doorBlocked;
+  // Never leave a direction stuck when the pad unmounts mid-press.
+  useEffect(() => {
+    if (!showPad) keys.current = {};
+  }, [showPad]);
+
   const showMap = phase === "map" || phase === "materialize" || phase === "mapTalk" || phase === "walk";
   const showCg = cg !== null && (phase === "cgA" || phase === "cgB" || phase === "cgC" || phase === "cgD" || phase === "final");
   const playerSheet = playerBad || phase === "walk" || phase === "final" || phase === "endcard" ? SHEET.playerBad : SHEET.player;
@@ -413,9 +429,34 @@ export function NyxEnding({ onTitle, onNewGame }: { onTitle: () => void; onNewGa
               y={pos.y}
             />
           </div>
+          {showPad && (
+            <div className="nyx-ending-pad" data-testid="nyx-ending-pad">
+              {PAD_KEYS.map(([id, key, glyph]) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={`nyx-pad-btn nyx-pad-${id}`}
+                  data-testid={`nyx-pad-${id}`}
+                  aria-label={id}
+                  onPointerDown={(event) => {
+                    event.preventDefault();
+                    keys.current[key] = true;
+                  }}
+                  onPointerUp={() => (keys.current[key] = false)}
+                  onPointerCancel={() => (keys.current[key] = false)}
+                  onPointerLeave={() => (keys.current[key] = false)}
+                  onContextMenu={(event) => event.preventDefault()}
+                >
+                  {glyph}
+                </button>
+              ))}
+            </div>
+          )}
           {phase === "walk" && !doorBlocked && (
-            <div className="nyx-ending-hint">
-              {lang === "es" ? "Muévete… (WASD / flechas)" : "Move… (WASD / arrows)"}
+            <div className={`nyx-ending-hint${isTouchUi() ? " touch-hint" : ""}`}>
+              {isTouchUi()
+                ? lang === "es" ? "Muévete…" : "Move…"
+                : lang === "es" ? "Muévete… (WASD / flechas)" : "Move… (WASD / arrows)"}
             </div>
           )}
         </div>

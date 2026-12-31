@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { store } from "../state/store";
 import { t } from "../i18n/strings";
+import { isPortraitMobile, onPortraitChange } from "./isPortraitMobile";
 
 interface Props {
   onPlay: (fresh: boolean) => void;
@@ -10,6 +11,9 @@ export function TitleScreen({ onPlay }: Props) {
   const lang = store.data.lang;
   const hasSave = store.hasSave();
   const [menu, setMenu] = useState(false);
+  const [portrait, setPortrait] = useState(() => isPortraitMobile());
+
+  useEffect(() => onPortraitChange(setPortrait), []);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -24,7 +28,18 @@ export function TitleScreen({ onPlay }: Props) {
 
   return (
     <div className="title-screen" onClick={() => setMenu(true)}>
-      <img className="title-art" src="./assets/ui/title_screen.png" alt="SHIGERU WORLD" />
+      <img
+        className="title-art"
+        src={portrait ? "./game/ui/mobile/title_screen_portrait.webp" : "./assets/ui/title_screen.png"}
+        onError={(e) => {
+          const img = e.currentTarget;
+          if (!img.dataset.fallback) {
+            img.dataset.fallback = "1";
+            img.src = "./assets/ui/title_screen.png";
+          }
+        }}
+        alt="SHIGERU WORLD"
+      />
       <div className="title-tools" onClick={(event) => event.stopPropagation()}>
         <button className="title-pill" onClick={() => store.toggleLang()}>
           {lang.toUpperCase()}

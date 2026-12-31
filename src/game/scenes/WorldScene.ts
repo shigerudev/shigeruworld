@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import { bus } from "../bus";
+import { isPortraitMobile } from "../../ui/isPortraitMobile";
 import { dialogues, type DialogueLine } from "../../i18n/dialogue";
 import { agentPopupLines } from "../../i18n/gearGuide";
 import { rescuerNamedLine, storyLines } from "../../i18n/story";
@@ -92,6 +93,9 @@ export class WorldScene extends Phaser.Scene {
   private zoom = 0.75;
   private threshold = false;
   private storyBusy = false;
+  /** Scripted camera shot; `fitWidth` is the world width portrait phones must keep visible. */
+  private shot: { fitWidth: number; center: () => { x: number; y: number } } | null = null;
+  private controlsHidden = false;
   private introWalking = false;
   private introStopX = 0;
   private introWalkResolve: (() => void) | null = null;
@@ -425,6 +429,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   update(_time: number, delta: number): void {
+    this.syncControlsHidden();
     if (!this.player || this.transitioning) return;
     this.releaseStuckPlayer();
     if (Phaser.Input.Keyboard.JustDown(this.keys.M)) {
@@ -520,7 +525,21 @@ export class WorldScene extends Phaser.Scene {
     store.setPosition(this.zone.id, this.player.x, this.player.y);
   }
 
+  /** Tell the touch UI to get out of the way during dialogues and cutscenes. */
+  private syncControlsHidden(): void {
+    const hidden = store.uiLock || this.storyBusy || this.introWalking;
+    if (hidden) {
+      this.touch.x = 0;
+      this.touch.y = 0;
+      this.touch.action = false;
+    }
+    if (hidden === this.controlsHidden) return;
+    this.controlsHidden = hidden;
+    bus.emit("controls-hidden", hidden);
+  }
+
   private loadZone(id: ZoneId, x: number, y: number, fade: boolean): void {
+    this.shot = null;
     // Dream followers never leave the dream with the player.
     if (id !== "dream") this.dreamFollower = null;
     this.rave = id === "dream" && store.data.finaleSeen;
@@ -1662,16 +1681,45 @@ export class WorldScene extends Phaser.Scene {
   /** Keep every scene at its existing maximum zoom-out, including saved games and transitions. */
   private applyMaxZoomOut(): void {
     if (!this.zone) return;
-    this.zoom = this.zoomSteps()[0] ?? 0.5;
+    this.zoom = isPortraitMobile() ? this.portraitZoom() : (this.zoomSteps()[0] ?? 0.5);
     this.cameras.main.setZoom(this.zoom);
+    this.fitCameraBounds();
     this.applyStreetCamera();
+    if (this.shot) {
+      const { x, y } = this.shot.center();
+      this.cameras.main.centerOn(x, y);
+    }
     bus.emit("zoom-level", this.zoom);
   }
 
-  /** Called when the browser orientation/size changes the Phaser scale mode. */
-  onDisplayResize(): void {
-    if (!this.zone || !this.cameras?.main) return;
-    this.applyMaxZoomOut();
+  /** Portrait: the landscape zoom, raised until the map fills the screen; shots may pull back to fit. */
+  private portraitZoom(): number {
+    const { w, h } = zoneSize(this.zone);
+    const wide = ZOOM_STEPS[0];
+    const base = w >= 960 / wide && h >= 540 / wide ? wide : 0.5;
+    const cover = Math.max(base, this.scale.width / w, this.scale.height / h);
+    return this.shot?.fitWidth ? Math.min(cover, this.scale.width / this.shot.fitWidth) : cover;
+  }
+
+  /** When a portrait shot pulls back past the map edge, center the map instead of pinning it to a corner. */
+  private fitCameraBounds(): void {
+    const { w, h } = zoneSize(this.zone);
+    const portrait = isPortraitMobile();
+    const boundsW = portrait ? Math.max(w, this.scale.width / this.zoom) : w;
+    const boundsH = portrait ? Math.max(h, this.scale.height / this.zoom) : h;
+    this.cameras.main.setBounds((w - boundsW) / 2, (h - boundsH) / 2, boundsW, boundsH);
+  }
+
+  /** Portrait-only reframing of a scripted shot. Landscape keeps the caller's own centerOn. */
+  private setShot(fitWidth: number, tall: { x: number; y: number }, wide: { x: number; y: number }): void {
+    this.shot = { fitWidth, center: () => (isPortraitMobile() ? tall : wide) };
+    if (isPortraitMobile()) this.applyMaxZoomOut();
+  }
+
+  private releaseShot(): void {
+    if (!this.shot) return;
+    this.shot = null;
+    if (isPortraitMobile()) this.applyMaxZoomOut();
   }
 
   private nudgeZoom(_direction: number): void {
@@ -3552,6 +3600,7 @@ export class WorldScene extends Phaser.Scene {
     await this.waitOverlay("phone", "phone:done", {
       text: store.data.lang === "es" ? `${store.data.nyxName}: Estoy contigo. No dejes que nadie te convenza de apagarme.` : `${store.data.nyxName}: I'm with you. Don't let anyone convince you to turn me off.`,
     });
+    this.releaseShot();
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
     this.applyStreetCamera();
     store.setUiLock(false);
@@ -3574,12 +3623,14 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private frameStreetIntro(playerX: number, playerY: number, _width: number, _height: number): void {
-    const zoom = this.cameras.main.zoom || 0.5;
-    const viewW = this.scale.width / zoom;
-    const viewH = this.scale.height / zoom;
-    const camRight = playerX - 120;
+    const center = () => {
+      const zoom = this.cameras.main.zoom || 0.5;
+      return { x: playerX - 120 - this.scale.width / zoom / 2, y: playerY - (this.scale.height / zoom) * 0.08 };
+    };
+    this.shot = { fitWidth: 0, center };
     this.cameras.main.stopFollow();
-    this.cameras.main.centerOn(camRight - viewW / 2, playerY - viewH * 0.08);
+    const { x, y } = center();
+    this.cameras.main.centerOn(x, y);
   }
 
   private waitIntroWalk(stopX: number): Promise<void> {
@@ -4124,6 +4175,8 @@ export class WorldScene extends Phaser.Scene {
     pup.paused = true;
     this.cameras.main.stopFollow();
     this.cameras.main.centerOn(this.player.x + 90, sidewalkY + 150);
+    // Player, girl and Chispita span roughly -50..+470 from the player.
+    this.setShot(640, { x: this.player.x + 210, y: sidewalkY + 150 }, { x: this.player.x + 90, y: sidewalkY + 150 });
     await Promise.all([
       this.walkSceneActor(girl, girlX, sidewalkY, 150),
       this.walkSceneActor(pup, pupX, sidewalkY + 6, 150),
@@ -4134,6 +4187,7 @@ export class WorldScene extends Phaser.Scene {
     await this.scareChispita(pup);
     girl.facing = "left";
     girl.sprite.setFrame(this.idleFrame("chica_rescatista", "left"));
+    this.releaseShot();
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
     this.applyStreetCamera();
   }
@@ -4451,6 +4505,8 @@ export class WorldScene extends Phaser.Scene {
     this.clearPetsFromDinnerEntrance();
     this.cameras.main.stopFollow();
     this.cameras.main.centerOn(700, 780);
+    // Standing cast spans Saulo (x 360) to Dax (x 980).
+    this.setShot(720, { x: 670, y: 700 }, { x: 700, y: 780 });
 
     await this.walkActorOrPlayerToSpot("mami", "mami", spots.mami.x, spots.mami.y, 140);
     if (this.actors.some((actor) => actor.id === "rescuer") || store.hasFlag("rescuerNamed")) {
@@ -4787,6 +4843,7 @@ export class WorldScene extends Phaser.Scene {
     this.dinnerBits.push(this.addDinnerSteam(652, 568));
     this.cameras.main.stopFollow();
     this.cameras.main.centerOn(690, 600);
+    this.setShot(590, { x: 681, y: 600 }, { x: 690, y: 600 });
   }
 
   private addDinnerEater(key: string, x: number, y: number, depth: number): Phaser.GameObjects.Sprite {
@@ -4829,6 +4886,7 @@ export class WorldScene extends Phaser.Scene {
       if (sprite.active) sprite.setVisible(true);
     });
     this.dinnerHidden = [];
+    this.releaseShot();
     if (!this.player) return;
     this.player.setVisible(true);
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
@@ -5291,6 +5349,9 @@ export class WorldScene extends Phaser.Scene {
     this.player.anims.stop();
     this.player.setFrame(this.idleFrame("player", "up"));
     this.cameras.main.centerOn(cx, cy + 20 * scale);
+    // Archetype posts sit at +/-110 * scale; add room for their sprites and name tags.
+    const ceremony = { x: cx, y: cy + 20 * scale };
+    this.setShot(290 * scale, ceremony, ceremony);
 
     const posts: Array<{ id: PetId; label: string; x: number; y: number; color: number }> = [
       { id: "axolux", label: "Axolux", x: cx - 110 * scale, y: cy + 10 * scale, color: 0x7af7ff },
@@ -5426,6 +5487,7 @@ export class WorldScene extends Phaser.Scene {
     await new Promise((resolve) => this.time.delayedCall(1600, resolve));
     destroyBits();
     this.player.setVisible(true);
+    this.shot = null;
     this.applyMaxZoomOut();
     this.cameras.main.startFollow(this.player, true, 0.12, 0.12);
     store.setUiLock(false);

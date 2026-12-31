@@ -1,10 +1,11 @@
-/** Phone-sized portrait viewport (not tablets in landscape, not desktop). */
+/** Phone-sized portrait viewport. Keep in sync with the portrait media query in styles.css. */
 export function isPortraitMobile(width = window.innerWidth, height = window.innerHeight): boolean {
-  return height >= width && width <= 900;
+  return height > width && width <= 640;
 }
 
+/** Touch hardware only: a narrow desktop window must not get touch controls. */
 export function isTouchUi(): boolean {
-  return window.matchMedia("(pointer: coarse)").matches || window.matchMedia("(max-width: 900px)").matches;
+  return window.matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0 || "ontouchstart" in window;
 }
 
 /** Subscribe to orientation / resize changes that affect portrait layout. */

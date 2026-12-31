@@ -65,15 +65,21 @@ export function Hud({ zone, rave, onGear }: Props) {
   return (
     <div className={`hud${portrait ? " hud-portrait" : ""}`} data-expanded={expanded ? "1" : "0"}>
       <div className="hud-left">
-        <button
-          type="button"
-          className="hud-brand"
-          onClick={() => portrait && setExpanded((v) => !v)}
-          aria-expanded={portrait ? expanded : undefined}
-        >
+        {portrait ? (
+          <button
+            type="button"
+            className="hud-brand"
+            data-testid="hud-toggle"
+            onClick={() => setExpanded((v) => !v)}
+            aria-expanded={expanded}
+            aria-label="SHIGERU WORLD"
+          >
+            <strong>{expanded ? "SHIGERU WORLD" : "SW"}</strong>
+            <span className="hud-chevron">{expanded ? "▾" : "▸"}</span>
+          </button>
+        ) : (
           <strong>SHIGERU WORLD</strong>
-          {portrait && <span className="hud-chevron">{expanded ? "▾" : "▸"}</span>}
-        </button>
+        )}
         {(!portrait || expanded) && (
           <>
             <span className="hud-zone">{t(lang, zoneKey)}</span>
@@ -83,14 +89,14 @@ export function Hud({ zone, rave, onGear }: Props) {
       </div>
       <div className="hud-right">
         <span className="hud-stat" title={t(lang, "hudPets")}>
-          <span className="hud-stat-label">{portrait ? "P" : t(lang, "hudPets")}</span> {store.data.pets.length}/10
+          <span className="hud-stat-label">{portrait ? "🐾" : t(lang, "hudPets")}</span> {store.data.pets.length}/10
         </span>
         <span className="hud-stat" title={t(lang, "hudMemories")}>
-          <span className="hud-stat-label">{portrait ? "D" : t(lang, "hudMemories")}</span>{" "}
+          <span className="hud-stat-label">{portrait ? "★" : t(lang, "hudMemories")}</span>{" "}
           {store.data.memories.length}/12
         </span>
         <button className="btn hud-icon-btn" onClick={onGear} aria-label={t(lang, "hudGear")} title={t(lang, "hudGear")}>
-          {portrait ? "G" : t(lang, "hudGear")}
+          {portrait ? "⚙" : t(lang, "hudGear")}
         </button>
         <button className="btn hud-icon-btn" onClick={() => store.toggleLang()} aria-label={lang.toUpperCase()}>
           {lang.toUpperCase()}
@@ -100,7 +106,7 @@ export function Hud({ zone, rave, onGear }: Props) {
           onClick={() => store.toggleMute()}
           aria-label={store.data.muted ? t(lang, "unmute") : t(lang, "mute")}
         >
-          {portrait ? (store.data.muted ? "Off" : "On") : store.data.muted ? t(lang, "unmute") : t(lang, "mute")}
+          {portrait ? (store.data.muted ? "🔇" : "🔊") : store.data.muted ? t(lang, "unmute") : t(lang, "mute")}
         </button>
         {!portrait && <span>{Math.round(zoom * 100)}%</span>}
       </div>
