@@ -18,6 +18,7 @@ import { StoryOverlays } from "./ui/StoryOverlays";
 import { RescuerName } from "./ui/RescuerName";
 import { PlayerName } from "./ui/PlayerName";
 import { NyxEnding } from "./ui/NyxEnding";
+import { RaveLeaveButton } from "./ui/RaveLeaveButton";
 import { nyxEndingUiBgm, uiBgm } from "./audio/uiBgm";
 import { isPortraitMobile, onPortraitChange } from "./ui/isPortraitMobile";
 import type { AgentId, GearTabId } from "./i18n/gearGuide";
@@ -233,6 +234,14 @@ export default function App() {
     beginStory();
   };
 
+  const leaveDream = () => {
+    setFinale(false);
+    store.clearFlag("nyxEndingDone");
+    store.clearFlag("nyxEndingMetal");
+    store.setFlag("nyxEnding");
+    setNyxEnding(true);
+  };
+
   return (
     <div className={`app${portraitMobile ? " portrait-mobile" : ""}`}>
       {naming ? (
@@ -291,13 +300,7 @@ export default function App() {
                 <button
                   className="btn finale-replay"
                   data-testid="finale-replay"
-                  onClick={() => {
-                    setFinale(false);
-                    store.clearFlag("nyxEndingDone");
-                    store.clearFlag("nyxEndingMetal");
-                    store.setFlag("nyxEnding");
-                    setNyxEnding(true);
-                  }}
+                  onClick={leaveDream}
                 >
                   {t(store.data.lang, "finaleReplay")}
                 </button>
@@ -364,6 +367,9 @@ export default function App() {
             </aside>
           )}
           <TouchControls />
+          {rave && zone === "dream" && !finale && !nyxEnding && !gear && !pc && (
+            <RaveLeaveButton onLeave={leaveDream} />
+          )}
         </>
       )}
     </div>
