@@ -156,3 +156,7 @@
   box-sizing: border-box;
   background: #0b0f14;
 }
+
+.app:has(.hugo-pc-overlay) .memory-popup:not(.memory-diary-card) {
+  z-index: 13;
+}

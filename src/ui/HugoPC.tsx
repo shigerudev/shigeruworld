@@ -26,7 +26,7 @@ export function HugoPC({ onClose }: Props) {
   };
 
   return (
-    <div className="overlay">
+    <div className="overlay hugo-pc-overlay">
       <div className="pc">
         <img className="pc-art" src="./game/ui/hugo_pc.png" alt="" />
         <div className="pc-screen">

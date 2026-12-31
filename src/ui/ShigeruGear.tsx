@@ -4,6 +4,7 @@ import { agentLinks, storyHint } from "../i18n/story";
 import { itemCopy, memoryCopy, petCopy, speakerName, t } from "../i18n/strings";
 import { ITEM_IDS, MEMORY_IDS, PET_IDS, store, withNyxName, type MemoryId } from "../state/store";
 import { DiaryMemoryCard } from "./MemoryPopup";
+import { memoryIcon } from "./memoryIcons";
 
 const AGENTS = ["sentinell", "ataraxia", "aura", "kaikei"] as const;
 const TABS = ["agents", "radar", "journal", "bag"] as const;
@@ -190,26 +191,8 @@ export function ShigeruGear({ onClose, tour = false, onTourDone, focusTab, focus
                 {tab === "journal" && (
                   <div className="journal" data-testid="gear-journal">
                     <p className="hint-text">{t(lang, "journalHint")}</p>
-                    {MEMORY_IDS.map((memory, index) => {
+                    {MEMORY_IDS.map((memory) => {
                       const open = store.data.memories.includes(memory);
-                      const badge = [
-                        "badge_identity",
-                        "badge_psychologist",
-                        "badge_developer",
-                        "badge_philosophy",
-                        "badge_repair",
-                        "badge_design",
-                        "badge_play",
-                        "badge_home",
-                        "badge_justice",
-                        "badge_pets",
-                        "badge_sos",
-                        "badge_music",
-                        "memory_futbol",
-                        "memory_gameboy",
-                        "memory_clubnintendo",
-                        "memory_pumpitup",
-                      ][index];
                       return (
                         <article
                           key={memory}
@@ -219,7 +202,7 @@ export function ShigeruGear({ onClose, tour = false, onTourDone, focusTab, focus
                             setDiaryMemory(memory);
                           } : undefined}
                         >
-                          <img src={`./game/icons/${badge}.png`} alt="" />
+                          <img src={memoryIcon(memory)} alt="" />
                           <div>
                             <strong>{open ? memoryCopy[lang][memory].title : t(lang, "journalLocked")}</strong>
                             <p>{open ? memoryCopy[lang][memory].body : "???"}</p>

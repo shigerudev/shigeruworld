@@ -3,35 +3,17 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import { bus } from "../game/bus";
 import { memoryCopy, t } from "../i18n/strings";
 import { MEMORY_IDS, store, withNyxName, type Lang, type MemoryId } from "../state/store";
+import { memoryIcon } from "./memoryIcons";
 import "./MemoryPopup.css";
-
-const ICONS: Record<MemoryId, string> = {
-  identity: "badge_identity",
-  psychologist: "item_journal",
-  developer: "badge_developer",
-  philosophy: "item_coffee",
-  sentinell: "badge_repair",
-  aura: "badge_design",
-  churn: "badge_play",
-  cuchulink: "badge_home",
-  trustlink: "badge_justice",
-  kaikei: "badge_pets",
-  sos: "badge_sos",
-  ataraxia: "item_crystal",
-  futbol: "memory_futbol",
-  gameboy: "memory_gameboy",
-  clubnintendo: "memory_clubnintendo",
-  pumpitup: "memory_pumpitup",
-};
 
 const MORE: Record<Lang, Partial<Record<MemoryId, string>>> = {
   es: {
     identity: "En su tiempo libre, Hugo practica magia e ilusionismo y hace trucos de cardistry. Los videojuegos y el pixel art inspiraron SHIGERU WORLD.",
-    psychologist: "Hugo se dedica a la psicología forense y lleva esa forma de comprender a las personas al diseño de experiencias tecnológicas.",
+    psychologist: "Hugo es psicólogo clínico y forense. En su maestría investigó la trata de personas y la reparación digna del daño en Guatemala, y lleva esa forma de comprender a las personas al diseño de experiencias tecnológicas.",
     developer: "RedTec.AI construye agentes de inteligencia artificial para empresas de América Latina.",
     philosophy: "Hugo diseña pensando en cómo las personas entienden una interfaz, toman decisiones, desarrollan confianza y mantienen el control.",
-    sentinell: "Sentinell agrupa los intentos de acceso en incidentes, envía alertas y redacta informes basados en los registros del servidor. Un bloqueo solo se aplica cuando una persona lo aprueba.",
-    aura: "Aura Engine analiza publicaciones de la competencia, detecta fallas en sus argumentos y propone respuestas con distintos tonos, imágenes y narración de voz.",
+    sentinell: "Sentinell agrupa los intentos de acceso en incidentes, envía alertas por Telegram y redacta informes basados en los registros del servidor. Un bloqueo solo se aplica cuando una persona lo aprueba.",
+    aura: "Aura Engine analiza publicaciones de la competencia, detecta fallas en sus argumentos y calcula el Aura Opportunity Score (0–100). Propone respuestas con distintos tonos, imágenes y narración de voz.",
     churn: "Churn Alert detecta señales tempranas de abandono de clientes en los datos y las convierte en acciones para retenerlos.",
     cuchulink: "Hugo construyó Cuchulink con HTML, CSS, JavaScript y contratos inteligentes en Solidity.",
     kaikei: "Kaikei convierte presupuestos a una moneda común, elimina operaciones entre empresas y permite rastrear cada cifra hasta su origen.",
@@ -40,11 +22,11 @@ const MORE: Record<Lang, Partial<Record<MemoryId, string>>> = {
   },
   en: {
     identity: "In his free time, Hugo practices magic and cardistry. Video games and pixel art inspired SHIGERU WORLD.",
-    psychologist: "Hugo is a forensic psychologist and brings that understanding of people to the design of technology experiences.",
+    psychologist: "Hugo is a clinical and forensic psychologist. His master's research covered human trafficking and dignified reparation for harm in Guatemala, and he brings that understanding of people to the design of technology experiences.",
     developer: "RedTec.AI builds artificial intelligence agents for businesses in Latin America.",
     philosophy: "Hugo designs around how people understand an interface, make decisions, build trust, and stay in control.",
-    sentinell: "Sentinell groups access attempts into incidents, sends alerts, and writes reports based on server logs. A block is applied only after a person approves it.",
-    aura: "Aura Engine analyzes competitors' posts, finds flaws in their arguments, and proposes responses in different tones, with images and voice narration.",
+    sentinell: "Sentinell groups access attempts into incidents, sends alerts on Telegram, and writes reports based on server logs. A block is applied only after a person approves it.",
+    aura: "Aura Engine analyzes competitors' posts, finds flaws in their arguments, and computes an Aura Opportunity Score (0–100). It proposes responses in different tones, with images and voice narration.",
     churn: "Churn Alert detects early signs of customer churn in data and turns them into actions to retain customers.",
     cuchulink: "Hugo built Cuchulink with HTML, CSS, JavaScript, and Solidity smart contracts.",
     kaikei: "Kaikei converts budgets to a common currency, eliminates transactions between companies, and lets users trace each figure to its source.",
@@ -83,7 +65,11 @@ function boxOf(el: Element, pad: number): Box {
 
 function modalOpen(): boolean {
   const root = document.querySelector(".app");
-  return Boolean(root && Array.from(root.querySelectorAll(MODALS)).some(shown));
+  if (!root) return false;
+  // Hugo's PC stays open while its trophies are unlocked; show the popup above it.
+  return Array.from(root.querySelectorAll(MODALS)).some(
+    (el) => !el.closest(".hugo-pc-overlay") && shown(el),
+  );
 }
 
 function intersects(a: Box, b: Box): boolean {
@@ -93,7 +79,7 @@ function intersects(a: Box, b: Box): boolean {
 function MemoryCard({ id, lang, onClose, modal = false }: { id: MemoryId; lang: Lang; onClose: () => void; modal?: boolean }) {
   const copy = memoryCopy[lang][id];
   const more = MORE[lang][id];
-  const icon = "./game/icons/" + ICONS[id] + ".png";
+  const icon = memoryIcon(id);
   return (
         <section className="memory-popup-card" role="dialog" aria-modal={modal} aria-label={copy.title} data-testid="memory-popup-card">
           <header>
@@ -298,6 +284,12 @@ export function MemoryPopup() {
           if (shown(control)) hard.push(boxOf(control, 10));
         });
       });
+      root.querySelectorAll(".hugo-pc-overlay header").forEach((header) => {
+        if (shown(header)) hard.push(boxOf(header, 10));
+      });
+      root.querySelectorAll(".hugo-pc-overlay .trophy-row").forEach((row) => {
+        if (shown(row)) soft.push(boxOf(row, 8));
+      });
       root.querySelectorAll(".hud-left, .hud-right, .toast, .agent-popup, .rave-note, .rave-leave-dream").forEach((other) => {
         if (shown(other)) soft.push(boxOf(other, 8));
       });
@@ -416,7 +408,7 @@ export function MemoryPopup() {
   if (!current) return null;
   const lang = store.data.lang;
   const copy = memoryCopy[lang][current.id];
-  const icon = `./game/icons/${ICONS[current.id]}.png`;
+  const icon = memoryIcon(current.id);
 
   const stop = (event: { stopPropagation: () => void }) => event.stopPropagation();
 
