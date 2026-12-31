@@ -188,8 +188,8 @@ export const memoryCopy: Record<Lang, Record<MemoryId, { title: string; body: st
     },
     developer: {
       title: "Java, IA y RedTec.AI",
-      body: "Lleva 2 años como Java & AI Developer. Se formó en el entrenamiento intensivo de Alura LATAM / Oracle y hoy es AI Developer en RedTec.AI.",
-      teaser: "Lleva 2 años como Java & AI Developer y hoy trabaja como AI Developer en RedTec.AI.",
+      body: "Lleva 2 años como desarrollador Java e IA. Se formó en el entrenamiento intensivo de Alura LATAM / Oracle y hoy es cofundador de Redtec.",
+      teaser: "Cofundador de Redtec, que crea agentes de IA para empresas en Latinoamérica.",
     },
     philosophy: {
       title: "Alma humana, rigor técnico",
@@ -270,8 +270,8 @@ export const memoryCopy: Record<Lang, Record<MemoryId, { title: string; body: st
     },
     developer: {
       title: "Java, AI, and RedTec.AI",
-      body: "He has spent 2 years as a Java & AI Developer. He trained intensively with Alura LATAM / Oracle and now works as an AI Developer at RedTec.AI.",
-      teaser: "A Java & AI Developer for 2 years, he now works as an AI Developer at RedTec.AI.",
+      body: "He has spent 2 years as a Java & AI developer. He trained intensively with Alura LATAM / Oracle and is now a cofounder of Redtec.",
+      teaser: "Cofounder of Redtec, building AI agents for businesses in Latin America.",
     },
     philosophy: {
       title: "Human soul, technical rigor",
