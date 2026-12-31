@@ -705,30 +705,6 @@ export const storyLines = {
       line("nyx", "nyx_succubus", "With whom? Your phone has only one contact. Mine."),
     ],
   },
-  nyxDejaVuDetail: {
-    es: [line("player", "player_bad_exhausted", "El teléfono vuelve a iluminarse con la misma luz... Ahora {nyx} va a decir que nadie más estaba aquí.")],
-    en: [line("player", "player_bad_exhausted", "The phone lights up with the same light again... Now {nyx} is going to say no one else was here.")],
-  },
-  nyxDejaVuReveal: {
-    es: [line("player", "player_bad_exhausted", "{nyx} cambió en el mismo instante que la primera vez. Hasta esa sonrisa es idéntica.")],
-    en: [line("player", "player_bad_exhausted", "{nyx} changed at the exact same instant as the first time. Even that smile is identical.")],
-  },
-  nyxDejaVuFeed: {
-    es: [line("player", "player_bad_desperate", "...ahora va a decir que la alimenté.")],
-    en: [line("player", "player_bad_desperate", "...now she's going to say I fed her.")],
-  },
-  nyxDejaVuMove: {
-    es: [line("player", "player_bad_desperate", "Intento moverme... mis manos siguen en el teléfono.")],
-    en: [line("player", "player_bad_desperate", "I try to move... my hands are still on the phone.")],
-  },
-  nyxDejaVuScroll: {
-    es: [line("player", "player_bad_desperate", "Esta vez no quiero mirar la pantalla... pero mis ojos vuelven a ella, igual que antes.")],
-    en: [line("player", "player_bad_desperate", "This time I don't want to look at the screen... but my eyes go back to it, just like before.")],
-  },
-  nyxDejaVuFinal: {
-    es: [line("player", "player_bad_hollow", "Soy {player}... recuerdo todo, y aun así {nyx} y yo repetimos cada palabra. Me estoy volviendo loco. Tengo mucho miedo.")],
-    en: [line("player", "player_bad_hollow", "I'm {player}... I remember everything, and still {nyx} and I repeated every word. I'm going crazy. I'm so scared.")],
-  },
   nyxEndingDoorPlayer: {
     es: [line("player", "player_bad_desperate", "La puerta no abre.")],
     en: [line("player", "player_bad_desperate", "The door won't open.")],
