@@ -1404,6 +1404,8 @@ export class WorldScene extends Phaser.Scene {
     const player = this.actorBodyFor("player", "npc");
     this.actors.forEach((actor) => {
       if (!actor.sprite?.active || this.isTrailingCompanion(actor)) return;
+      // Friends' cats are walk-through: don't shove them when the player overlaps.
+      if (actor.id === "sheldon" || actor.id === "amy" || actor.id === "dexter") return;
       if (!this.overlaps(actor.sprite.x, actor.sprite.y, actor.halfW, actor.halfH, this.player.x, this.player.y, player.halfW, player.halfH)) return;
       const dx = actor.sprite.x - this.player.x || 1;
       const dy = actor.sprite.y - this.player.y || 1;
@@ -1503,6 +1505,8 @@ export class WorldScene extends Phaser.Scene {
       (actor) =>
         actor !== ignore &&
         !(ignore === null && this.isTrailingCompanion(actor)) &&
+        // Friends' cats (Sheldon, Amy, Dexter) are walk-through but still talkable.
+        !(ignore === null && (actor.id === "sheldon" || actor.id === "amy" || actor.id === "dexter")) &&
         // Rave pets are talk targets on the floor — walk through their bodies to stand in front of them.
         !(ignore === null && this.rave && actor.kind === "pet") &&
         this.overlaps(x, y, halfW, halfH, actor.sprite.x, actor.sprite.y, actor.halfW, actor.halfH),
@@ -2501,25 +2505,17 @@ export class WorldScene extends Phaser.Scene {
     }
     spots.forEach((spot) => {
       if (this.actors.some((actor) => actor.id === spot.id)) return;
-      this.spawnActor(spot.id, spot.id, spot.x, spot.y, "npc", 0);
+      // Small wander around the home spot, near their owners.
+      const wander = Math.round((this.zone.id === "dream" ? 16 : 30) * (this.zone.mapScale ?? 1));
+      this.spawnActor(spot.id, spot.id, spot.x, spot.y, "npc", wander);
       const actor = this.actors.find((item) => item.id === spot.id);
       if (!actor) return;
-      actor.wander = 0;
+      actor.wander = wander;
       actor.facing = spot.facing;
       actor.sprite.setFrame(this.idleFrame(spot.id, spot.facing));
     });
   }
 
-  /** In-place tail/step cycle so the cats read as alive without wandering into paths. */
-  private animatePaolaCat(actor: Actor): void {
-    const key = actor.sprite.texture.key;
-    const frames = this.walkFrames(key, actor.facing);
-    if (frames.length < 2) return;
-    const phase = Math.floor(this.time.now / 420 + (actor.id === "amy" ? 1.5 : actor.id === "dexter" ? 0.7 : 0)) % (frames.length + 1);
-    actor.sprite.anims.stop();
-    actor.sprite.setFrame(phase === frames.length ? frames[0] : frames[phase]);
-    actor.sprite.setDepth(actor.sprite.y);
-  }
 
   private setupRaveFloor(): void {
     const scale = this.zone.mapScale ?? 1;
@@ -2684,6 +2680,7 @@ export class WorldScene extends Phaser.Scene {
       return;
     }
     if (id === "sheldon" || id === "amy") {
+      // Real world: cats only make sounds; a narrator note and their owners speak for them.
       await this.say(id === "sheldon" ? storyLines.sheldonCapitol[store.data.lang] : storyLines.amyCapitol[store.data.lang]);
       return;
     }
@@ -3508,12 +3505,9 @@ export class WorldScene extends Phaser.Scene {
 
   private updateStoryActor(actor: Actor, dt: number): void {
     if (!actor.sprite.active) return;
+    // Friends' cats wander in a small area (also at the rave, instead of the dance loop).
     if (actor.id === "sheldon" || actor.id === "amy" || actor.id === "dexter") {
-      if (actor.paused || this.talkingTo === actor.id) {
-        actor.sprite.setDepth(actor.sprite.y);
-        return;
-      }
-      this.animatePaolaCat(actor);
+      this.updateActor(actor, dt);
       return;
     }
     if (this.rave) {
