@@ -42,6 +42,7 @@ export class BootScene extends Phaser.Scene {
     this.load.spritesheet("tutuke_fetch", "./assets/sprites_clean/tutuke_fetch_sheet.png", { frameWidth: 64, frameHeight: 64 });
     this.load.spritesheet("sajani_eat", "./assets/sprites_clean/sajani_eat_sheet.png", { frameWidth: 64, frameHeight: 64 });
     this.load.image("apt_corner_plant", "./game/props/apt_corner_plant.png");
+    this.load.spritesheet("apt_console_sos", "./assets/fx/apt_console_sos.png", { frameWidth: 426, frameHeight: 434 });
     this.load.image("red_ball", "./game/props/red_ball.png");
     this.load.spritesheet("sajani_plate", "./game/props/sajani_plate.png", { frameWidth: 32, frameHeight: 32 });
     this.load.spritesheet("street_car", "./game/props/car_sheet.png", { frameWidth: 256, frameHeight: 152 });

@@ -740,7 +740,10 @@ export class WorldScene extends Phaser.Scene {
       const depth =
         placement.depth ??
         (placement.role === "tabletop" ? placement.baseline * scale + 2 : placement.baseline * scale);
-      this.addSceneSprite(placement, scale, depth);
+      const sceneSprite = this.addSceneSprite(placement, scale, depth);
+      if (this.zone.id === "apartment" && placement.name === "apt_tv" && sceneSprite && this.textures.exists("apt_console_sos")) {
+        this.paintConsoleScreen(placement, scale, depth);
+      }
       // Tall y-sorted props hide anything drawn behind them (lower depth / north of baseline).
       if (placement.role === "ysort" && placement.h >= 40) {
         this.sceneOccluders.push({
@@ -752,6 +755,30 @@ export class WorldScene extends Phaser.Scene {
         });
       }
     });
+  }
+
+  /** SOS: Save Our Souls, looping on the retro console's television. */
+  private paintConsoleScreen(placement: ScenePlacement, scale: number, depth: number): void {
+    const key = "apt_console_sos";
+    if (!this.anims.exists(key)) {
+      this.anims.create({
+        key,
+        frames: this.anims.generateFrameNumbers(key, { start: 0, end: 7 }),
+        frameRate: 5,
+        repeat: -1,
+      });
+    }
+    this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST);
+    // The 2x sheet includes 16 original TV pixels of padding for the glow.
+    const sx = (placement.w / 181) * scale;
+    const sy = (placement.h / 185) * scale;
+    this.add
+      .sprite(placement.x * scale - 16 * sx, placement.y * scale - 16 * sy, key, 0)
+      .setName(key)
+      .setOrigin(0, 0)
+      .setDisplaySize(213 * sx, 217 * sy)
+      .setDepth(depth + 0.1)
+      .play(key);
   }
 
   /** True when a foot-position would render underneath a taller y-sorted prop. */
