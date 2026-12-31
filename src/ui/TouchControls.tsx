@@ -41,6 +41,10 @@ export function TouchControls() {
 
   const zoneRef = useRef<HTMLDivElement>(null);
   const pointerId = useRef<number | null>(null);
+  const actionPointerId = useRef<number | null>(null);
+  const actionPointerHandledAt = useRef(0);
+  const gearPointerId = useRef<number | null>(null);
+  const gearPointerHandledAt = useRef(0);
   const runToggleRef = useRef(false);
   runToggleRef.current = runToggle;
   const radius = portrait ? 56 : 48;
@@ -190,12 +194,32 @@ export function TouchControls() {
           type="button"
           className="touch-btn touch-gear"
           data-testid="touch-gear"
+          aria-label="Shigeru Gear"
           onPointerDown={(e) => {
             e.preventDefault();
+            e.stopPropagation();
+            gearPointerId.current = e.pointerId;
+          }}
+          onPointerUp={(e) => {
+            if (gearPointerId.current !== e.pointerId) return;
+            e.preventDefault();
+            e.stopPropagation();
+            gearPointerId.current = null;
+            gearPointerHandledAt.current = performance.now();
+            bus.emit("gear", {});
+          }}
+          onPointerCancel={() => {
+            gearPointerId.current = null;
+          }}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (performance.now() - gearPointerHandledAt.current < 400) return;
             bus.emit("gear", {});
           }}
         >
-          {portrait ? "⚙" : "G"}
+          <span aria-hidden="true">⚙</span>
+          <span>Gear</span>
         </button>
         <button
           type="button"
@@ -203,6 +227,24 @@ export function TouchControls() {
           data-testid="touch-action"
           onPointerDown={(e) => {
             e.preventDefault();
+            e.stopPropagation();
+            actionPointerId.current = e.pointerId;
+          }}
+          onPointerUp={(e) => {
+            if (actionPointerId.current !== e.pointerId) return;
+            e.preventDefault();
+            e.stopPropagation();
+            actionPointerId.current = null;
+            actionPointerHandledAt.current = performance.now();
+            bus.emit("touch", { x: 0, y: 0, action: true });
+          }}
+          onPointerCancel={() => {
+            actionPointerId.current = null;
+          }}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (performance.now() - actionPointerHandledAt.current < 400) return;
             bus.emit("touch", { x: 0, y: 0, action: true });
           }}
         >

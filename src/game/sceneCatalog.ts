@@ -2988,16 +2988,34 @@ export const SCENES: Record<string, SceneDef> = {
         "y": 86,
         "w": 148,
         "h": 108,
-        "baseline": 194,
+        "baseline": 168,
         "role": "ysort",
         "flip": false,
         "phase": 2,
         "solids": [
           {
-            "x": 706,
-            "y": 153,
-            "w": 124,
-            "h": 41
+            "x": 724,
+            "y": 126,
+            "w": 88,
+            "h": 12
+          },
+          {
+            "x": 702,
+            "y": 138,
+            "w": 132,
+            "h": 28
+          },
+          {
+            "x": 714,
+            "y": 166,
+            "w": 108,
+            "h": 12
+          },
+          {
+            "x": 744,
+            "y": 178,
+            "w": 48,
+            "h": 12
           }
         ]
       },
@@ -3015,10 +3033,10 @@ export const SCENES: Record<string, SceneDef> = {
         "phase": 0,
         "solids": [
           {
-            "x": 574,
-            "y": 176,
-            "w": 23,
-            "h": 20
+            "x": 576,
+            "y": 182,
+            "w": 20,
+            "h": 14
           }
         ]
       },
@@ -3030,16 +3048,16 @@ export const SCENES: Record<string, SceneDef> = {
         "y": 134,
         "w": 114,
         "h": 121,
-        "baseline": 255,
+        "baseline": 252,
         "role": "ysort",
         "flip": false,
         "phase": 0,
         "solids": [
           {
-            "x": 547,
-            "y": 209,
-            "w": 96,
-            "h": 46
+            "x": 545,
+            "y": 228,
+            "w": 104,
+            "h": 24
           }
         ]
       },
@@ -3051,16 +3069,16 @@ export const SCENES: Record<string, SceneDef> = {
         "y": 174,
         "w": 72,
         "h": 58,
-        "baseline": 232,
+        "baseline": 228,
         "role": "ysort",
         "flip": false,
         "phase": 0,
         "solids": [
           {
-            "x": 650,
-            "y": 210,
-            "w": 60,
-            "h": 22
+            "x": 654,
+            "y": 214,
+            "w": 56,
+            "h": 14
           }
         ]
       },
@@ -3086,16 +3104,16 @@ export const SCENES: Record<string, SceneDef> = {
         "y": 128,
         "w": 68,
         "h": 82,
-        "baseline": 210,
+        "baseline": 208,
         "role": "ysort",
         "flip": false,
         "phase": 0,
         "solids": [
           {
-            "x": 437,
-            "y": 179,
-            "w": 57,
-            "h": 31
+            "x": 451,
+            "y": 194,
+            "w": 31,
+            "h": 14
           }
         ]
       },
@@ -3107,16 +3125,16 @@ export const SCENES: Record<string, SceneDef> = {
         "y": 134,
         "w": 64,
         "h": 76,
-        "baseline": 210,
+        "baseline": 208,
         "role": "ysort",
         "flip": false,
         "phase": 0,
         "solids": [
           {
-            "x": 869,
-            "y": 181,
-            "w": 54,
-            "h": 29
+            "x": 882,
+            "y": 194,
+            "w": 30,
+            "h": 14
           }
         ]
       },
@@ -3128,16 +3146,16 @@ export const SCENES: Record<string, SceneDef> = {
         "y": 72,
         "w": 92,
         "h": 172,
-        "baseline": 244,
+        "baseline": 241,
         "role": "ysort",
         "flip": false,
         "phase": 0,
         "solids": [
           {
-            "x": 925,
-            "y": 179,
-            "w": 77,
-            "h": 65
+            "x": 942,
+            "y": 225,
+            "w": 44,
+            "h": 16
           }
         ]
       },
@@ -3149,16 +3167,16 @@ export const SCENES: Record<string, SceneDef> = {
         "y": 114,
         "w": 78,
         "h": 116,
-        "baseline": 230,
+        "baseline": 210,
         "role": "ysort",
         "flip": false,
         "phase": 0,
         "solids": [
           {
             "x": 1034,
-            "y": 186,
-            "w": 66,
-            "h": 44
+            "y": 196,
+            "w": 64,
+            "h": 14
           }
         ]
       },
@@ -3170,16 +3188,16 @@ export const SCENES: Record<string, SceneDef> = {
         "y": 78,
         "w": 108,
         "h": 88,
-        "baseline": 166,
+        "baseline": 162,
         "role": "ysort",
         "flip": false,
         "phase": 0,
         "solids": [
           {
-            "x": 307,
-            "y": 133,
-            "w": 91,
-            "h": 33
+            "x": 304,
+            "y": 148,
+            "w": 96,
+            "h": 14
           }
         ]
       },
@@ -3191,16 +3209,16 @@ export const SCENES: Record<string, SceneDef> = {
         "y": 110,
         "w": 355,
         "h": 375,
-        "baseline": 485,
+        "baseline": 476,
         "role": "ysort",
         "flip": false,
         "phase": 0,
         "solids": [
           {
-            "x": 150,
-            "y": 425,
-            "w": 64,
-            "h": 60
+            "x": 96,
+            "y": 456,
+            "w": 128,
+            "h": 20
           }
         ]
       },
@@ -3212,16 +3230,16 @@ export const SCENES: Record<string, SceneDef> = {
         "y": 104,
         "w": 372,
         "h": 358,
-        "baseline": 462,
+        "baseline": 456,
         "role": "ysort",
         "flip": false,
         "phase": 1,
         "solids": [
           {
-            "x": 1309,
-            "y": 405,
-            "w": 67,
-            "h": 57
+            "x": 1296,
+            "y": 440,
+            "w": 100,
+            "h": 16
           }
         ]
       },
@@ -3233,16 +3251,16 @@ export const SCENES: Record<string, SceneDef> = {
         "y": 266,
         "w": 120,
         "h": 186,
-        "baseline": 452,
+        "baseline": 448,
         "role": "ysort",
         "flip": false,
         "phase": 0,
         "solids": [
           {
-            "x": 354,
-            "y": 381,
-            "w": 101,
-            "h": 71
+            "x": 350,
+            "y": 424,
+            "w": 108,
+            "h": 24
           }
         ]
       },
@@ -3254,16 +3272,16 @@ export const SCENES: Record<string, SceneDef> = {
         "y": 326,
         "w": 86,
         "h": 70,
-        "baseline": 396,
+        "baseline": 392,
         "role": "ysort",
         "flip": true,
         "phase": 1,
         "solids": [
           {
-            "x": 475,
-            "y": 369,
-            "w": 72,
-            "h": 27
+            "x": 474,
+            "y": 376,
+            "w": 76,
+            "h": 16
           }
         ]
       },
@@ -3275,16 +3293,16 @@ export const SCENES: Record<string, SceneDef> = {
         "y": 322,
         "w": 92,
         "h": 74,
-        "baseline": 396,
+        "baseline": 392,
         "role": "ysort",
         "flip": false,
         "phase": 2,
         "solids": [
           {
-            "x": 921,
-            "y": 368,
-            "w": 77,
-            "h": 28
+            "x": 920,
+            "y": 376,
+            "w": 80,
+            "h": 16
           }
         ]
       },
@@ -3296,16 +3314,16 @@ export const SCENES: Record<string, SceneDef> = {
         "y": 256,
         "w": 162,
         "h": 208,
-        "baseline": 464,
+        "baseline": 456,
         "role": "ysort",
         "flip": false,
         "phase": 0,
         "solids": [
           {
-            "x": 1031,
-            "y": 386,
-            "w": 136,
-            "h": 78
+            "x": 1026,
+            "y": 430,
+            "w": 146,
+            "h": 26
           }
         ]
       },
@@ -3317,16 +3335,16 @@ export const SCENES: Record<string, SceneDef> = {
         "y": 412,
         "w": 54,
         "h": 96,
-        "baseline": 508,
+        "baseline": 504,
         "role": "ysort",
         "flip": false,
         "phase": 0,
         "solids": [
           {
-            "x": 632,
-            "y": 472,
-            "w": 45,
-            "h": 36
+            "x": 636,
+            "y": 488,
+            "w": 38,
+            "h": 16
           }
         ]
       },
@@ -3338,16 +3356,16 @@ export const SCENES: Record<string, SceneDef> = {
         "y": 412,
         "w": 54,
         "h": 96,
-        "baseline": 508,
+        "baseline": 504,
         "role": "ysort",
         "flip": false,
         "phase": 1,
         "solids": [
           {
-            "x": 868,
-            "y": 472,
-            "w": 45,
-            "h": 36
+            "x": 872,
+            "y": 488,
+            "w": 38,
+            "h": 16
           }
         ]
       },
@@ -3359,16 +3377,40 @@ export const SCENES: Record<string, SceneDef> = {
         "y": 444,
         "w": 212,
         "h": 158,
-        "baseline": 602,
+        "baseline": 566,
         "role": "ysort",
         "flip": false,
         "phase": 0,
         "solids": [
           {
-            "x": 710,
-            "y": 558,
-            "w": 116,
-            "h": 36
+            "x": 713,
+            "y": 487,
+            "w": 112,
+            "h": 15
+          },
+          {
+            "x": 699,
+            "y": 502,
+            "w": 140,
+            "h": 18
+          },
+          {
+            "x": 667,
+            "y": 520,
+            "w": 204,
+            "h": 46
+          },
+          {
+            "x": 685,
+            "y": 566,
+            "w": 168,
+            "h": 18
+          },
+          {
+            "x": 715,
+            "y": 584,
+            "w": 108,
+            "h": 13
           }
         ]
       },
@@ -3380,16 +3422,16 @@ export const SCENES: Record<string, SceneDef> = {
         "y": 540,
         "w": 54,
         "h": 96,
-        "baseline": 636,
+        "baseline": 632,
         "role": "ysort",
         "flip": false,
         "phase": 2,
         "solids": [
           {
-            "x": 632,
-            "y": 600,
-            "w": 45,
-            "h": 36
+            "x": 636,
+            "y": 616,
+            "w": 38,
+            "h": 16
           }
         ]
       },
@@ -3401,16 +3443,16 @@ export const SCENES: Record<string, SceneDef> = {
         "y": 540,
         "w": 54,
         "h": 96,
-        "baseline": 636,
+        "baseline": 632,
         "role": "ysort",
         "flip": false,
         "phase": 3,
         "solids": [
           {
-            "x": 868,
-            "y": 600,
-            "w": 45,
-            "h": 36
+            "x": 872,
+            "y": 616,
+            "w": 38,
+            "h": 16
           }
         ]
       },
@@ -3422,16 +3464,16 @@ export const SCENES: Record<string, SceneDef> = {
         "y": 448,
         "w": 106,
         "h": 188,
-        "baseline": 636,
+        "baseline": 632,
         "role": "ysort",
         "flip": false,
         "phase": 0,
         "solids": [
           {
-            "x": 1397,
+            "x": 1363,
             "y": 614,
-            "w": 28,
-            "h": 22
+            "w": 47,
+            "h": 18
           }
         ]
       },
@@ -3443,16 +3485,16 @@ export const SCENES: Record<string, SceneDef> = {
         "y": 566,
         "w": 110,
         "h": 88,
-        "baseline": 654,
+        "baseline": 648,
         "role": "ysort",
         "flip": false,
         "phase": 2,
         "solids": [
           {
-            "x": 132,
+            "x": 118,
             "y": 632,
-            "w": 54,
-            "h": 22
+            "w": 94,
+            "h": 16
           }
         ]
       },
@@ -3464,16 +3506,16 @@ export const SCENES: Record<string, SceneDef> = {
         "y": 606,
         "w": 116,
         "h": 94,
-        "baseline": 700,
+        "baseline": 696,
         "role": "ysort",
         "flip": false,
         "phase": 3,
         "solids": [
           {
-            "x": 1280,
-            "y": 678,
-            "w": 56,
-            "h": 22
+            "x": 1262,
+            "y": 680,
+            "w": 100,
+            "h": 16
           }
         ]
       },
@@ -3485,16 +3527,16 @@ export const SCENES: Record<string, SceneDef> = {
         "y": 658,
         "w": 102,
         "h": 72,
-        "baseline": 730,
+        "baseline": 728,
         "role": "ysort",
         "flip": false,
         "phase": 0,
         "solids": [
           {
-            "x": 232,
-            "y": 703,
-            "w": 86,
-            "h": 27
+            "x": 228,
+            "y": 708,
+            "w": 94,
+            "h": 20
           }
         ]
       },
@@ -3506,16 +3548,16 @@ export const SCENES: Record<string, SceneDef> = {
         "y": 662,
         "w": 102,
         "h": 72,
-        "baseline": 734,
+        "baseline": 732,
         "role": "ysort",
         "flip": false,
         "phase": 0,
         "solids": [
           {
-            "x": 1164,
-            "y": 714,
-            "w": 70,
-            "h": 18
+            "x": 1156,
+            "y": 712,
+            "w": 84,
+            "h": 20
           }
         ]
       },
@@ -3527,16 +3569,16 @@ export const SCENES: Record<string, SceneDef> = {
         "y": 796,
         "w": 92,
         "h": 74,
-        "baseline": 870,
+        "baseline": 864,
         "role": "ysort",
         "flip": true,
         "phase": 1,
         "solids": [
           {
-            "x": 511,
-            "y": 842,
-            "w": 77,
-            "h": 28
+            "x": 510,
+            "y": 848,
+            "w": 82,
+            "h": 16
           }
         ]
       },
@@ -3548,16 +3590,16 @@ export const SCENES: Record<string, SceneDef> = {
         "y": 796,
         "w": 92,
         "h": 74,
-        "baseline": 870,
+        "baseline": 864,
         "role": "ysort",
         "flip": false,
         "phase": 0,
         "solids": [
           {
-            "x": 935,
-            "y": 842,
-            "w": 77,
-            "h": 28
+            "x": 932,
+            "y": 848,
+            "w": 82,
+            "h": 16
           }
         ]
       },
@@ -3569,22 +3611,22 @@ export const SCENES: Record<string, SceneDef> = {
         "y": 682,
         "w": 312,
         "h": 224,
-        "baseline": 906,
+        "baseline": 902,
         "role": "portal",
         "flip": false,
         "phase": 0,
         "solids": [
           {
-            "x": 624,
-            "y": 830,
-            "w": 50,
-            "h": 76
+            "x": 618,
+            "y": 886,
+            "w": 86,
+            "h": 16
           },
           {
-            "x": 862,
-            "y": 830,
-            "w": 50,
-            "h": 76
+            "x": 830,
+            "y": 886,
+            "w": 88,
+            "h": 16
           }
         ]
       }

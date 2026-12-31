@@ -391,10 +391,10 @@ export const ZONES: Record<ZoneId, ZoneMap> = {
     props: [],
     npcs: [],
     pets: [
-      { id: "axolux", x: 133, y: 533 },
-      // East plateau open grass south of bench/crystals, clear and fully visible.
-      { id: "noctis", x: 1260, y: 785 },
-      { id: "byte", x: 1067, y: 533 },
+      // Homes are the first waypoint of DREAM_PET_ESCAPE_CYCLES: open, reachable, never behind a prop.
+      { id: "axolux", x: 396, y: 690 },
+      { id: "noctis", x: 1206, y: 762 },
+      { id: "byte", x: 985, y: 540 },
     ],
     items: [],
     spots: [
@@ -422,6 +422,31 @@ export const ZONES: Record<ZoneId, ZoneMap> = {
     ],
     raveSolids: [],
   },
+};
+
+/**
+ * Cyclic escape waypoints per dream archetype, in unscaled 1536x1024 map pixels (multiply by mapScale).
+ * Index 0 is the pet home; after the last point the cycle returns to it.
+ */
+export const DREAM_PET_ESCAPE_CYCLES: Record<"axolux" | "noctis" | "byte", Array<{ x: number; y: number }>> = {
+  axolux: [
+    { x: 396, y: 690 },
+    { x: 180, y: 682 },
+    { x: 150, y: 500 },
+    { x: 490, y: 494 },
+  ],
+  noctis: [
+    { x: 1206, y: 762 },
+    { x: 1455, y: 656 },
+    { x: 1262, y: 468 },
+    { x: 1080, y: 484 },
+  ],
+  byte: [
+    { x: 985, y: 540 },
+    { x: 790, y: 660 },
+    { x: 590, y: 542 },
+    { x: 768, y: 424 },
+  ],
 };
 
 export const RAVE_PROPS: PropDef[] = [];

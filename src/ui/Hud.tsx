@@ -3,7 +3,7 @@ import { store } from "../state/store";
 import { memoryCopy, t } from "../i18n/strings";
 import { bus } from "../game/bus";
 import type { ZoneId } from "../state/store";
-import { isPortraitMobile, onPortraitChange } from "./isPortraitMobile";
+import { isPortraitMobile, isTouchUi, onPortraitChange } from "./isPortraitMobile";
 
 interface Props {
   zone: ZoneId;
@@ -15,9 +15,16 @@ export function Hud({ zone, rave, onGear }: Props) {
   const lang = store.data.lang;
   const [zoom, setZoom] = useState(1);
   const [portrait, setPortrait] = useState(() => isPortraitMobile());
+  const [touchUi, setTouchUi] = useState(() => isTouchUi());
   const [expanded, setExpanded] = useState(false);
   useEffect(() => bus.on("zoom-level", (payload) => setZoom(Number(payload) || 1)), []);
   useEffect(() => onPortraitChange(setPortrait), []);
+  useEffect(() => {
+    const sync = () => setTouchUi(isTouchUi());
+    window.addEventListener("resize", sync);
+    return () => window.removeEventListener("resize", sync);
+  }, []);
+  const mobileUi = portrait || touchUi;
 
   const zoneKey =
     rave
@@ -95,9 +102,11 @@ export function Hud({ zone, rave, onGear }: Props) {
           <span className="hud-stat-label">{portrait ? "★" : t(lang, "hudMemories")}</span>{" "}
           {store.data.memories.length}/12
         </span>
-        <button className="btn hud-icon-btn" onClick={onGear} aria-label={t(lang, "hudGear")} title={t(lang, "hudGear")}>
-          {portrait ? "⚙" : t(lang, "hudGear")}
-        </button>
+        {!mobileUi && (
+          <button className="btn hud-icon-btn" onClick={onGear} aria-label={t(lang, "hudGear")} title={t(lang, "hudGear")}>
+            {t(lang, "hudGear")}
+          </button>
+        )}
         <button className="btn hud-icon-btn" onClick={() => store.toggleLang()} aria-label={lang.toUpperCase()}>
           {lang.toUpperCase()}
         </button>

@@ -1034,6 +1034,13 @@ canvas { image-rendering: pixelated; }
   font-size: 18px;
   font-weight: 700;
 }
+.touch-gear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  white-space: nowrap;
+}
 .touch-run.active {
   background: var(--magenta);
   border-color: var(--magenta);

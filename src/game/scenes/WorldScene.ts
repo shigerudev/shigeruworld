@@ -7,6 +7,7 @@ import { rescuerNamedLine, storyLines } from "../../i18n/story";
 import { itemCopy, petCopy, t } from "../../i18n/strings";
 import {
   APARTMENT_SPAWN,
+  DREAM_PET_ESCAPE_CYCLES,
   TILE,
   activeZone,
   zoneSize,
@@ -116,6 +117,8 @@ export class WorldScene extends Phaser.Scene {
   private fleeSeq = 0;
   /** Last landed flee spot per pet so the next flee never picks the same cell. */
   private lastFleePos: Partial<Record<PetId, { x: number; y: number }>> = {};
+  /** Current waypoint index in DREAM_PET_ESCAPE_CYCLES per dream archetype. */
+  private dreamEscapeIndex: Partial<Record<"axolux" | "noctis" | "byte", number>> = {};
   /** Y-sorted scene props that can hide a pet drawn behind them. */
   private sceneOccluders: Array<{ x: number; y: number; w: number; h: number; baseline: number }> = [];
   private portals: Array<{
@@ -414,7 +417,10 @@ export class WorldScene extends Phaser.Scene {
           const actor = this.actors.find((item) => item.id === id);
           if (!actor?.sprite?.active) return null;
           if (this.dreamFollower === id) this.dreamFollower = null;
-          const spot = this.reachableFleeSpot(actor);
+          const spot =
+            this.zone.id === "dream" && this.isDreamArchetype(id)
+              ? this.nextDreamEscapeSpot(id, actor)
+              : this.reachableFleeSpot(actor);
           const land = this.resolveFleeLand(actor, spot);
           actor.sprite.setVisible(true).setAlpha(1);
           actor.sprite.x = land.x;
@@ -2047,6 +2053,103 @@ export class WorldScene extends Phaser.Scene {
     await this.say([{ speaker: id, portrait: id, text: lines[id][lang] }]);
   }
 
+  private isDreamArchetype(id: string): id is "axolux" | "noctis" | "byte" {
+    return id === "axolux" || id === "noctis" || id === "byte";
+  }
+
+  /** Advance deterministically along the pet's strategic dream-world escape cycle. */
+  private nextDreamEscapeSpot(id: "axolux" | "noctis" | "byte", actor: Actor): { x: number; y: number } {
+    const cycle = DREAM_PET_ESCAPE_CYCLES[id];
+    const scale = this.zone.mapScale ?? 1;
+    let cur = this.dreamEscapeIndex[id];
+    if (cur === undefined) {
+      let bestIdx = 0;
+      let bestDist = Infinity;
+      const ax = actor.sprite.x / scale;
+      const ay = actor.sprite.y / scale;
+      cycle.forEach((pt, idx) => {
+        const d = Math.hypot(pt.x - ax, pt.y - ay);
+        if (d < bestDist) {
+          bestDist = d;
+          bestIdx = idx;
+        }
+      });
+      cur = bestIdx;
+    }
+    const nextIdx = (cur + 1) % cycle.length;
+    this.dreamEscapeIndex[id] = nextIdx;
+    const pt = cycle[nextIdx];
+    return { x: pt.x * scale, y: pt.y * scale };
+  }
+
+  /** Coarse BFS path on the walkable grid so fleeing dream pets follow real paths & stepping stones. */
+  private findDreamWalkPath(
+    sx: number,
+    sy: number,
+    tx: number,
+    ty: number,
+    actor: Actor,
+  ): Array<{ x: number; y: number }> {
+    const step = 36;
+    const { w, h } = zoneSize(this.zone);
+    const solid = this.solidBodyFor(actor.sprite.texture.key, actor.kind);
+    const clear = (x: number, y: number) =>
+      x > solid.halfW + 8 &&
+      y > solid.halfH + 8 &&
+      x < w - solid.halfW - 8 &&
+      y < h - 8 &&
+      !this.hitsSolid(x, y, solid.halfW, solid.halfH);
+    const startGx = Math.round(sx / step);
+    const startGy = Math.round(sy / step);
+    const goalGx = Math.round(tx / step);
+    const goalGy = Math.round(ty / step);
+    const key = (gx: number, gy: number) => `${gx},${gy}`;
+    const startKey = key(startGx, startGy);
+    const goalKey = key(goalGx, goalGy);
+    if (startKey === goalKey) return [{ x: tx, y: ty }];
+
+    const parent = new Map<string, string | null>([[startKey, null]]);
+    const queue: Array<[number, number]> = [[startGx, startGy]];
+    let foundKey: string | null = null;
+    let guard = 0;
+    const dirs: ReadonlyArray<[number, number]> = [
+      [1, 0], [-1, 0], [0, 1], [0, -1],
+      [1, 1], [-1, 1], [1, -1], [-1, -1],
+    ];
+    while (queue.length && guard < 18000) {
+      guard += 1;
+      const [gx, gy] = queue.shift()!;
+      const ck = key(gx, gy);
+      if (Math.abs(gx - goalGx) <= 1 && Math.abs(gy - goalGy) <= 1) {
+        foundKey = ck;
+        break;
+      }
+      for (const [dx, dy] of dirs) {
+        const nx = gx + dx;
+        const ny = gy + dy;
+        const nk = key(nx, ny);
+        if (parent.has(nk)) continue;
+        if (!clear(nx * step, ny * step)) continue;
+        parent.set(nk, ck);
+        queue.push([nx, ny]);
+      }
+    }
+    if (!foundKey) return [{ x: tx, y: ty }];
+    const raw: Array<{ x: number; y: number }> = [];
+    let cur: string | null = foundKey;
+    while (cur && cur !== startKey) {
+      const [gx, gy] = cur.split(",").map(Number);
+      raw.push({ x: gx * step, y: gy * step });
+      cur = parent.get(cur) ?? null;
+    }
+    raw.reverse();
+    // Subsample waypoints every 2 steps so movement is smooth and responsive.
+    const waypoints: Array<{ x: number; y: number }> = [];
+    for (let i = 0; i < raw.length; i += 2) waypoints.push(raw[i]);
+    waypoints.push({ x: tx, y: ty });
+    return waypoints;
+  }
+
   private async fleePet(id: PetId): Promise<void> {
     if (this.dreamFollower === id) this.dreamFollower = null;
     const actor = this.actors.find((item) => item.id === id);
@@ -2058,17 +2161,30 @@ export class WorldScene extends Phaser.Scene {
       actor.paused = true;
       actor.wander = 0;
       actor.sprite.setVisible(true).setAlpha(1);
-      const spot = this.reachableFleeSpot(actor);
+      const isDreamPet = this.zone.id === "dream" && this.isDreamArchetype(id);
+      const spot = isDreamPet
+        ? this.nextDreamEscapeSpot(id, actor)
+        : this.reachableFleeSpot(actor);
       // Face the flee direction so the player sees which way they leave.
       actor.facing = this.facingFromDelta(actor, spot.x - actor.sprite.x, spot.y - actor.sprite.y);
       actor.sprite.anims.play(`${actor.sprite.texture.key}-${actor.facing}`, true);
-      await this.runActorTo(actor, spot.x, spot.y, 280);
-      if (seq !== this.fleeSeq || !actor.sprite?.active) return;
+      if (isDreamPet) {
+        const waypoints = this.findDreamWalkPath(actor.sprite.x, actor.sprite.y, spot.x, spot.y, actor);
+        for (const wp of waypoints) {
+          if (seq !== this.fleeSeq || !actor.sprite?.active) break;
+          await this.runActorTo(actor, wp.x, wp.y, 540);
+        }
+      } else {
+        await this.runActorTo(actor, spot.x, spot.y, 280);
+      }
+      if (!actor.sprite?.active) return;
       const land = this.resolveFleeLand(actor, spot);
       actor.sprite.setVisible(true).setAlpha(1);
       actor.sprite.x = land.x;
       actor.sprite.y = land.y;
       actor.sprite.setDepth(land.y);
+      actor.sprite.anims.stop();
+      actor.sprite.setFrame(this.idleFrame(actor.sprite.texture.key, actor.facing));
       actor.homeX = land.x;
       actor.homeY = land.y;
       actor.wander = this.zone.id === "dream" ? 48 : actor.wander;
@@ -5299,7 +5415,11 @@ export class WorldScene extends Phaser.Scene {
       }
       const chosen = await this.choosePetItem(id);
       if (!chosen) {
-        await this.fleePet(id);
+        if (actor?.sprite?.active) {
+          actor.sprite.setVisible(true).setAlpha(1);
+          actor.wander = 48;
+          actor.paused = false;
+        }
         return;
       }
       if (chosen !== lure || !store.hasItem(lure)) {
@@ -5314,6 +5434,7 @@ export class WorldScene extends Phaser.Scene {
       if (id === "axolux" || id === "noctis" || id === "byte") {
         store.setDreamPetPos(id, null);
         delete this.lastFleePos[id];
+        delete this.dreamEscapeIndex[id];
       }
       const line = id === "noctis" ? storyLines.shadow[lang] : id === "byte" ? storyLines.persona[lang] : storyLines.child[lang];
       await this.say(line);
