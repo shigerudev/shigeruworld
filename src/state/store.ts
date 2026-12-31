@@ -100,6 +100,8 @@ export interface SaveData {
   playerName: PlayerName;
   playerNamePending: boolean;
   following: PetId | null;
+  /** Additional quest pets trailing the first follower, in recruitment order. */
+  followingExtra?: PetId[];
   /** Unscaled dream-map positions after an archetype flees (survives leave/return). */
   dreamPetPos: Partial<Record<DreamArchetypeId, { x: number; y: number }>>;
   nyxName: string;
@@ -290,6 +292,21 @@ function loadSave(): SaveData {
       nyxName: cleanNyxName(parsed.nyxName),
       prologue: readPrologue(parsed),
     };
+    if (parsed.followingExtra !== undefined) {
+      const extra = Array.isArray(parsed.followingExtra) ? parsed.followingExtra : [];
+      const clean: PetId[] = [];
+      for (const id of extra) {
+        if (
+          (id === "tutuke" || id === "sajani" || id === "isis" || id === "mew") &&
+          id !== migrated.following &&
+          !clean.includes(id) &&
+          !migrated.flags[`home_${id}`]
+        ) clean.push(id);
+      }
+      if (!migrated.following && clean.length) migrated.following = clean.shift() ?? null;
+      if (clean.length) migrated.followingExtra = clean;
+      else delete migrated.followingExtra;
+    }
     if (parsed.layout !== 2 && parsed.layout !== 3 && parsed.layout !== 4 && migrated.zone === "apartment") {
       migrated.x = 768;
       migrated.y = 819;
@@ -512,8 +529,44 @@ class GameStore {
     this.notify();
   }
 
+  followedPets(): PetId[] {
+    const out: PetId[] = [];
+    const extra = Array.isArray(this.data.followingExtra) ? this.data.followingExtra : [];
+    for (const id of [this.data.following, ...extra]) {
+      if (id && !out.includes(id)) out.push(id);
+    }
+    return out;
+  }
+
+  isFollowedPet(id: string): boolean {
+    return this.followedPets().some((pet) => pet === id);
+  }
+
+  private writeFollowedPets(pets: PetId[]): void {
+    this.data.following = pets[0] ?? null;
+    if (pets.length > 1) this.data.followingExtra = pets.slice(1);
+    else delete this.data.followingExtra;
+  }
+
   setFollowing(pet: PetId | null): void {
-    this.data.following = pet;
+    this.writeFollowedPets(pet ? [pet] : []);
+    this.notify();
+  }
+
+  addFollowing(pet: PetId): void {
+    const pets = this.followedPets();
+    if (pets.includes(pet)) return;
+    this.writeFollowedPets([...pets, pet]);
+    this.notify();
+  }
+
+  /** Save the whole following party as home in a single write. */
+  deliverAllFollowedPets(pets: PetId[]): void {
+    this.writeFollowedPets([]);
+    for (const pet of pets) {
+      this.data.flags[`home_${pet}`] = true;
+      if (!this.data.pets.includes(pet)) this.data.pets.push(pet);
+    }
     this.notify();
   }
 

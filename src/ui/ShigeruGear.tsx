@@ -27,8 +27,8 @@ export function ShigeruGear({ onClose, tour = false, onTourDone, focusTab, focus
   const [tourActive, setTourActive] = useState(tour);
   const hint = useMemo(() => {
     if (tipOverride) return withNyxName(tipOverride);
-    return withNyxName(storyHint(lang, agent, store.data.flags, store.data.items, store.data.following));
-  }, [lang, agent, tipOverride, store.data.flags, store.data.items, store.data.following, store.data.nyxName]);
+    return withNyxName(storyHint(lang, agent, store.data.flags, store.data.items, store.isFollowedPet("mew") ? "mew" : store.data.following));
+  }, [lang, agent, tipOverride, store.data.flags, store.data.items, store.data.following, store.data.followingExtra, store.data.nyxName]);
 
   useEffect(() => {
     if (focusTab) setTab(focusTab);

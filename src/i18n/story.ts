@@ -66,12 +66,12 @@ export const storyLines = {
     es: [
       line("amelia", "amelia_worried", "¡Tutuke, Sajani, Isis y Mew salieron corriendo por la puerta!"),
       line("amelia", "amelia_worried", "Por favor, ayúdame a traerlos a casa. Ve con distintas personas y consigue los objetos que ayudarán a atraer a las mascotas."),
-      line("amelia", "amelia_worried", "Toma esta pelota roja para atraer a Tutuke. Tráelos de uno en uno."),
+      line("amelia", "amelia_worried", "Toma esta pelota roja para atraer a Tutuke. Dale a cada mascota el objeto que le gusta y tráelas juntas a casa."),
     ],
     en: [
       line("amelia", "amelia_worried", "Tutuke, Sajani, Isis, and Mew ran out through the door!"),
       line("amelia", "amelia_worried", "Please help me bring them home. Go to different people and get the items that will help attract the pets."),
-      line("amelia", "amelia_worried", "Take this red ball to attract Tutuke. Bring them back one at a time."),
+      line("amelia", "amelia_worried", "Take this red ball to attract Tutuke. Give each pet the item it likes and bring them home together."),
     ],
   },
   gear: {
@@ -83,8 +83,8 @@ export const storyLines = {
     en: [line("hugo", "hugo_worried", "I'm worried. Bring them all back!")],
   },
   ameliaConcern: {
-    es: [line("amelia", "amelia_worried", "Estoy preocupada. Por favor, ayúdame a traerlos a casa, de uno en uno.")],
-    en: [line("amelia", "amelia_worried", "I'm worried. Please help me bring them home, one at a time.")],
+    es: [line("amelia", "amelia_worried", "Estoy preocupada. Por favor, ayúdame a traerlos a casa; puedes traer a varios juntos si le das a cada mascota el objeto correcto.")],
+    en: [line("amelia", "amelia_worried", "I'm worried. Please help me bring them home; you can bring several together if you give each pet the right item.")],
   },
   follow: {
     es: [line("system", "player", "Ahora te sigue. Llévala de vuelta al apartamento de Hugo.")],

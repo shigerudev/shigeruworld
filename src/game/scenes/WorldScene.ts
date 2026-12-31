@@ -36,6 +36,13 @@ interface Actor {
   paused: boolean;
   halfW: number;
   halfH: number;
+  chain?: {
+    leader: string;
+    path: Array<{ x: number; y: number }>;
+    head: { x: number; y: number };
+    walking: boolean;
+    stuck: number;
+  };
 }
 
 interface Pickup {
@@ -1577,7 +1584,7 @@ export class WorldScene extends Phaser.Scene {
 
   private isFollowingPet(actor: Actor): boolean {
     if (actor.kind !== "pet") return false;
-    if (store.data.following === actor.id) return true;
+    if (store.isFollowedPet(actor.id)) return true;
     if (this.dreamFollower === actor.id) return true;
     return this.parkPetFollows(actor.id);
   }
@@ -1969,7 +1976,7 @@ export class WorldScene extends Phaser.Scene {
   private canGreetHomePet(id: PetId): boolean {
     if (this.zone.id !== "apartment" || !ACT1_PETS.includes(id)) return false;
     if (!store.hasFlag("escaped")) return true;
-    return store.hasFlag(`home_${id}`) || store.data.following === id || store.data.pets.includes(id);
+    return store.hasFlag(`home_${id}`) || store.isFollowedPet(id) || store.data.pets.includes(id);
   }
 
   private async greetHomePet(id: PetId): Promise<void> {
@@ -2013,8 +2020,14 @@ export class WorldScene extends Phaser.Scene {
       await this.say([{ speaker: "system", portrait: "player", text: t(lang, "needGear") }]);
       return;
     }
-    if (store.data.following && store.data.following !== id) {
-      await this.say([{ speaker: "system", portrait: "player", text: lang === "es" ? "Primero acompaña a quien ya te sigue hasta el apartamento." : "First walk the pet already following you back to the apartment." }]);
+    if (store.isFollowedPet(id)) {
+      const cat = id === "mew" || id === "isis";
+      const name = petCopy[lang][id].name;
+      this.playSfx(cat ? "sfx_meow" : "sfx_bark", 0.7);
+      await this.say([
+        { speaker: id, portrait: id, text: lang === "es" ? (cat ? "¡Miau!" : "¡Guau!") : cat ? "Meow!" : "Woof!" },
+        { speaker: "narrator", portrait: id, text: lang === "es" ? `${name} ya te está siguiendo.` : `${name} is already following you.` },
+      ]);
       return;
     }
     const lure = PET_LURE[id];
@@ -2039,7 +2052,9 @@ export class WorldScene extends Phaser.Scene {
     else await this.acceptPetItem(id);
     if (id === "sajani") store.removeItem("dish");
     if (id === "isis") store.removeItem("churu");
-    store.setFollowing(id);
+    store.addFollowing(id);
+    const recruited = this.actors.find((actor) => actor.id === id);
+    if (recruited) recruited.wander = 0;
     this.playSfx("sfx_pet_rescue", 0.7);
     bus.emit("toast", { title: t(lang, "toastPet"), body: petCopy[lang][id].name });
     await this.say(storyLines.follow[lang]);
@@ -2072,7 +2087,18 @@ export class WorldScene extends Phaser.Scene {
       noctis: { es: "Eso no es la flecha de Dash. Noctis alza el vuelo a otra parte del mapa.", en: "That is not Dash's arrow. Noctis flies to another part of the map." },
       byte: { es: "Eso no es el USB de Orsy. Byte parpadea y se muda a otra zona.", en: "That is not Orsy's USB. Byte blinks and moves to another zone." },
     };
-    await this.say([{ speaker: id, portrait: id, text: lines[id][lang] }]);
+    if (this.zone.id !== "dream" && ACT1_PETS.includes(id)) {
+      const cat = id === "mew" || id === "isis";
+      const name = petCopy[lang][id].name;
+      await this.say([
+        { speaker: id, portrait: id, text: lang === "es" ? (cat ? "¡Miau!" : "¡Guau!") : cat ? "Meow!" : "Woof!" },
+        { speaker: "narrator", portrait: id, text: lang === "es"
+          ? `${name} no acepta ese objeto y se va a otra parte del parque.`
+          : `${name} does not accept that item and runs to another part of the park.` },
+      ]);
+    } else {
+      await this.say([{ speaker: id, portrait: id, text: lines[id][lang] }]);
+    }
     await this.fleePet(id);
   }
 
@@ -2080,9 +2106,9 @@ export class WorldScene extends Phaser.Scene {
     const lang = store.data.lang;
     const lines: Record<PetId, { es: string; en: string }> = {
       tutuke: { es: "¡Guau!", en: "Woof!" },
-      sajani: { es: "¡Guau! La comida de doña Tala. Ahora te sigo.", en: "Woof! Doña Tala's food. I will follow you now." },
-      isis: { es: "¡Miau! El Churu de la tía Paola. Ahora te sigo.", en: "Meow! Tía Paola's Churu. I will follow you now." },
-      mew: { es: "¡Miau! El láser de Neih. Ahora te sigo.", en: "Meow! Neih's laser. I will follow you now." },
+      sajani: { es: "¡Guau!", en: "Woof!" },
+      isis: { es: "¡Miau!", en: "Meow!" },
+      mew: { es: "¡Miau!", en: "Meow!" },
       chispita: { es: "", en: "" },
       nube: { es: "", en: "" },
       koda: { es: "", en: "" },
@@ -2554,7 +2580,7 @@ export class WorldScene extends Phaser.Scene {
       {
         speaker: "sajani",
         portrait: "sajani",
-        text: lang === "es" ? "¡La comida de la abuelita, mi favorita!" : "Grandma's food, my favorite!",
+        text: lang === "es" ? "¡Guau!" : "Woof!",
       },
     ]);
 
@@ -2621,7 +2647,7 @@ export class WorldScene extends Phaser.Scene {
     actor.sprite.setScale(petScale);
     actor.facing = "down";
     this.playSfx("sfx_bark", 0.7);
-    await this.say([{ speaker: "tutuke", portrait: "tutuke", text: lang === "es" ? "¡Guau! Traje la pelota." : "Woof! I brought the ball back." }]);
+    await this.say([{ speaker: "tutuke", portrait: "tutuke", text: lang === "es" ? "¡Guau!" : "Woof!" }]);
   }
 
   private ballLanding(actor: Actor): { x: number; y: number } {
@@ -3268,7 +3294,7 @@ export class WorldScene extends Phaser.Scene {
     if (this.zone.id === "street") {
       this.zone.pets.forEach((pet) => {
         if (ACT1_PETS.includes(pet.id)) {
-          if (store.hasFlag("escaped") && !store.hasFlag(`home_${pet.id}`) && store.data.following !== pet.id) {
+          if (store.hasFlag("escaped") && !store.hasFlag(`home_${pet.id}`) && !store.isFollowedPet(pet.id)) {
             this.spawnActor(pet.id, pet.id, pet.x, pet.y, "pet", Math.round(openWander * 0.8));
           }
           return;
@@ -3304,14 +3330,16 @@ export class WorldScene extends Phaser.Scene {
       this.snapDreamArchetypesToFloor();
     }
     if (store.data.following && (this.zone.id === "street" || this.zone.id === "apartment" || this.zone.id === "mami" || this.zone.id === "brossnet" || this.zone.id === "capitol")) {
-      if (!this.actors.some((actor) => actor.id === store.data.following)) {
-        const slot = this.followerSpawn(0);
-        this.spawnActor(store.data.following, store.data.following, slot.x, slot.y, "pet", 0);
-      }
+      store.followedPets().forEach((pet, index) => {
+        if (!this.actors.some((actor) => actor.id === pet)) {
+          const slot = this.followerSpawn(index, pet);
+          this.spawnActor(pet, pet, slot.x, slot.y, "pet", 0);
+        }
+      });
     }
     if (store.hasFlag("rescuerNamed") && !this.rave && this.zone.id !== "dream") {
       if (!this.actors.some((actor) => actor.id === "rescuer")) {
-        const slot = this.followerSpawn(store.data.following ? 1 : 0, "rescuer");
+        const slot = this.followerSpawn(store.followedPets().length, "rescuer");
         this.spawnActor("rescuer", "chica_rescatista", slot.x, slot.y, "npc", 0);
         const girl = this.actors.find((actor) => actor.id === "rescuer");
         girl?.sprite.setPosition(slot.x, slot.y);
@@ -3328,7 +3356,7 @@ export class WorldScene extends Phaser.Scene {
 
   private followerIds(): string[] {
     const ids: string[] = [];
-    if (store.data.following) ids.push(store.data.following);
+    ids.push(...store.followedPets());
     if (this.dreamFollower) ids.push(this.dreamFollower);
     if (store.hasFlag("rescuerNamed") && !this.rave && this.zone.id !== "dream") ids.push("rescuer");
     if (this.zone.id !== "dream") {
@@ -3578,7 +3606,9 @@ export class WorldScene extends Phaser.Scene {
     ids.forEach((id, index) => {
       const actor = this.actors.find((item) => item.id === id);
       if (!actor?.sprite.active) return;
-      const spot = this.followerArrivalSpot(id, index, reserved);
+      const spot =
+        (store.followedPets().length > 1 && store.isFollowedPet(id) ? this.spreadPetArrivalSpot(id, index, reserved) : null) ??
+        this.followerArrivalSpot(id, index, reserved);
       reserved.push(spot);
       actor.wander = 0;
       actor.sprite.setVisible(true);
@@ -3696,8 +3726,12 @@ export class WorldScene extends Phaser.Scene {
       this.updateRaveDance(actor, dt);
       return;
     }
-    const followingPet = store.data.following === actor.id || this.dreamFollower === actor.id;
+    const followingPet = store.isFollowedPet(actor.id) || this.dreamFollower === actor.id;
     const companion = (actor.id === "rescuer" && store.hasFlag("rescuerNamed")) || this.parkPetFollows(actor.id);
+    if (followingPet && this.zone.id !== "dream" && store.isFollowedPet(actor.id) && store.followedPets().length > 1) {
+      this.followPetChain(actor, dt);
+      return;
+    }
     if (followingPet || companion) {
       if (actor.paused) {
         actor.sprite.setDepth(actor.sprite.y);
@@ -3826,6 +3860,225 @@ export class WorldScene extends Phaser.Scene {
     actor.sprite.anims.play(`${actor.sprite.texture.key}-${actor.facing}`, true);
   }
 
+  /** Each recruited quest pet retraces the path of the player or pet directly ahead. */
+  private followPetChain(actor: Actor, dt: number): void {
+    const ids = store.followedPets();
+    const index = ids.indexOf(actor.id as PetId);
+    let leaderId = "player";
+    let leader: { x: number; y: number } = this.player;
+    for (let i = index - 1; i >= 0; i -= 1) {
+      const ahead = this.actors.find((item) => item.id === ids[i] && item.sprite.active);
+      if (ahead) {
+        leaderId = ahead.id;
+        leader = ahead.sprite;
+        break;
+      }
+    }
+
+    let chain = actor.chain;
+    if (!chain || chain.leader !== leaderId || Math.hypot(leader.x - chain.head.x, leader.y - chain.head.y) > 700) {
+      chain = {
+        leader: leaderId,
+        path: [{ x: leader.x, y: leader.y }],
+        head: { x: leader.x, y: leader.y },
+        walking: false,
+        stuck: 0,
+      };
+      actor.chain = chain;
+    }
+
+    const movedByLeader = Math.hypot(leader.x - chain.head.x, leader.y - chain.head.y);
+    if (movedByLeader > 0.01) {
+      const path = chain.path;
+      const last = path[path.length - 1];
+      if (!last) {
+        path.push({ x: leader.x, y: leader.y });
+      } else if (path.length >= 2) {
+        const prev = path[path.length - 2];
+        const ax = last.x - prev.x;
+        const ay = last.y - prev.y;
+        const bx = leader.x - last.x;
+        const by = leader.y - last.y;
+        const la = Math.hypot(ax, ay);
+        const lb = Math.hypot(bx, by);
+        const straight = la > 0 && lb > 0 && (ax * bx + ay * by) / (la * lb) > 0.995;
+        if (straight) {
+          last.x = leader.x;
+          last.y = leader.y;
+        } else {
+          path.push({ x: leader.x, y: leader.y });
+        }
+      } else {
+        path.push({ x: leader.x, y: leader.y });
+      }
+      chain.head = { x: leader.x, y: leader.y };
+    }
+
+    const idle = () => {
+      actor.sprite.anims.stop();
+      chain!.walking = false;
+      actor.sprite.setFrame(this.idleFrame(actor.sprite.texture.key, actor.facing));
+      actor.sprite.setDepth(actor.sprite.y);
+    };
+
+    if (actor.paused) {
+      if (actor.sprite.anims.isPlaying) actor.sprite.anims.stop();
+      actor.sprite.setDepth(actor.sprite.y);
+      return;
+    }
+    if (this.time.now < this.partySettleUntil) {
+      const moved = this.trail.length > 1 && Math.hypot(this.player.x - this.trail[0].x, this.player.y - this.trail[0].y) > 18;
+      if (!moved) {
+        actor.sprite.setDepth(actor.sprite.y);
+        return;
+      }
+      this.partySettleUntil = 0;
+    }
+
+    const unit = this.illustratedRoom() ? 1 : 0.45;
+    const gap = (index === 0 ? 165 : 150) * unit;
+    const pathLength = () => {
+      let length = 0;
+      let x = actor.sprite.x;
+      let y = actor.sprite.y;
+      for (const point of chain!.path) {
+        length += Math.hypot(point.x - x, point.y - y);
+        x = point.x;
+        y = point.y;
+      }
+      return length;
+    };
+
+    const excess = pathLength() - gap;
+    if (excess > 1500 * Math.max(unit, 0.6)) {
+      this.recoverChainPet(actor);
+      return;
+    }
+    if (!chain.walking && excess <= 14 * unit) {
+      if (actor.sprite.anims.isPlaying) idle();
+      actor.sprite.setDepth(actor.sprite.y);
+      return;
+    }
+    if (excess <= 0.5) {
+      if (chain.walking || actor.sprite.anims.isPlaying) idle();
+      actor.sprite.setDepth(actor.sprite.y);
+      return;
+    }
+
+    const base = this.zone.speed ?? 92;
+    const leaderSpeed = dt > 0 ? movedByLeader / dt : 0;
+    const speed = Math.min(base * 4, Math.max(base * 1.1, leaderSpeed * 1.1) + Math.max(0, excess - 16) * 3);
+    let remaining = Math.min(excess, speed * dt);
+    const startX = actor.sprite.x;
+    const startY = actor.sprite.y;
+    let blocked = false;
+
+    while (remaining > 0.01 && chain.path.length > 0) {
+      const point = chain.path[0];
+      const dx = point.x - actor.sprite.x;
+      const dy = point.y - actor.sprite.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 0.5) {
+        if (chain.path.length === 1) break;
+        chain.path.shift();
+        continue;
+      }
+      const travel = Math.min(remaining, dist);
+      const nx = actor.sprite.x + (dx / dist) * travel;
+      const ny = actor.sprite.y + (dy / dist) * travel;
+      if (!this.followerTerrainBlocked(actor, nx, ny)) {
+        actor.sprite.x = nx;
+        actor.sprite.y = ny;
+      } else if (!this.followerTerrainBlocked(actor, nx, actor.sprite.y)) {
+        actor.sprite.x = nx;
+      } else if (!this.followerTerrainBlocked(actor, actor.sprite.x, ny)) {
+        actor.sprite.y = ny;
+      } else {
+        blocked = true;
+        break;
+      }
+      remaining -= travel;
+      if (travel >= dist - 0.01 && chain.path.length > 1) chain.path.shift();
+    }
+
+    const mx = actor.sprite.x - startX;
+    const my = actor.sprite.y - startY;
+    const actual = Math.hypot(mx, my);
+    if (blocked || actual < 0.05) chain.stuck += dt;
+    else chain.stuck = 0;
+    if (chain.stuck > 0.65) {
+      this.recoverChainPet(actor);
+      return;
+    }
+
+    actor.sprite.setDepth(actor.sprite.y);
+    if (actual < 0.05) {
+      idle();
+      return;
+    }
+    // Keep the current facing on near-diagonal movement to avoid flickering.
+    let facing = actor.facing;
+    const ax = Math.abs(mx);
+    const ay = Math.abs(my);
+    const horizontal = facing === "left" || facing === "right";
+    if (horizontal ? ax >= ay * 0.8 : ax > ay * 1.25) facing = mx < 0 ? "left" : "right";
+    else facing = my < 0 ? "up" : "down";
+    actor.facing = facing;
+
+    if (pathLength() - gap <= 0.5 && movedByLeader < 0.01) {
+      idle();
+      return;
+    }
+    chain.walking = true;
+    actor.sprite.anims.play(`${actor.sprite.texture.key}-${facing}`, true);
+  }
+
+  /** Keep several recruited pets visually separated when entering a zone. */
+  private spreadPetArrivalSpot(id: string, index: number, reserved: Array<{ x: number; y: number }>): { x: number; y: number } | null {
+    const { char, kind } = this.followerChar(id);
+    const unit = this.illustratedRoom() ? 1 : 0.45;
+    const directions: Array<[number, number]> = [[-1, 0], [1, 0], [0, 1], [-1, 1], [1, 1]];
+    if (this.zone.id !== "street") directions.push([-1, -1], [1, -1], [0, -1]);
+    let best: { x: number; y: number } | null = null;
+    let bestScore = Infinity;
+    const previous = reserved[reserved.length - 1] ?? this.player;
+    const target = (index === 0 ? 165 : 150) * unit;
+    for (let radius = 80 * unit; radius <= (200 + index * 160) * unit; radius += 20 * unit) {
+      for (const [dx, dy] of directions) {
+        const len = Math.hypot(dx, dy);
+        const spot = this.clampPoint({ x: this.player.x + (dx / len) * radius, y: this.player.y + (dy / len) * radius });
+        if (reserved.some((other) => Math.hypot(other.x - spot.x, other.y - spot.y) < (120 * unit))) continue;
+        if (!this.followerSpotClear(spot.x, spot.y, char, kind, reserved)) continue;
+        const score = Math.abs(Math.hypot(previous.x - spot.x, previous.y - spot.y) - target);
+        if (score < bestScore && this.playerPathClear(spot.x, spot.y)) {
+          best = spot;
+          bestScore = score;
+        }
+      }
+      if (best && bestScore < 25 * unit) break;
+    }
+    return best;
+  }
+
+  private recoverChainPet(actor: Actor): void {
+    const ids = store.followedPets();
+    const index = Math.max(0, ids.indexOf(actor.id as PetId));
+    const reserved: Array<{ x: number; y: number }> = [{ x: this.player.x, y: this.player.y }];
+    ids.forEach((id) => {
+      if (id === actor.id) return;
+      const peer = this.actors.find((item) => item.id === id);
+      if (peer?.sprite.active) reserved.push({ x: peer.sprite.x, y: peer.sprite.y });
+    });
+    const spot = this.spreadPetArrivalSpot(actor.id, index, reserved) ?? this.followerArrivalSpot(actor.id, index, reserved);
+    actor.sprite.setPosition(spot.x, spot.y);
+    actor.homeX = spot.x;
+    actor.homeY = spot.y;
+    actor.sprite.setDepth(spot.y);
+    actor.sprite.anims.stop();
+    actor.sprite.setFrame(this.idleFrame(actor.sprite.texture.key, actor.facing));
+    delete actor.chain;
+  }
+
   private async maybeStreetIntro(): Promise<void> {
     if (this.zone.id !== "street" || store.hasFlag("introSeen") || this.storyBusy) return;
     this.storyBusy = true;
@@ -3948,7 +4201,46 @@ export class WorldScene extends Phaser.Scene {
     await this.maybeInvite();
   }
 
+  private deliveringFollowers = false;
+
   private async deliverFollower(): Promise<void> {
+    if (this.deliveringFollowers) return;
+    this.deliveringFollowers = true;
+    try {
+      const pets = store.followedPets();
+      if (pets.length > 1) await this.deliverMultipleFollowers(pets);
+      else await this.deliverSingleFollower();
+    } finally {
+      this.deliveringFollowers = false;
+    }
+  }
+
+  private async deliverMultipleFollowers(pets: PetId[]): Promise<void> {
+    const lang = store.data.lang;
+    const pending = pets.filter((pet) => !store.hasFlag(`home_${pet}`) && !store.data.pets.includes(pet));
+    // Persist the whole delivery together so reloading cannot lose or duplicate a pet.
+    store.deliverAllFollowedPets(pets);
+    if (pending.length) this.playSfx("sfx_quest_complete", 0.5);
+    for (const pet of pending) {
+      const name = petCopy[lang][pet].name;
+      await this.say(
+        storyLines.delivered[lang].map((entry) => ({
+          ...entry,
+          text: lang === "es"
+            ? `${name} ya está en casa. Gracias por volver con cuidado.`
+            : `${name} is home again. Thank you for coming back gently.`,
+        })),
+      );
+    }
+    if (ACT1_PETS.every((id) => store.hasFlag(`home_${id}`)) && !store.hasFlag("therapyDone")) {
+      await this.say(storyLines.therapy[store.data.lang]);
+      store.setFlag("therapyDone");
+      this.grant("psychologist");
+    }
+    this.loadZone("apartment", this.player.x, this.player.y, false);
+  }
+
+  private async deliverSingleFollower(): Promise<void> {
     const pet = store.data.following;
     if (!pet) return;
     store.setFollowing(null);
@@ -4267,7 +4559,7 @@ export class WorldScene extends Phaser.Scene {
     this.trail = [{ x: this.player.x, y: this.player.y, t: this.time.now, facing }];
     const girl = this.actors.find((actor) => actor.id === "rescuer");
     if (girl) {
-      const slot = this.followerSpawn(store.data.following ? 1 : 0, "rescuer");
+      const slot = this.followerSpawn(store.followedPets().length, "rescuer");
       girl.sprite.setPosition(slot.x, slot.y);
     }
   }
