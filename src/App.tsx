@@ -343,18 +343,6 @@ export default function App() {
                 setRedemption(null);
                 setPlaying(false);
               }}
-              onNewGame={() => {
-                uiBgm.set(null);
-                setNyxEnding(false);
-                setRedemption(null);
-                store.startNew();
-                store.clearFlag("nyxEnding");
-                store.clearFlag("nyxEndingDone");
-                store.clearFlag("nyxEndingMetal");
-                store.clearFlag("nyxRedeemed");
-                store.clearFlag("nyxWhiteThreshold");
-                window.location.reload();
-              }}
             />
           )}
           {redemption && (

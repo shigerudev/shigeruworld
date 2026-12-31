@@ -127,7 +127,7 @@ function Sprite({
   return <div className={`nyx-ending-sprite ${className}`} style={style} aria-hidden />;
 }
 
-export function NyxEnding({ onTitle, onNewGame, onRave }: { onTitle: () => void; onNewGame: () => void; onRave: () => void }) {
+export function NyxEnding({ onTitle, onRave }: { onTitle: () => void; onRave: () => void }) {
   const lang = store.data.lang;
   const resumeEndcard = store.hasFlag("nyxEndingDone") && !store.hasFlag("nyxEnding");
   const [phase, setPhase] = useState<Phase>(resumeEndcard ? "endcard" : "blink");
@@ -539,10 +539,20 @@ export function NyxEnding({ onTitle, onNewGame, onRave }: { onTitle: () => void;
               ? "La fiesta era real. Elegir la pantalla otra vez no lo fue."
               : "The party was real. Choosing the screen again was not."}
           </p>
-          <button type="button" className="btn primary" data-testid="nyx-ending-new" onClick={onNewGame}>
-            {lang === "es" ? "Empezar una partida nueva" : "Start a new game"}
-          </button>
-          <button type="button" className="btn" data-testid="nyx-ending-rave" onClick={onRave}>
+          <button
+            type="button"
+            className="btn primary"
+            data-testid="nyx-ending-rave"
+            onClick={onRave}
+            autoFocus
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                e.stopPropagation();
+                if (!e.repeat) onRave();
+              }
+            }}
+          >
             {lang === "es" ? "Respirar de nuevo" : "Breathe again"}
           </button>
           <button type="button" className="btn" data-testid="nyx-ending-title" onClick={onTitle}>
