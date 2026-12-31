@@ -293,6 +293,30 @@ export function RedemptionEnding({
                 portrait: "hugo_calm",
                 text:
                   lang === "es"
+                    ? "Eso que sentiste tiene nombre: déjà vu. Es la sensación de que ya viviste algo que en realidad está pasando por primera vez."
+                    : "What you felt has a name: déjà vu. It's the feeling that you've already lived something that is actually happening for the first time.",
+              },
+              {
+                speaker: "hugo",
+                portrait: "hugo_calm",
+                text:
+                  lang === "es"
+                    ? "Pasa cuando la parte de tu mente que dice 'esto me resulta familiar' se activa sin un recuerdo real detrás. Tu memoria se dispara un instante antes que tu conciencia, y el presente se siente como si fuera pasado."
+                    : "It happens when the part of your mind that says 'this feels familiar' fires without a real memory behind it. Your memory lights up a moment before your awareness does, and the present feels like the past.",
+              },
+              {
+                speaker: "hugo",
+                portrait: "hugo_calm",
+                text:
+                  lang === "es"
+                    ? "Por un momento es normal. Pero cuando se repite y no se va, ya no es un déjà vu: es una señal de que estás atrapado en un ciclo, haciendo lo mismo una y otra vez aunque ya sepas cómo termina."
+                    : "For a moment, it's normal. But when it repeats and won't go away, it's no longer déjà vu: it's a sign you're trapped in a cycle, doing the same thing over and over even though you already know how it ends.",
+              },
+              {
+                speaker: "hugo",
+                portrait: "hugo_calm",
+                text:
+                  lang === "es"
                     ? "Lo viviste dos veces porque así funciona la trampa: el ciclo se repite hasta que decides romperlo. Y hoy lo rompiste."
                     : "You lived it twice because that's how the trap works: the cycle repeats until you decide to break it. And today, you broke it.",
               },
