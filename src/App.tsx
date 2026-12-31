@@ -223,6 +223,8 @@ export default function App() {
       return;
     }
     store.continueGame();
+    setFinale(false);
+    setNyxEnding(store.hasFlag("nyxEnding") || store.hasFlag("nyxEndingDone"));
     if (store.needsPlayerName()) {
       setNaming(true);
       return;

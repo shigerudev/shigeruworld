@@ -208,8 +208,17 @@ export class WorldScene extends Phaser.Scene {
     if (store.hasFlag("nyxCatharsisDone") && !store.hasFlag("nyxGoodbye") && store.data.zone === "dream") {
       store.setPosition("apartment", 899, 690);
     }
-    this.loadZone(store.data.zone, store.data.x, store.data.y, false);
-    this.cameras.main.fadeIn(280, 11, 15, 20);
+    if (store.consumeResumeCheckpoint()) {
+      const spawn = activeZone("dream", true).spawn;
+      store.data.finaleSeen = true;
+      store.setPosition("dream", spawn.x, spawn.y);
+      this.loadZone("dream", spawn.x, spawn.y, false);
+      this.cameras.main.fadeIn(280, 11, 15, 20);
+      bus.emit("finale");
+    } else {
+      this.loadZone(store.data.zone, store.data.x, store.data.y, false);
+      this.cameras.main.fadeIn(280, 11, 15, 20);
+    }
     void this.maybeStreetIntro();
     if (store.data.zone === "street" && this.fourPetsHome() && !store.hasFlag("rescuerNamed")) void this.meetRescuer();
     else void this.ensureRescuerName().then(() => this.continueRescuerStory()).then(() => {
@@ -543,6 +552,11 @@ export class WorldScene extends Phaser.Scene {
     // Dream followers never leave the dream with the player.
     if (id !== "dream") this.dreamFollower = null;
     this.rave = id === "dream" && store.data.finaleSeen;
+    if (this.rave && !store.hasPreRaveCheckpoint()) {
+      store.data.finaleSeen = false;
+      store.savePreRaveCheckpoint("dream", x, y);
+      store.data.finaleSeen = true;
+    }
     this.zone = activeZone(id, this.rave);
     this.actors = [];
     this.pickups = [];
@@ -1781,7 +1795,9 @@ export class WorldScene extends Phaser.Scene {
   private nearest(): { kind: string; id: string; x: number; y: number } | null {
     const points: Array<{ kind: string; id: string; x: number; y: number; companion: boolean }> = [];
     this.actors.forEach((actor) => {
-      if (!actor.sprite.visible || !actor.sprite.active) return;
+      // At the rave Dax is drawn by the DJ scene sprite, but remains a talk target.
+      const raveDax = this.rave && actor.id === "dax";
+      if ((!actor.sprite.visible && !raveDax) || !actor.sprite.active) return;
       points.push({
         kind: actor.kind,
         id: actor.id,
@@ -2495,12 +2511,11 @@ export class WorldScene extends Phaser.Scene {
       // Open floor south of the centre table, between Orsy (300, 500) and Neih (1120, 500).
       spots = [{ id: "dexter", x: 640, y: 760, facing: "down" }];
     } else if (this.zone.id === "dream" && this.rave) {
-      // Beside Dash (680, 510) and Paola (800, 510) on the mandala crowd.
+      // Front pet row below the stage, with a central passage to Dax.
       spots = [
-        { id: "sheldon", x: 612 * scale, y: 520 * scale, facing: "right" },
-        { id: "amy", x: 868 * scale, y: 520 * scale, facing: "left" },
-        // In front of Orsy (625, 535) and Neih (855, 535), south of the crowd.
-        { id: "dexter", x: 740 * scale, y: 585 * scale, facing: "up" },
+        { id: "sheldon", x: 570 * scale, y: 396 * scale, facing: "up" },
+        { id: "amy", x: 655 * scale, y: 396 * scale, facing: "up" },
+        { id: "dexter", x: 940 * scale, y: 396 * scale, facing: "up" },
       ];
     }
     spots.forEach((spot) => {
@@ -2539,7 +2554,8 @@ export class WorldScene extends Phaser.Scene {
     // Keep partyPets order for dialogue/identity, but place by the layout map above.
     const petLayout: Record<PetId, { x: number; y: number }> = {
       tutuke: petSpots[0],
-      isis: petSpots[1],
+      // Isis is below the stage, clearing the view of Dax.
+      isis: { x: 855, y: 396 },
       chispita: petSpots[2],
       koda: petSpots[3],
       noctis: petSpots[4],
@@ -2865,6 +2881,7 @@ export class WorldScene extends Phaser.Scene {
         return;
       }
       if (store.finaleReady()) {
+        store.savePreRaveCheckpoint(this.zone.id, this.player.x, this.player.y);
         this.changeZone("dream", activeZone("dream", true).spawn.x, activeZone("dream", true).spawn.y);
         return;
       }
@@ -2939,6 +2956,7 @@ export class WorldScene extends Phaser.Scene {
   private maybeStartFinale(): void {
     if (this.zone.id !== "dream" || this.rave || store.data.finaleSeen) return;
     if (!store.finaleReady()) return;
+    store.savePreRaveCheckpoint(this.zone.id, this.player.x, this.player.y);
     store.markFinale();
     bus.emit("toast", { title: t(store.data.lang, "toastFinale"), body: t(store.data.lang, "hudZoneRave") });
     this.playSfx("sfx_quest_complete", 0.7);

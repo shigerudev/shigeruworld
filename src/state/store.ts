@@ -104,6 +104,8 @@ export interface SaveData {
   dreamPetPos: Partial<Record<DreamArchetypeId, { x: number; y: number }>>;
   nyxName: string;
   prologue: PrologueSave;
+  /** Frozen save taken just before the final rave choice. */
+  preRaveCheckpoint?: boolean;
 }
 
 const SAVE_KEY = "shigeru-world-save-v1";
@@ -322,7 +324,47 @@ class GameStore {
     this.listeners.forEach((listener) => listener());
   }
 
+  private checkpoint: SaveData | null = null;
+  private resumeCheckpoint = false;
+
+  initializeCheckpoint(): void {
+    const d = this.data;
+    const f = d.flags;
+    const legacy = d.finaleSeen || f.nyxEnding || f.nyxEndingDone || f.nyxEndingMetal ||
+      Object.keys(f).some((key) => f[key] && key !== "raveInvited" && /^rave/i.test(key));
+    if (!d.preRaveCheckpoint && !legacy) return;
+    const snapshot = JSON.parse(JSON.stringify(d)) as SaveData;
+    snapshot.preRaveCheckpoint = true;
+    snapshot.finaleSeen = false;
+    for (const key of Object.keys(snapshot.flags)) {
+      if (/^nyxEnding/.test(key) || (key !== "raveInvited" && /^rave/i.test(key))) delete snapshot.flags[key];
+    }
+    this.checkpoint = snapshot;
+    this.data = JSON.parse(JSON.stringify(snapshot)) as SaveData;
+  }
+
+  savePreRaveCheckpoint(zone: ZoneId, x: number, y: number): void {
+    if (this.checkpoint) return;
+    this.data.zone = zone;
+    this.data.x = x;
+    this.data.y = y;
+    this.data.preRaveCheckpoint = true;
+    this.persist();
+    this.checkpoint = JSON.parse(JSON.stringify(this.data)) as SaveData;
+  }
+
+  consumeResumeCheckpoint(): boolean {
+    const pending = this.resumeCheckpoint;
+    this.resumeCheckpoint = false;
+    return pending;
+  }
+
+  hasPreRaveCheckpoint(): boolean {
+    return this.checkpoint !== null;
+  }
+
   persist(): void {
+    if (this.checkpoint) return;
     localStorage.setItem(SAVE_KEY, JSON.stringify(this.data));
     localStorage.setItem("shigeru-world-lang", this.data.lang);
   }
@@ -351,6 +393,8 @@ class GameStore {
 
   startNew(): void {
     const { lang, muted } = this.data;
+    this.checkpoint = null;
+    this.resumeCheckpoint = false;
     this.data = freshSave(lang, muted);
     this.data.started = true;
     this.data.playerNamePending = true;
@@ -370,6 +414,10 @@ class GameStore {
   }
 
   continueGame(): void {
+    if (this.checkpoint) {
+      this.data = JSON.parse(JSON.stringify(this.checkpoint)) as SaveData;
+      this.resumeCheckpoint = true;
+    }
     this.data.started = true;
     this.notify();
   }
@@ -483,6 +531,7 @@ class GameStore {
   }
 
   markFinale(): void {
+    this.savePreRaveCheckpoint(this.data.zone, this.data.x, this.data.y);
     this.data.finaleSeen = true;
     this.notify();
   }
@@ -506,3 +555,4 @@ class GameStore {
 }
 
 export const store = new GameStore();
+store.initializeCheckpoint();
