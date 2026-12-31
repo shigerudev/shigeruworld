@@ -7,12 +7,13 @@ const BLOCKERS = [
   ".dialogue", ".overlay", ".gear-screen", ".pc-screen", ".item-menu", ".item-reveal",
   ".nyx-stage", ".story-eyelids", ".story-white", ".story-uninstall", ".uninstall-panel",
   ".story-pump", ".story-catharsis", ".story-polaroid", ".story-dinner", ".story-breath",
-  ".nyx-ending", ".player-name", ".rescuer-name",
+  ".nyx-ending", ".redemption-screen", ".player-name", ".rescuer-name",
 ].join(",");
 
 type SceneState = {
   zone?: { id: string };
   rave?: boolean;
+  threshold?: boolean;
   storyBusy?: boolean;
   introWalking?: boolean;
   transitioning?: boolean;
@@ -25,20 +26,28 @@ function canShow(): boolean {
     __SHIGERU_GAME?: { scene: { getScene(key: string): SceneState | null } };
   }).__SHIGERU_GAME;
   const scene = game?.scene.getScene("world");
-  if (!scene || !scene.sys?.isActive() || !scene.rave || scene.zone?.id !== "dream") return false;
+  if (!scene || !scene.sys?.isActive() || !scene.rave || scene.threshold || scene.zone?.id !== "dream") return false;
   if (store.uiLock || scene.storyBusy || scene.introWalking || scene.transitioning || scene.talkingTo) return false;
-  if (store.hasFlag("nyxEnding") || store.hasFlag("nyxEndingDone")) return false;
+  if (
+    store.hasFlag("nyxEnding") ||
+    store.hasFlag("nyxEndingDone") ||
+    store.hasFlag("nyxRedemption") ||
+    store.hasFlag("nyxHappyEnding") ||
+    store.hasFlag("nyxWhiteThreshold")
+  ) return false;
   return !document.querySelector(".app")?.querySelector(BLOCKERS);
 }
 
-export function RaveLeaveButton({ onLeave }: { onLeave: () => void }) {
+export function RaveLeaveButton({ onLeave }: { onLeave: (redeemed: boolean) => void }) {
   const [visible, setVisible] = useState(canShow);
   const [touch, setTouch] = useState(false);
   const [portrait, setPortrait] = useState(() => isPortraitMobile());
+  const [redeemed, setRedeemed] = useState(() => store.hasFlag("nyxRedeemed"));
 
   useEffect(() => {
     const sync = () => {
       setVisible(canShow());
+      setRedeemed(store.hasFlag("nyxRedeemed"));
       setPortrait(isPortraitMobile());
       const controls = document.querySelector<HTMLElement>(".touch");
       setTouch(Boolean(controls && getComputedStyle(controls).display !== "none"));
@@ -48,7 +57,7 @@ export function RaveLeaveButton({ onLeave }: { onLeave: () => void }) {
     const observer = new MutationObserver(sync);
     const root = document.querySelector(".app");
     if (root) observer.observe(root, { childList: true, subtree: true });
-    const off = [bus.on("controls-hidden", sync), bus.on("zone", sync)];
+    const off = [bus.on("controls-hidden", sync), bus.on("zone", sync), bus.on("white-threshold:crossed", sync)];
     window.addEventListener("resize", sync);
     return () => {
       window.clearInterval(timer);
@@ -59,16 +68,21 @@ export function RaveLeaveButton({ onLeave }: { onLeave: () => void }) {
   }, []);
 
   if (!visible) return null;
+  const label = redeemed
+    ? (store.data.lang === "es" ? "Vuelve a la realidad" : "Return to reality")
+    : (store.data.lang === "es" ? "Salir del sueño" : "Leave the dream");
+
   return (
     <button
       type="button"
-      className={`btn rave-leave-dream${touch ? " with-touch" : ""}${portrait ? " portrait-touch" : ""}`}
+      className={`btn rave-leave-dream${redeemed ? " redeemed" : ""}${touch ? " with-touch" : ""}${portrait ? " portrait-touch" : ""}`}
       data-testid="rave-leave-dream"
+      data-redeemed={redeemed ? "1" : "0"}
       onClick={() => {
-        if (canShow()) onLeave();
+        onLeave(store.hasFlag("nyxRedeemed"));
       }}
     >
-      {store.data.lang === "es" ? "Salir del sueño" : "Leave the dream"}
+      {label}
     </button>
   );
 }

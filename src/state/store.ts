@@ -337,7 +337,7 @@ class GameStore {
     snapshot.preRaveCheckpoint = true;
     snapshot.finaleSeen = false;
     for (const key of Object.keys(snapshot.flags)) {
-      if (/^nyxEnding/.test(key) || (key !== "raveInvited" && /^rave/i.test(key))) delete snapshot.flags[key];
+      if (/^nyx(Ending|Redeemed|WhiteThreshold|Redemption|HappyEnding)/.test(key) || (key !== "raveInvited" && /^rave/i.test(key))) delete snapshot.flags[key];
     }
     this.checkpoint = snapshot;
     this.data = JSON.parse(JSON.stringify(snapshot)) as SaveData;

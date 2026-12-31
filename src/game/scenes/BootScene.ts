@@ -21,6 +21,7 @@ export class BootScene extends Phaser.Scene {
       "bgm_capitol",
       "bgm_dreamworld",
       "bgm_dreamworld_rave",
+      "bgm_dreamworld_rave_redeemed",
       "sfx_dialogue",
       "sfx_footstep",
       "sfx_pc_boot",

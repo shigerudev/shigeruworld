@@ -1,12 +1,13 @@
 import { store } from "../state/store";
 
-export type UiBgmId = "intro" | "neglected" | "nyxEnding" | "nyxSuccubus";
+export type UiBgmId = "intro" | "neglected" | "nyxEnding" | "nyxSuccubus" | "nyxAngelic";
 
 const TRACKS: Record<UiBgmId, string> = {
   intro: "./__cursor/assets/audio/bgm_intro.ogg",
   neglected: "./__cursor/assets/audio/bgm_apartment_neglected.ogg",
   nyxEnding: "./__cursor/assets/audio/bgm_nyx_ending.ogg",
   nyxSuccubus: "./__cursor/assets/audio/bgm_nyx_succubus_metal.ogg",
+  nyxAngelic: "./__cursor/assets/audio/bgm_nyx_redemption_angelic.ogg",
 };
 
 const TARGET_VOLUME = 0.4;

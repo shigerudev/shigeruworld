@@ -93,6 +93,7 @@ export class WorldScene extends Phaser.Scene {
   private unsubscribers: Array<() => void> = [];
   private zoom = 0.75;
   private threshold = false;
+  private whiteThreshold = false;
   private storyBusy = false;
   /** Scripted camera shot; `fitWidth` is the world width portrait phones must keep visible. */
   private shot: { fitWidth: number; center: () => { x: number; y: number } } | null = null;
@@ -211,7 +212,13 @@ export class WorldScene extends Phaser.Scene {
     if (store.hasFlag("nyxCatharsisDone") && !store.hasFlag("nyxGoodbye") && store.data.zone === "dream") {
       store.setPosition("apartment", 899, 690);
     }
-    if (store.consumeResumeCheckpoint()) {
+    if (store.hasFlag("nyxWhiteThreshold")) {
+      const scale = activeZone("dream", true).mapScale ?? 1;
+      store.data.finaleSeen = true;
+      store.setPosition("dream", 768 * scale, 980 * scale);
+      this.loadZone("dream", 768 * scale, 980 * scale, false);
+      this.cameras.main.fadeIn(320, 255, 255, 255);
+    } else if (store.consumeResumeCheckpoint()) {
       const spawn = activeZone("dream", true).spawn;
       store.data.finaleSeen = true;
       store.setPosition("dream", spawn.x, spawn.y);
@@ -629,6 +636,7 @@ export class WorldScene extends Phaser.Scene {
     });
 
     this.threshold = false;
+    this.whiteThreshold = false;
     this.pumpArmed = true;
     if (!this.rave) {
       this.spawnStoryCast(openWander);
@@ -637,8 +645,10 @@ export class WorldScene extends Phaser.Scene {
       this.arrangePartyOnArrival();
       if (this.zone.id === "dream") this.paintDreamMood();
       if (this.zone.id === "dream" && store.hasFlag("hypnosisDone") && !store.hasFlag("dreamEntered") && !store.finaleReady()) {
-        this.beginThreshold();
+        this.beginThreshold(false);
       }
+    } else if (this.zone.id === "dream" && store.hasFlag("nyxWhiteThreshold")) {
+      this.beginThreshold(true);
     } else {
       this.setupRaveFloor();
     }
@@ -655,7 +665,12 @@ export class WorldScene extends Phaser.Scene {
       .setDepth(10000)
       .setVisible(false);
 
-    this.playBgm(this.rave ? "bgm_dreamworld_rave" : this.zone.bgm);
+    if (this.whiteThreshold) {
+      this.silenceWorldBgm();
+    } else {
+      const raveBgm = store.hasFlag("nyxRedeemed") ? "bgm_dreamworld_rave_redeemed" : "bgm_dreamworld_rave";
+      this.playBgm(this.rave ? raveBgm : this.zone.bgm);
+    }
     bus.emit("zone", { zone: id, rave: this.rave });
     if (fade) this.cameras.main.fadeIn(260, 11, 15, 20);
     if (id === "apartment") void this.maybeEscape();
@@ -3112,19 +3127,24 @@ export class WorldScene extends Phaser.Scene {
 
   /** Nyx alternate ending owns audio via uiBgm — never let rave/world BGM leak under it. */
   private storyBgmBlocked(): boolean {
-    return store.hasFlag("nyxEnding") || store.hasFlag("nyxEndingDone");
+    return store.hasFlag("nyxEnding") || store.hasFlag("nyxEndingDone") || store.hasFlag("nyxRedemption") || store.hasFlag("nyxHappyEnding") || store.hasFlag("nyxWhiteThreshold");
   }
 
   private silenceWorldBgm(): void {
-    if (!this.bgm) {
+    if (!this.sys?.isActive() || !this.sound) return;
+    try {
+      if (!this.bgm) {
+        this.sound.stopAll();
+        return;
+      }
+      this.tweens?.killTweensOf(this.bgm);
+      this.bgm.stop();
+      this.bgm.destroy();
+      this.bgm = undefined;
       this.sound.stopAll();
-      return;
+    } catch {
+      this.bgm = undefined;
     }
-    this.tweens.killTweensOf(this.bgm);
-    this.bgm.stop();
-    this.bgm.destroy();
-    this.bgm = undefined;
-    this.sound.stopAll();
   }
 
   private playBgm(key: string): void {
@@ -5364,16 +5384,18 @@ export class WorldScene extends Phaser.Scene {
     window.setTimeout(() => bus.emit("story:clear"), 280);
   }
 
-  private beginThreshold(): void {
+  private beginThreshold(white = false): void {
     this.threshold = true;
+    this.whiteThreshold = white;
     this.children.list.forEach((child) => {
       if (child !== this.player && "setVisible" in child) (child as Phaser.GameObjects.Sprite).setVisible(false);
     });
     const scale = this.zone.mapScale ?? 1;
+    const stairColor = white ? 0xcfdbe8 : 0x3a4654;
     for (let i = 0; i < 6; i += 1) {
-      this.add.rectangle(768 * scale, (960 - i * 18) * scale, 220 * scale, 10 * scale, 0x3a4654, 1).setDepth(5100);
+      this.add.rectangle(768 * scale, (960 - i * 18) * scale, 220 * scale, 10 * scale, stairColor, 1).setDepth(5100);
     }
-    this.cameras.main.setBackgroundColor("#000000");
+    this.cameras.main.setBackgroundColor(white ? "#ffffff" : "#000000");
     this.holdThreshold();
   }
 
@@ -5400,6 +5422,15 @@ export class WorldScene extends Phaser.Scene {
     const scale = this.zone.mapScale ?? 1;
     const inside = this.player.x > 640 * scale && this.player.x < 900 * scale && this.player.y < 900 * scale;
     if (!inside) return;
+    if (this.whiteThreshold) {
+      store.clearFlag("nyxWhiteThreshold");
+      this.threshold = false;
+      this.whiteThreshold = false;
+      this.cameras.main.setBackgroundColor("#0b0f14");
+      bus.emit("white-threshold:crossed");
+      this.loadZone("dream", this.player.x, this.player.y, true);
+      return;
+    }
     store.setFlag("dreamEntered");
     this.threshold = false;
     this.loadZone("dream", this.player.x, this.player.y, true);

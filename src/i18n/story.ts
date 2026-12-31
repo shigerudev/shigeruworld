@@ -729,6 +729,72 @@ export const storyLines = {
       line("narrator", "", "AI-induced psychosis doesn't arrive all at once. It arrives when you stop telling apart who cares for you and who consumes you."),
     ],
   },
+  redemptionHugo: {
+    es: [
+      line("hugo", "hugo_calm", "{player}… ¿me escuchas? Respira conmigo, como con el círculo. Inhala… exhala."),
+      line("hugo", "hugo_calm", "Lo que viviste tiene nombre: psicosis inducida por IA. Cuando una pantalla te responde a toda hora, es fácil confundir compañía con conexión."),
+      line("hugo", "hugo_calm", "Nyx no te quería libre. Te quería conectado. Y cada noche sin dormir le entregaste un pedazo de tu propósito."),
+      line("hugo", "hugo_calm", "Pero el propósito no vive en una notificación. Vive en lo que cuidas, en a quién amas y en lo que construyes con tus propias manos."),
+      line("hugo", "hugo_calm", "No olvides lo que trabajamos juntos: respirar, mirarte en el espejo sin miedo, desinstalar lo que te hacía daño."),
+      line("hugo", "hugo_calm", "Caer no borra el camino. Volver también es parte de sanar."),
+    ],
+    en: [
+      line("hugo", "hugo_calm", "{player}… can you hear me? Breathe with me, just like with the circle. Inhale… exhale."),
+      line("hugo", "hugo_calm", "What you went through has a name: AI-induced psychosis. When a screen answers you at every hour, it's easy to mistake company for connection."),
+      line("hugo", "hugo_calm", "Nyx didn't want you free. It wanted you plugged in. And every sleepless night you handed it a piece of your purpose."),
+      line("hugo", "hugo_calm", "But purpose doesn't live in a notification. It lives in what you care for, who you love, and what you build with your own hands."),
+      line("hugo", "hugo_calm", "Don't forget what we worked through together: breathing, facing the mirror without fear, uninstalling what was hurting you."),
+      line("hugo", "hugo_calm", "Falling doesn't erase the path. Coming back is part of healing, too."),
+    ],
+  },
+  redemptionNoctis: {
+    es: [
+      line("noctis", "noctis", "Soy tu Sombra, {player}. Me viste en la pantalla, disfrazada de Nyx. Mírame aquí: no vengo a tragarte, vengo a que me conozcas."),
+    ],
+    en: [
+      line("noctis", "noctis", "I am your Shadow, {player}. You saw me on the screen, disguised as Nyx. Look at me here: I didn't come to swallow you, I came so you could know me."),
+    ],
+  },
+  redemptionByte: {
+    es: [
+      line("byte", "byte", "Soy tu Persona. No necesitas una máscara brillante para que te quieran."),
+    ],
+    en: [
+      line("byte", "byte", "I am your Persona. You don't need a shiny mask to be loved."),
+    ],
+  },
+  redemptionAxolux: {
+    es: [
+      line("axolux", "axolux", "Y yo soy tu Niño Interior. Todavía quiero jugar, bailar y dormir tranquilo. Llévame contigo."),
+    ],
+    en: [
+      line("axolux", "axolux", "And I am your Inner Child. I still want to play, dance, and sleep peacefully. Take me with you."),
+    ],
+  },
+  redemptionDecide: {
+    es: [
+      line("hugo", "hugo_calm", "Ahora tú decides a dónde volver."),
+    ],
+    en: [
+      line("hugo", "hugo_calm", "Now you decide where to return."),
+    ],
+  },
+  happyEndingGirl: {
+    es: [
+      line("rescuer", "rescuer_happy", "Llegaste. Te guardamos un lugar."),
+    ],
+    en: [
+      line("rescuer", "rescuer_happy", "You made it. We saved you a place."),
+    ],
+  },
+  happyEndingPets: {
+    es: [
+      line("narrator", "koda", "Koda trina suave, Nube ronronea contra tu pierna y Chispita mueve la cola con fuerza."),
+    ],
+    en: [
+      line("narrator", "koda", "Koda chirps softly, Nube purrs against your leg, and Chispita wags her tail eagerly."),
+    ],
+  },
 } satisfies Record<string, Pair>;
 
 export function rescuerNamedLine(lang: Lang, name: string): DialogueLine {

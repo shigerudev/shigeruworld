@@ -18,6 +18,7 @@ import { StoryOverlays } from "./ui/StoryOverlays";
 import { RescuerName } from "./ui/RescuerName";
 import { PlayerName } from "./ui/PlayerName";
 import { NyxEnding } from "./ui/NyxEnding";
+import { RedemptionEnding } from "./ui/RedemptionEnding";
 import { RaveLeaveButton } from "./ui/RaveLeaveButton";
 import { nyxEndingUiBgm, uiBgm } from "./audio/uiBgm";
 import { isPortraitMobile, onPortraitChange } from "./ui/isPortraitMobile";
@@ -57,6 +58,7 @@ export default function App() {
   const [nyxEnding, setNyxEnding] = useState(
     () => store.hasFlag("nyxEnding") || store.hasFlag("nyxEndingDone"),
   );
+  const [redemption, setRedemption] = useState<"awaken" | "happy" | null>(null);
   const [zone, setZone] = useState<ZoneId>(store.data.zone);
   const [rave, setRave] = useState(false);
   const [toast, setToast] = useState<Toast | null>(null);
@@ -85,13 +87,24 @@ export default function App() {
   useEffect(() => {
     uiBgm.init();
     if (new URLSearchParams(window.location.search).get("smoke") === "1") {
-      (window as Window & { __UI_BGM__?: typeof uiBgm }).__UI_BGM__ = uiBgm;
+      (window as Window & { __UI_BGM__?: typeof uiBgm; __START_REDEMPTION__?: (m: "awaken" | "happy") => void }).__UI_BGM__ = uiBgm;
+      (window as Window & { __START_REDEMPTION__?: (m: "awaken" | "happy") => void }).__START_REDEMPTION__ = (m) => {
+        setFinale(false);
+        setNyxEnding(false);
+        setRedemption(m);
+      };
     }
     return () => uiBgm.dispose();
   }, []);
 
   // Title / naming: intro. Prologue owns its own track switch. Main game / ending set elsewhere.
   useEffect(() => {
+    if (redemption) {
+      uiBgm.set("nyxAngelic");
+      bus.emit("world-bgm-stop");
+      try { game.current?.sound?.stopAll(); } catch { /* ignore */ }
+      return;
+    }
     if (nyxEnding) {
       uiBgm.set(nyxEndingUiBgm());
       // Stop Phaser rave/world BGM (mute alone is overwritten by applyMute / loadZone).
@@ -100,12 +113,16 @@ export default function App() {
       return;
     }
     if (playing) {
-      uiBgm.set(null);
+      if (store.hasFlag("nyxWhiteThreshold")) {
+        uiBgm.set("nyxAngelic");
+      } else {
+        uiBgm.set(null);
+      }
       return;
     }
     if (prologue) return; // Prologue drives intro → neglected
     uiBgm.set("intro");
-  }, [playing, prologue, naming, nyxEnding, store.data.muted]);
+  }, [playing, prologue, naming, nyxEnding, redemption, store.data.muted]);
 
   useEffect(() => {
     const offs = [
@@ -116,6 +133,7 @@ export default function App() {
         if (!data.rave) setRaveNote(false);
       }),
       bus.on("rave-note", () => setRaveNote(true)),
+      bus.on("white-threshold:crossed", () => uiBgm.set(null)),
       bus.on("gear", (payload) => {
         const data = (payload ?? {}) as GearFocus;
         setGearFocus({
@@ -310,24 +328,54 @@ export default function App() {
           {nyxEnding && (
             <NyxEnding
               onRave={() => {
-                uiBgm.set(null);
                 store.setUiLock(false);
-                play(false);
-                setGameRestore((value) => value + 1);
+                store.clearFlag("nyxEnding");
+                store.clearFlag("nyxEndingDone");
+                store.clearFlag("nyxEndingMetal");
+                setNyxEnding(false);
+                setRedemption("awaken");
               }}
               onTitle={() => {
                 uiBgm.set("intro");
                 setNyxEnding(false);
+                setRedemption(null);
                 setPlaying(false);
               }}
               onNewGame={() => {
                 uiBgm.set(null);
                 setNyxEnding(false);
+                setRedemption(null);
                 store.startNew();
                 store.clearFlag("nyxEnding");
                 store.clearFlag("nyxEndingDone");
                 store.clearFlag("nyxEndingMetal");
+                store.clearFlag("nyxRedeemed");
+                store.clearFlag("nyxWhiteThreshold");
                 window.location.reload();
+              }}
+            />
+          )}
+          {redemption && (
+            <RedemptionEnding
+              mode={redemption}
+              onEnterWhiteDoor={() => {
+                store.setUiLock(false);
+                store.setFlag("nyxRedeemed");
+                store.setFlag("nyxWhiteThreshold");
+                setFinale(false);
+                setRedemption(null);
+                setGameRestore((value) => value + 1);
+              }}
+              onTitle={() => {
+                store.setUiLock(false);
+                store.clearFlag("nyxRedemption");
+                store.clearFlag("nyxHappyEnding");
+                store.clearFlag("nyxWhiteThreshold");
+                store.clearFlag("nyxRedeemed");
+                uiBgm.set("intro");
+                setRedemption(null);
+                setFinale(false);
+                setPlaying(false);
               }}
             />
           )}
@@ -337,7 +385,7 @@ export default function App() {
               <span>{toast.body}</span>
             </div>
           )}
-          {rave && raveNote && (
+          {rave && raveNote && !store.hasFlag("nyxWhiteThreshold") && (
             <aside className="rave-note" data-testid="rave-note">
               <strong>Hugo</strong>
               <p>
@@ -367,8 +415,19 @@ export default function App() {
             </aside>
           )}
           <TouchControls />
-          {rave && zone === "dream" && !finale && !nyxEnding && !gear && !pc && (
-            <RaveLeaveButton onLeave={leaveDream} />
+          {rave && zone === "dream" && !finale && !nyxEnding && !redemption && !gear && !pc && (
+            <RaveLeaveButton
+              onLeave={(redeemed) => {
+                if (redeemed) {
+                  setFinale(false);
+                  setRedemption("happy");
+                  bus.emit("world-bgm-stop");
+                  try { game.current?.sound?.stopAll(); } catch { /* ignore */ }
+                } else {
+                  leaveDream();
+                }
+              }}
+            />
           )}
         </>
       )}
