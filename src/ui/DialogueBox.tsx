@@ -37,6 +37,7 @@ const ENDING_PORTRAITS = new Set([
 
 function portraitUrl(key: string): string {
   if (ENDING_PORTRAITS.has(key)) return `./__cursor/assets/nyx-ending/portraits/${key}.webp`;
+  if (key === "dexter") return "./game/portraits/dexter_v2.png";
   return `./game/portraits/${key}.png`;
 }
 
@@ -184,6 +185,18 @@ function MapDialogueLine({
         >
           {shown}
         </p>
+        {done && fullText.includes("@dextergatito") && (
+          <a
+            href="https://www.instagram.com/dextergatito/"
+            target="_blank"
+            rel="noopener noreferrer"
+            data-testid="dexter-instagram"
+            onClick={(event) => event.stopPropagation()}
+            style={{ display: "inline-block", marginTop: 8, color: "#7ef9ff", textDecoration: "underline", fontWeight: 600 }}
+          >
+            {lang === "es" ? "Abrir su Instagram" : "Open his Instagram"} ↗
+          </a>
+        )}
         {last && choices && done ? (
           <div className="choices">
             {Object.entries(choices).map(([id, label]) => (

@@ -96,7 +96,7 @@ export class BootScene extends Phaser.Scene {
     this.registry.set("spritesClean", clean);
 
     Object.keys(clean.characters).forEach((key) => {
-      this.load.spritesheet(key, `./assets/sprites_clean/${key}_sheet.png`, {
+      this.load.spritesheet(key, key === "dexter" ? "./assets/sprites_clean/dexter_sheet_v2.png" : `./assets/sprites_clean/${key}_sheet.png`, {
         frameWidth: clean.cell_width,
         frameHeight: clean.cell_height,
       });

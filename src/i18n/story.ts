@@ -607,12 +607,14 @@ export const storyLines = {
       line("narrator", "", "*Dexter se acomoda el pelaje y posa como si le estuvieran tomando una foto.*"),
       line("neih", "neih", "Él es Dexter, nuestra superestrella de Instagram. Tiene más seguidores que Brossnet."),
       line("orsy", "orsy", "Cada foto suya se llena de likes. Saludalo, le encanta la atención."),
+      line("orsy", "orsy", "Seguilo en Instagram: @dextergatito"),
     ],
     en: [
       line("dexter", "dexter", "Meow! Prrr…"),
       line("narrator", "", "*Dexter fluffs up his fur and poses as if someone were taking his picture.*"),
       line("neih", "neih", "That's Dexter, our Instagram superstar. He has more followers than Brossnet."),
       line("orsy", "orsy", "Every photo of him fills up with likes. Say hi, he loves the attention."),
+      line("orsy", "orsy", "Follow him on Instagram: @dextergatito"),
     ],
   },
   raveCats: {
@@ -639,12 +641,14 @@ export const storyLines = {
       line("dexter", "dexter", "Giro la cabeza, miro a la cámara… ¡flash! Perfecto. #RaveDelMundoOnírico #DexterStar"),
       line("dexter", "dexter", "Sheldon y Amy son adorables, pero esta noche la estrella de Instagram soy yo."),
       line("dexter", "dexter", "Dale like, dejá un comentario y seguime. Mañana subo la historia."),
+      line("dexter", "dexter", "Seguime en Instagram: @dextergatito"),
     ],
     en: [
       line("dexter", "dexter", "Meow. A photo with me? My followers love it when I pose under these lights."),
       line("dexter", "dexter", "Turn my head, look at the camera… flash! Perfect. #DreamworldRave #DexterStar"),
       line("dexter", "dexter", "Sheldon and Amy are adorable, but tonight the Instagram star is me."),
       line("dexter", "dexter", "Hit like, leave a comment and follow me. I'll post the story tomorrow."),
+      line("dexter", "dexter", "Follow me on Instagram: @dextergatito"),
     ],
   },
   nyxEndingMap1: {
