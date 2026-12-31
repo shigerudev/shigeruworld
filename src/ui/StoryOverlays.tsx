@@ -19,7 +19,7 @@ import { PumpGame } from "./PumpGame";
 type Overlay =
   | { kind: "phone"; text: string; messages?: Array<{ from: "nyx" | "player"; text: string }> }
   | { kind: "eyelids"; mode: "close" | "blink" }
-  | { kind: "breath" }
+  | { kind: "breath"; guided?: boolean }
   | { kind: "polaroid" }
   | { kind: "dinner" }
   | { kind: "pump" }
@@ -43,7 +43,7 @@ export function StoryOverlays() {
         const mode = (payload as { mode?: string } | undefined)?.mode === "blink" ? "blink" : "close";
         setOverlay({ kind: "eyelids", mode });
       }),
-      bus.on("breath", () => setOverlay({ kind: "breath" })),
+      bus.on("breath", (payload) => setOverlay({ kind: "breath", guided: Boolean((payload as { guided?: boolean } | undefined)?.guided) })),
       bus.on("polaroid", () => setOverlay({ kind: "polaroid" })),
       bus.on("dinner", () => setOverlay({ kind: "dinner" })),
       bus.on("pump", () => setOverlay({ kind: "pump" })),
@@ -91,7 +91,14 @@ export function StoryOverlays() {
   }
   if (overlay.kind === "breath") {
     return (
-      <Breath />
+      <Breath
+        lang={lang}
+        guided={Boolean(overlay.guided)}
+        onDone={() => {
+          setOverlay({ kind: "breath", guided: false });
+          bus.emit("breath:done");
+        }}
+      />
     );
   }
   if (overlay.kind === "polaroid") {
@@ -553,10 +560,51 @@ function Eyelids({ mode = "close", onDone }: { mode?: "close" | "blink"; onDone:
   );
 }
 
-function Breath() {
+const BREATH_CYCLES = 3;
+const BREATH_IN_MS = 4000;
+const BREATH_OUT_MS = 6000;
+
+function Breath({ lang, guided, onDone }: { lang: "es" | "en"; guided: boolean; onDone: () => void }) {
+  const [phase, setPhase] = useState(0);
+  const ring = useRef<HTMLDivElement>(null);
+  const doneRef = useRef(onDone);
+  doneRef.current = onDone;
+
+  useEffect(() => {
+    if (!guided) return;
+    const inhale = phase % 2 === 0;
+    const duration = inhale ? BREATH_IN_MS : BREATH_OUT_MS;
+    const small = { transform: "scale(1)", opacity: 0.7 };
+    const large = { transform: "scale(1.8)", opacity: 1 };
+    const animation = ring.current?.animate(inhale ? [small, large] : [large, small], {
+      duration,
+      easing: "ease-in-out",
+      fill: "forwards",
+    });
+    const timer = window.setTimeout(() => {
+      if (phase + 1 < BREATH_CYCLES * 2) setPhase(phase + 1);
+      else {
+        setPhase(0);
+        doneRef.current();
+      }
+    }, duration);
+    return () => {
+      window.clearTimeout(timer);
+      animation?.cancel();
+    };
+  }, [guided, phase]);
+
   return (
-    <div className="story-breath" data-testid="breath-screen">
-      <div className="breath-ring" />
+    <div className="story-breath" data-testid="breath-screen" data-guided={guided ? "1" : "0"}>
+      <div ref={ring} className={"breath-ring" + (guided ? " breath-ring-guided" : "")} />
+      {guided && (
+        <div className="breath-guide" data-testid="breath-guide" data-phase={phase % 2 === 0 ? "inhale" : "exhale"} aria-live="polite">
+          <div className="breath-cue">
+            {phase % 2 === 0 ? (lang === "es" ? "Inhalá…" : "Breathe in…") : (lang === "es" ? "Exhalá…" : "Breathe out…")}
+          </div>
+          <div className="breath-count">{Math.floor(phase / 2) + 1} / {BREATH_CYCLES}</div>
+        </div>
+      )}
     </div>
   );
 }

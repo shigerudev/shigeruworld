@@ -5176,7 +5176,10 @@ export class WorldScene extends Phaser.Scene {
     this.emitAgentPopup("ataraxia", "agentPopup_ataraxia", agentPopupLines(store.data.lang, "ataraxia_breath"));
     bus.emit("breath");
     await this.say(this.storyText(storyLines.hypnosisIntro[store.data.lang]));
-    await this.say(storyLines.hypnosis[store.data.lang]);
+    const hypnosis = storyLines.hypnosis[store.data.lang];
+    await this.say(hypnosis.slice(0, 2));
+    await this.waitOverlay("breath", "breath:done", { guided: true });
+    await this.say(hypnosis.slice(2));
     store.setFlag("hypnosisDone");
     store.setFlag("eye");
     this.storyBusy = false;

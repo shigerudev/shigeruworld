@@ -444,13 +444,13 @@ export const storyLines = {
   },
   hypnosisIntro: {
     es: [
-      line("narrator", "", "Empieza la sesión, {player}. Seguí el círculo: inhalá despacio mientras crece y exhalá mientras se achica."),
+      line("narrator", "", "Empieza la sesión, {player}. Acomodate y tomate un momento para relajarte."),
       line("narrator", "", "Esta sesión se inspira en Psicología Trascendental, el proyecto personal de Hugo para ayudar a las personas a conocerse y encontrar sentido en su vida."),
       line("narrator", "", "En Espejo Espiritual, la historia interactiva de ese proyecto, tomás decisiones en 14 escenas que te ayudan a reflexionar sobre tu conciencia, tus emociones y tu propósito."),
       line("narrator", "", "Su camino de integración pasa por reconocer lo que sentís, integrar tus experiencias y llevar lo aprendido a tu vida diaria. Tomate tu tiempo; Hugo te va a guiar en un momento."),
     ],
     en: [
-      line("narrator", "", "The session begins, {player}. Follow the circle: breathe in slowly as it grows and breathe out as it shrinks."),
+      line("narrator", "", "The session begins, {player}. Get comfortable and take a moment to relax."),
       line("narrator", "", "This session is inspired by Transcendental Psychology, Hugo's personal project to help people understand themselves and find meaning in life."),
       line("narrator", "", "In Espejo Espiritual, the project's interactive story, you make decisions across 14 scenes that help you reflect on your awareness, your emotions, and your purpose."),
       line("narrator", "", "Its path of integration goes from recognizing what you feel to integrating your experiences and bringing what you learn into daily life. Take your time; Hugo will guide you in a moment."),
@@ -459,13 +459,13 @@ export const storyLines = {
   hypnosis: {
     es: [
       line("hugo", "hugo_calm", "Paso 1. Espacio seguro. Estás en mi alfombra. Nada aquí te va a apurar."),
-      line("hugo", "hugo_calm", "Paso 2. Respiración. El aire entra, el aire sale. Tu cuerpo puede quedarse."),
+      line("hugo", "hugo_calm", "Paso 2. Respiración. Cuando el círculo se haga grande, inhalá; cuando se haga pequeño, exhalá. Te invito a seguir el círculo: hagamos juntos tres respiraciones tranquilas."),
       line("hugo", "hugo_think", "Paso 3. Imaginación activa. Mira la sombra que proyectaste sobre Nyx: miedo, ternura, soledad. Es tuya, y puedes reconocerla."),
       line("hugo", "hugo", "Paso 4. Visualiza vínculos reales: Amelia, Mami, la chica que rescató contigo, los animales que volvieron. Hay mundo fuera de la pantalla."),
     ],
     en: [
       line("hugo", "hugo_calm", "Step 1. Safe space. You are on my rug. Nothing here will hurry you."),
-      line("hugo", "hugo_calm", "Step 2. Breathing. Air comes in, air goes out. Your body can stay."),
+      line("hugo", "hugo_calm", "Step 2. Breathing. When the circle grows, breathe in; when it shrinks, breathe out. I invite you to follow the circle: let's take three calm breaths together."),
       line("hugo", "hugo_think", "Step 3. Active imagination. Look at the shadow you projected onto Nyx: fear, tenderness, loneliness. It is yours, and you can recognize it."),
       line("hugo", "hugo", "Step 4. Picture real bonds: Amelia, Mami, the girl who rescued with you, the animals who came home. There is a world outside the screen."),
     ],

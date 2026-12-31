@@ -576,6 +576,18 @@ canvas { image-rendering: pixelated; }
   animation: breath 4s ease-in-out infinite;
 }
 @keyframes breath { 50% { transform: scale(1.45); opacity: 0.55; } }
+.breath-ring-guided { animation: none; }
+.breath-guide {
+  position: absolute;
+  top: calc(50% + 100px);
+  left: 16px;
+  right: 16px;
+  text-align: center;
+  color: #7af7ff;
+  pointer-events: none;
+}
+.breath-cue { font-size: 28px; line-height: 1.3; }
+.breath-count { margin-top: 8px; font-size: 15px; opacity: 0.75; }
 .story-polaroid { background: rgba(0,0,0,0.78); }
 .polaroid-frame {
   background: #f4efe6;
