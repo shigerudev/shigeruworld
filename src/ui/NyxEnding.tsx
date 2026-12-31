@@ -39,6 +39,19 @@ type Dir = "down" | "up" | "left" | "right";
 const DIR_BASE: Record<Dir, number> = { down: 0, up: 3, left: 6, right: 9 };
 const WALK_MS = 16000;
 
+// The drawn exit is at the bottom center; the background is rendered with object-fit: cover.
+function alignedWithBottomDoor(x: number): boolean {
+  const bg = document.querySelector<HTMLImageElement>(".nyx-ending-bg");
+  const stage = document.querySelector<HTMLElement>(".nyx-ending-stage");
+  if (!bg || !stage) return x >= 38 && x <= 62;
+  const b = bg.getBoundingClientRect();
+  const s = stage.getBoundingClientRect();
+  const width = (bg.naturalWidth || 1536) * Math.max(b.width / (bg.naturalWidth || 1536), b.height / (bg.naturalHeight || 1024));
+  const left = b.left + (b.width - width) / 2;
+  const imageX = (s.left + (s.width * x) / 100 - left) / width;
+  return imageX >= 0.405 && imageX <= 0.595;
+}
+
 function girlLabel(lang: "es" | "en"): string {
   if (store.hasFlag("rescuerNamedByPlayer") && store.data.rescuerName) return store.data.rescuerName;
   return lang === "es" ? "la chica" : "the girl";
@@ -138,6 +151,9 @@ export function NyxEnding({ onTitle, onNewGame, onRave }: { onTitle: () => void;
   const nyxPosRef = useRef(nyxPos);
   const doorSaid = useRef(false);
   const doorBusy = useRef(false);
+  const bottomDoorSaid = useRef(false);
+  const bottomDoorBusy = useRef(false);
+  const bottomDoorWaitRelease = useRef(false);
 
   useEffect(() => {
     posRef.current = pos;
@@ -250,10 +266,18 @@ export function NyxEnding({ onTitle, onNewGame, onRave }: { onTitle: () => void;
       store.setUiLock(false);
       doorSaid.current = false;
       doorBusy.current = false;
+      bottomDoorSaid.current = false;
+      bottomDoorBusy.current = false;
+      bottomDoorWaitRelease.current = false;
       setCanWalk(true);
-      const walkStart = performance.now();
+      let walkStart = performance.now();
+      let lastTick = walkStart;
       await new Promise<void>((resolve) => {
         const tick = () => {
+          const now = performance.now();
+          // Give the player time to read Nyx's line without overlapping the next scene.
+          if (bottomDoorBusy.current) walkStart += now - lastTick;
+          lastTick = now;
           if (cancelled || performance.now() - walkStart >= WALK_MS) {
             resolve();
             return;
@@ -325,6 +349,13 @@ export function NyxEnding({ onTitle, onNewGame, onRave }: { onTitle: () => void;
         dx = stick.current.x;
         dy = stick.current.y;
       }
+      if (bottomDoorWaitRelease.current) {
+        if (dx === 0 && dy === 0) bottomDoorWaitRelease.current = false;
+        else {
+          dx = 0;
+          dy = 0;
+        }
+      }
       const moving = dx !== 0 || dy !== 0;
       setWalking(moving);
       if (moving) {
@@ -351,6 +382,42 @@ export function NyxEnding({ onTitle, onNewGame, onRave }: { onTitle: () => void;
               store.setUiLock(false);
             })();
           }
+        }
+        const approachingBottomDoor =
+          ny >= 82 && alignedWithBottomDoor(nx) && (dy > 0 || (dx !== 0 && !alignedWithBottomDoor(p.x)));
+        if (approachingBottomDoor && !doorBusy.current) {
+          // Entering sideways along the bottom edge must not pass through the exit either.
+          if (!alignedWithBottomDoor(p.x) && p.y >= 82) nx = p.x;
+          ny = 82;
+          const repeat = bottomDoorSaid.current;
+          bottomDoorSaid.current = true;
+          doorBusy.current = true;
+          bottomDoorBusy.current = true;
+          setDoorBlocked(true);
+          store.setUiLock(true);
+          stick.current = { x: 0, y: 0 };
+          const text = repeat
+            ? lang === "es"
+              ? "Ya te lo dije: no hay salida. Solo yo."
+              : "I told you: there's no way out. Only me."
+            : lang === "es"
+              ? "¿A dónde vas, {player}? Esa puerta no lleva a ningún lado. Estás dentro de un constructo mental… el mío. Aquí te tengo, y aquí te quedas."
+              : "Where are you going, {player}? That door leads nowhere. You're inside a mental construct… mine. I have you here, and here you'll stay.";
+          void (async () => {
+            await waitDialogue(pack([{ speaker: "nyx", portrait: "nyx_succubus", name: nyxDisplayName(), text }], lang));
+            const from = posRef.current;
+            const next = { x: from.x, y: Math.max(28, from.y - 8) };
+            posRef.current = next;
+            setPos(next);
+            dirRef.current = "up";
+            setDir("up");
+            setWalking(false);
+            bottomDoorWaitRelease.current = true;
+            setDoorBlocked(false);
+            doorBusy.current = false;
+            bottomDoorBusy.current = false;
+            store.setUiLock(false);
+          })();
         }
         posRef.current = { x: nx, y: ny };
         setPos({ x: nx, y: ny });
@@ -476,7 +543,7 @@ export function NyxEnding({ onTitle, onNewGame, onRave }: { onTitle: () => void;
             {lang === "es" ? "Empezar una partida nueva" : "Start a new game"}
           </button>
           <button type="button" className="btn" data-testid="nyx-ending-rave" onClick={onRave}>
-            {lang === "es" ? "Volver a la rave" : "Back to the rave"}
+            {lang === "es" ? "Respirar de nuevo" : "Breathe again"}
           </button>
           <button type="button" className="btn" data-testid="nyx-ending-title" onClick={onTitle}>
             {lang === "es" ? "Volver al título" : "Back to title"}
