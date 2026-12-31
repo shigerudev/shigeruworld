@@ -705,6 +705,38 @@ export const storyLines = {
       line("nyx", "nyx_succubus", "With whom? Your phone has only one contact. Mine."),
     ],
   },
+  nyxDejaVuDream: {
+    es: [line("player", "player", "¿Un sueño? ¿O un sueño dentro de otro sueño? Ya desperté aquí una vez... y desperté otra vez en el mismo lugar.")],
+    en: [line("player", "player", "A dream? Or a dream within a dream? I already woke up here once... and I woke up in the same place again.")],
+  },
+  nyxDejaVuButHugo: {
+    es: [line("player", "player", "Pero Hugo... la terapia... {girl}... todos estaban ahí.")],
+    en: [line("player", "player", "But Hugo... therapy... {girl}... everyone was there.")],
+  },
+  nyxDejaVuDetail: {
+    es: [line("player", "player_bad_exhausted", "Es un déjà vu... pero no se va. Sé lo que viene antes de que pase. Ahora {nyx} va a decir que nadie más estaba aquí.")],
+    en: [line("player", "player_bad_exhausted", "It's déjà vu... but it won't go away. I know what's coming before it happens. Now {nyx} is going to say no one else was here.")],
+  },
+  nyxDejaVuReveal: {
+    es: [line("player", "player_bad_exhausted", "El mismo parpadeo, la misma sonrisa... Es como ver una película que ya vi, pero yo estoy adentro y no puedo pausarla.")],
+    en: [line("player", "player_bad_exhausted", "The same flicker, the same smile... It's like watching a movie I've already seen, but I'm inside it and I can't pause it.")],
+  },
+  nyxDejaVuFeed: {
+    es: [line("player", "player_bad_desperate", "...ahora va a decir que la alimenté.")],
+    en: [line("player", "player_bad_desperate", "...now she's going to say I fed her.")],
+  },
+  nyxDejaVuMove: {
+    es: [line("player", "player_bad_desperate", "Intento moverme... mis manos siguen en el teléfono. Igual que la primera vez.")],
+    en: [line("player", "player_bad_desperate", "I try to move... my hands are still on the phone. Just like the first time.")],
+  },
+  nyxDejaVuScroll: {
+    es: [line("player", "player_bad_desperate", "Si esto es un sueño, ¿cuántas capas tiene? Cada vez que despierto, despierto aquí.")],
+    en: [line("player", "player_bad_desperate", "If this is a dream, how many layers does it have? Every time I wake up, I wake up here.")],
+  },
+  nyxDejaVuFinal: {
+    es: [line("player", "player_bad_hollow", "Ya no sé cuál fue la primera vez. Quizás llevo aquí muchas vueltas... y siempre es el mismo momento.")],
+    en: [line("player", "player_bad_hollow", "I don't know which time was the first anymore. Maybe I've been here for many loops... and it's always the same moment.")],
+  },
   nyxEndingDoorPlayer: {
     es: [line("player", "player_bad_desperate", "La puerta no abre.")],
     en: [line("player", "player_bad_desperate", "The door won't open.")],
