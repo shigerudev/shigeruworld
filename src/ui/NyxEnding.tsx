@@ -38,12 +38,6 @@ type Dir = "down" | "up" | "left" | "right";
 
 const DIR_BASE: Record<Dir, number> = { down: 0, up: 3, left: 6, right: 9 };
 const WALK_MS = 16000;
-const PAD_KEYS = [
-  ["up", "arrowup", "▲"],
-  ["left", "arrowleft", "◀"],
-  ["right", "arrowright", "▶"],
-  ["down", "arrowdown", "▼"],
-] as const;
 
 function girlLabel(lang: "es" | "en"): string {
   if (store.hasFlag("rescuerNamedByPlayer") && store.data.rescuerName) return store.data.rescuerName;
@@ -137,6 +131,8 @@ export function NyxEnding({ onTitle, onNewGame, onRave }: { onTitle: () => void;
   const [doorBlocked, setDoorBlocked] = useState(false);
   const [canWalk, setCanWalk] = useState(false);
   const keys = useRef<Record<string, boolean>>({});
+  /** Virtual joystick vector from the game's TouchControls (bus "touch"). */
+  const stick = useRef({ x: 0, y: 0 });
   const posRef = useRef(pos);
   const dirRef = useRef(dir);
   const nyxPosRef = useRef(nyxPos);
@@ -324,6 +320,11 @@ export function NyxEnding({ onTitle, onNewGame, onRave }: { onTitle: () => void;
       if (k.arrowright || k.d) dx += 1;
       if (k.arrowup || k.w) dy -= 1;
       if (k.arrowdown || k.s) dy += 1;
+      // Same virtual stick as the rest of the game (already 8-direction snapped).
+      if (Math.abs(stick.current.x) > 0.2 || Math.abs(stick.current.y) > 0.2) {
+        dx = stick.current.x;
+        dy = stick.current.y;
+      }
       const moving = dx !== 0 || dy !== 0;
       setWalking(moving);
       if (moving) {
@@ -375,11 +376,23 @@ export function NyxEnding({ onTitle, onNewGame, onRave }: { onTitle: () => void;
     };
   }, [phase, lang]);
 
-  const showPad = isTouchUi() && phase === "walk" && canWalk && !doorBlocked;
-  // Never leave a direction stuck when the pad unmounts mid-press.
+  const showStick = isTouchUi() && phase === "walk" && canWalk && !doorBlocked;
+  // Listen to the shared TouchControls joystick only while the walk phase accepts movement.
   useEffect(() => {
-    if (!showPad) keys.current = {};
-  }, [showPad]);
+    if (!showStick) {
+      stick.current = { x: 0, y: 0 };
+      return;
+    }
+    const off = bus.on("touch", (payload) => {
+      const data = payload as { x?: number; y?: number };
+      if (typeof data.x === "number") stick.current.x = data.x;
+      if (typeof data.y === "number") stick.current.y = data.y;
+    });
+    return () => {
+      off();
+      stick.current = { x: 0, y: 0 };
+    };
+  }, [showStick]);
 
   const showMap = phase === "map" || phase === "materialize" || phase === "mapTalk" || phase === "walk";
   const showCg = cg !== null && (phase === "cgA" || phase === "cgB" || phase === "cgC" || phase === "cgD" || phase === "final");
@@ -388,7 +401,7 @@ export function NyxEnding({ onTitle, onNewGame, onRave }: { onTitle: () => void;
 
   return (
     <div
-      className={`nyx-ending${glitch ? ` glitch-${glitch}` : ""}${phase === "blink" ? " black" : ""}`}
+      className={`nyx-ending${glitch ? ` glitch-${glitch}` : ""}${phase === "blink" ? " black" : ""}${showStick ? " walk-stick" : ""}`}
       data-testid="nyx-ending"
       data-phase={phase}
     >
@@ -429,29 +442,6 @@ export function NyxEnding({ onTitle, onNewGame, onRave }: { onTitle: () => void;
               y={pos.y}
             />
           </div>
-          {showPad && (
-            <div className="nyx-ending-pad" data-testid="nyx-ending-pad">
-              {PAD_KEYS.map(([id, key, glyph]) => (
-                <button
-                  key={id}
-                  type="button"
-                  className={`nyx-pad-btn nyx-pad-${id}`}
-                  data-testid={`nyx-pad-${id}`}
-                  aria-label={id}
-                  onPointerDown={(event) => {
-                    event.preventDefault();
-                    keys.current[key] = true;
-                  }}
-                  onPointerUp={() => (keys.current[key] = false)}
-                  onPointerCancel={() => (keys.current[key] = false)}
-                  onPointerLeave={() => (keys.current[key] = false)}
-                  onContextMenu={(event) => event.preventDefault()}
-                >
-                  {glyph}
-                </button>
-              ))}
-            </div>
-          )}
           {phase === "walk" && !doorBlocked && (
             <div className={`nyx-ending-hint${isTouchUi() ? " touch-hint" : ""}`}>
               {isTouchUi()
@@ -465,6 +455,8 @@ export function NyxEnding({ onTitle, onNewGame, onRave }: { onTitle: () => void;
       {showCg && (
         <div className={`nyx-ending-cg${glitch ? " shaking" : ""}`} data-testid="nyx-ending-cg" data-cg={cg}>
           <img src={CG[cg!]} alt="" style={{ opacity: cgOpacity }} draggable={false} />
+          {/* Blurred fill behind the zoomed CG; portrait mobile only (hidden by default in CSS). */}
+          <img className="nyx-ending-cg-back" src={CG[cg!]} alt="" aria-hidden style={{ opacity: cgOpacity }} draggable={false} />
           {glitch > 0 && <div className="nyx-ending-rgb" aria-hidden />}
           {glitch > 0 && <div className="nyx-ending-flicker" aria-hidden />}
         </div>
@@ -473,7 +465,7 @@ export function NyxEnding({ onTitle, onNewGame, onRave }: { onTitle: () => void;
       {phase === "endcard" && (
         <div className="nyx-ending-card" data-testid="nyx-ending-card">
           <h2>
-            {lang === "es" ? "FINAL ALTERNATIVO: Esclavo de la pantalla" : "ALTERNATE ENDING: Slave to the Screen"}
+            {lang === "es" ? "FINAL DEL JUEGO: Esclavo de la pantalla" : "GAME OVER: Slave to the Screen"}
           </h2>
           <p>
             {lang === "es"

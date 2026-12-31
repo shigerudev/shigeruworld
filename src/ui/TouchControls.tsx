@@ -61,7 +61,9 @@ export function TouchControls() {
     const root = document.querySelector(".app");
     let sceneHidden = false;
     const checkBlocked = () => {
-      setBlocked(sceneHidden || store.uiLock || Boolean(root?.querySelector(BLOCKERS)));
+      // The Nyx ending walk phase reuses this joystick; it manages its own lock, so don't hide it there.
+      const nyxWalk = Boolean(root?.querySelector(".nyx-ending.walk-stick"));
+      setBlocked(!nyxWalk && (sceneHidden || store.uiLock || Boolean(root?.querySelector(BLOCKERS))));
     };
     checkBlocked();
     const obs = new MutationObserver(checkBlocked);
@@ -74,11 +76,13 @@ export function TouchControls() {
     const offDone = bus.on("dialogue:done", () => {
       window.setTimeout(checkBlocked, 0);
     });
+    const recheck = window.setInterval(checkBlocked, 250);
     return () => {
       obs.disconnect();
       offHidden();
       offDialogue();
       offDone();
+      window.clearInterval(recheck);
     };
   }, []);
 

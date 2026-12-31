@@ -1569,6 +1569,10 @@ canvas { image-rendering: pixelated; }
   object-fit: cover;
   object-position: center top;
 }
+.nyx-ending-cg .nyx-ending-cg-back { display: none; }
+/* Nyx ending walk phase on touch devices: reuse the game's own virtual joystick (stick only). */
+.app:has(.nyx-ending.walk-stick) .touch { display: block; z-index: 35; }
+.app:has(.nyx-ending.walk-stick) .touch-actions { display: none; }
 .nyx-ending-cg.shaking {
   animation: nyx-shake 0.12s linear infinite;
 }
@@ -1911,8 +1915,49 @@ canvas { image-rendering: pixelated; }
   .prologue-voices .btn { flex: 0 0 auto; }
 
   /* Nyx ending */
-  .nyx-ending-cg { grid-template: 100% / 100%; }
-  .nyx-ending-cg img { width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; object-position: center; }
+  /* CG framing. Per CG, in source pixels of the 1280x800 art: --l / --r are the left and
+     right edges that must stay visible, --b is the lowest one (feet). The art is scaled so
+     that box fits the width and the space above the dialogue, then centered there. */
+  .nyx-ending-cg {
+    --l: 0;
+    --r: 1280;
+    --b: 800;
+    container-type: size;
+    isolation: isolate;
+  }
+  /* A-D: the player is not drawn (empty bed), so frame Nyx alone, centered and large. */
+  .nyx-ending-cg[data-cg="a"] { --l: 440; --r: 840; --b: 550; }
+  .nyx-ending-cg[data-cg="b"] { --l: 440; --r: 840; --b: 550; }
+  .nyx-ending-cg[data-cg="c"] { --l: 350; --r: 930; --b: 550; }
+  .nyx-ending-cg[data-cg="d"] { --l: 336; --r: 944; --b: 550; }
+  .nyx-ending-cg[data-cg="final"] { --l: 326; --r: 1006; --b: 608; }
+  .nyx-ending-cg img {
+    /* Dialogue: 204px max height + bottom offset + a small gap. */
+    --free: calc(100cqh - 212px - max(8px, env(safe-area-inset-bottom)));
+    /* On-screen length of one source pixel. */
+    --u: min(100cqw / (var(--r) - var(--l)), var(--free) / var(--b));
+    position: absolute;
+    left: calc(50cqw - var(--u) * (var(--l) + var(--r)) / 2);
+    top: calc((var(--free) - var(--u) * var(--b)) / 2);
+    width: calc(var(--u) * 1280);
+    height: calc(var(--u) * 800);
+    max-width: none;
+    object-fit: fill;
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 3%, #000 82%, transparent);
+    mask-image: linear-gradient(180deg, transparent, #000 3%, #000 82%, transparent);
+  }
+  .nyx-ending .nyx-ending-cg img.nyx-ending-cg-back {
+    display: block;
+    z-index: -1;
+    inset: -40px;
+    width: calc(100% + 80px);
+    height: calc(100% + 80px);
+    object-fit: cover;
+    object-position: center;
+    filter: blur(22px) brightness(0.4);
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
   .nyx-ending-stage { width: 100%; }
   .nyx-ending-hint.touch-hint { bottom: 210px; white-space: nowrap; }
   .nyx-ending-card {
