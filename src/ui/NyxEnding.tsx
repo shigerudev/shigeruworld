@@ -288,7 +288,9 @@ export function NyxEnding({
       }
 
       setPhase("mapTalk");
-      await waitDialogue(pack(storyLines.nyxEndingMap1[lang], lang));
+      const mapLines = [...storyLines.nyxEndingMap1[lang]];
+      if (dejaVu) mapLines.splice(3, 0, ...storyLines.nyxDejaVuDetail[lang]);
+      await waitDialogue(pack(mapLines, lang));
       if (cancelled) return;
 
       setPlayerBad(true);
@@ -325,16 +327,30 @@ export function NyxEnding({
       await waitDialogue(pack(storyLines.nyxEndingReveal[lang], lang));
       if (cancelled) return;
 
+      if (dejaVu) {
+        await waitDialogue(pack(storyLines.nyxDejaVuReveal[lang], lang));
+        if (cancelled) return;
+      }
+
       setPhase("cgD");
       setGlitch(1);
       setCg("d");
       await sleep(400);
       if (cancelled) return;
       setGlitch(0);
+      if (dejaVu) {
+        await waitDialogue(pack(storyLines.nyxDejaVuFeed[lang], lang));
+        if (cancelled) return;
+      }
       // The feeding line is the first line of this dialogue in both languages and in the déjà-vu replay.
       endingLaugh = playFeedLaugh();
       await waitDialogue(pack(storyLines.nyxEndingFeed[lang], lang));
       if (cancelled) return;
+
+      if (dejaVu) {
+        await waitDialogue(pack(storyLines.nyxDejaVuMove[lang], lang));
+        if (cancelled) return;
+      }
 
       setCg(null);
       setCgOpacity(0);
@@ -366,6 +382,10 @@ export function NyxEnding({
       setCanWalk(false);
       store.setUiLock(true);
 
+      if (dejaVu) {
+        await waitDialogue(pack(storyLines.nyxDejaVuScroll[lang], lang));
+        if (cancelled) return;
+      }
       await waitDialogue(pack(storyLines.nyxEndingScroll[lang], lang));
       if (cancelled) return;
 
@@ -379,6 +399,11 @@ export function NyxEnding({
       }
       await waitDialogue(pack(storyLines.nyxEndingFinal[lang], lang));
       if (cancelled) return;
+
+      if (dejaVu) {
+        await waitDialogue(pack(storyLines.nyxDejaVuFinal[lang], lang));
+        if (cancelled) return;
+      }
 
       store.setFlag("nyxEndingDone");
       store.clearFlag("nyxEnding");
