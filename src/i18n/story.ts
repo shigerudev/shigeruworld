@@ -442,6 +442,20 @@ export const storyLines = {
     es: [line("rescuer", "rescuer_laughing", "Me reí de verdad. Gracias por quedarte a bailar, aunque el marcador dijera cualquier cosa.")],
     en: [line("rescuer", "rescuer_laughing", "I really laughed. Thank you for staying to dance, whatever the score said.")],
   },
+  hypnosisIntro: {
+    es: [
+      line("narrator", "", "Empieza la sesión, {player}. Seguí el círculo: inhalá despacio mientras crece y exhalá mientras se achica."),
+      line("narrator", "", "Esta sesión se inspira en Psicología Trascendental, el proyecto personal de Hugo para ayudar a las personas a conocerse y encontrar sentido en su vida."),
+      line("narrator", "", "En Espejo Espiritual, la historia interactiva de ese proyecto, tomás decisiones en 14 escenas que te ayudan a reflexionar sobre tu conciencia, tus emociones y tu propósito."),
+      line("narrator", "", "Su camino de integración pasa por reconocer lo que sentís, integrar tus experiencias y llevar lo aprendido a tu vida diaria. Tomate tu tiempo; Hugo te va a guiar en un momento."),
+    ],
+    en: [
+      line("narrator", "", "The session begins, {player}. Follow the circle: breathe in slowly as it grows and breathe out as it shrinks."),
+      line("narrator", "", "This session is inspired by Transcendental Psychology, Hugo's personal project to help people understand themselves and find meaning in life."),
+      line("narrator", "", "In Espejo Espiritual, the project's interactive story, you make decisions across 14 scenes that help you reflect on your awareness, your emotions, and your purpose."),
+      line("narrator", "", "Its path of integration goes from recognizing what you feel to integrating your experiences and bringing what you learn into daily life. Take your time; Hugo will guide you in a moment."),
+    ],
+  },
   hypnosis: {
     es: [
       line("hugo", "hugo_calm", "Paso 1. Espacio seguro. Estás en mi alfombra. Nada aquí te va a apurar."),

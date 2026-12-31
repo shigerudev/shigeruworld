@@ -91,10 +91,7 @@ export function StoryOverlays() {
   }
   if (overlay.kind === "breath") {
     return (
-      <Breath
-        skipLabel={lang === "es" ? "Saltar" : "Skip"}
-        onDone={() => bus.emit("breath:done")}
-      />
+      <Breath />
     );
   }
   if (overlay.kind === "polaroid") {
@@ -556,22 +553,10 @@ function Eyelids({ mode = "close", onDone }: { mode?: "close" | "blink"; onDone:
   );
 }
 
-function Breath({ skipLabel, onDone }: { skipLabel: string; onDone: () => void }) {
-  const [holding, setHolding] = useState(false);
+function Breath() {
   return (
     <div className="story-breath" data-testid="breath-screen">
       <div className="breath-ring" />
-      {!holding && (
-        <button
-          className="btn primary"
-          onClick={() => {
-            setHolding(true);
-            onDone();
-          }}
-        >
-          {skipLabel}
-        </button>
-      )}
     </div>
   );
 }
