@@ -14,6 +14,7 @@ import { ShigeruGear } from "./ui/ShigeruGear";
 import { AgentPopup } from "./ui/AgentPopup";
 import { HugoPC } from "./ui/HugoPC";
 import { TouchControls } from "./ui/TouchControls";
+import { GamepadSupport } from "./ui/GamepadSupport";
 import { StoryOverlays } from "./ui/StoryOverlays";
 import { RescuerName } from "./ui/RescuerName";
 import { PlayerName } from "./ui/PlayerName";
@@ -291,6 +292,7 @@ export default function App() {
 
   return (
     <div className={`app${portraitMobile ? " portrait-mobile" : ""}`}>
+      <GamepadSupport />
       {naming ? (
         <PlayerName
           onDone={(name) => {

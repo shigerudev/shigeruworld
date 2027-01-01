@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import { bus } from "../bus";
+import { gamepadUi } from "../../input/gamepad";
 import { isPortraitMobile } from "../../ui/isPortraitMobile";
 import { dialogues, type DialogueLine } from "../../i18n/dialogue";
 import { agentPopupLines } from "../../i18n/gearGuide";
@@ -183,7 +184,7 @@ export class WorldScene extends Phaser.Scene {
     });
 
     this.prompt = this.add
-      .text(0, 0, "[E]", {
+      .text(0, 0, gamepadUi.get().active ? "[A]" : "[E]", {
         fontFamily: "Orbitron, sans-serif",
         fontSize: "14px",
         color: "#FCEE0A",
@@ -206,6 +207,10 @@ export class WorldScene extends Phaser.Scene {
         if (data.action) this.touch.action = true;
       }),
       bus.on("lang", () => this.refreshPrompt()),
+      bus.on("gamepad-mode", () => this.refreshPrompt()),
+    );
+    this.refreshPrompt();
+    this.unsubscribers.push(
       bus.on("mute", () => this.applyMute()),
       bus.on("world-bgm-stop", () => this.silenceWorldBgm()),
       bus.on("reload-zone", () => this.loadZone(store.data.zone, store.data.x, store.data.y, false)),
@@ -671,7 +676,7 @@ export class WorldScene extends Phaser.Scene {
     this.spawnPaolaCats();
 
     this.prompt = this.add
-      .text(0, 0, "[E]", {
+      .text(0, 0, gamepadUi.get().active ? "[A]" : "[E]", {
         fontFamily: "Orbitron, sans-serif",
         fontSize: "14px",
         color: "#FCEE0A",
@@ -1932,7 +1937,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private refreshPrompt(): void {
-    this.prompt.setText(`[${t(store.data.lang, "interact")}]`);
+    this.prompt.setText(`[${gamepadUi.get().active ? "A" : t(store.data.lang, "interact")}]`);
   }
 
   private async interact(): Promise<void> {

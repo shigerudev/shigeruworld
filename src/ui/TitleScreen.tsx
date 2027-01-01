@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { store } from "../state/store";
 import { t } from "../i18n/strings";
 import { isPortraitMobile, onPortraitChange } from "./isPortraitMobile";
+import { gamepadUi } from "../input/gamepad";
+import { useSyncExternalStore } from "react";
 
 interface Props {
   onPlay: (fresh: boolean) => void;
@@ -12,6 +14,7 @@ export function TitleScreen({ onPlay }: Props) {
   const hasSave = store.hasSave();
   const [menu, setMenu] = useState(false);
   const [portrait, setPortrait] = useState(() => isPortraitMobile());
+  const pad = useSyncExternalStore(gamepadUi.subscribe, gamepadUi.get, gamepadUi.get);
 
   useEffect(() => onPortraitChange(setPortrait), []);
 
@@ -65,7 +68,7 @@ export function TitleScreen({ onPlay }: Props) {
           )}
         </div>
       ) : (
-        <p className="title-prompt">{t(lang, "titlePrompt")}</p>
+        <p className="title-prompt">{pad.active ? (lang === "es" ? "Pulsa A para empezar" : "Press A to start") : t(lang, "titlePrompt")}</p>
       )}
     </div>
   );
